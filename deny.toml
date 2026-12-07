@@ -40,6 +40,14 @@ ignore = [
     # isolated via tokio::spawn (CONV-ISOLATE), OOM is bounded by
     # LORE_MAX_FILE_MB. Remove once kreuzberg moves to calamine >=0.38.
     "RUSTSEC-2026-0436",
+    # calamine 0.36: unbounded reads in the .xls/.xlsb/.ods record parsers.
+    # Same pin and mitigation as RUSTSEC-2026-0436 (fix needs calamine 0.39).
+    # Remove once kreuzberg moves to calamine >=0.39.
+    "RUSTSEC-2026-0628",
+    # astral-tl: unmaintained (informational), via html-to-markdown-rs 3.19.
+    # 3.24 swaps it for astral-html but needs Rust 1.99, above our MSRV.
+    # Remove once the MSRV allows html-to-markdown-rs >=3.24.
+    "RUSTSEC-2026-0444",
 ]
 
 [licenses]
