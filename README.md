@@ -1,5 +1,9 @@
 # lore
 
+[![CI](https://github.com/timorunge/lore/actions/workflows/ci.yml/badge.svg)](https://github.com/timorunge/lore/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/timorunge/lore)](https://github.com/timorunge/lore/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A local knowledge base you can search from the terminal or serve to
 agents over MCP. lore ingests your documents -- local files, websites,
 git repos, feeds, S3, YouTube, email, shell commands, upstream MCP
@@ -8,6 +12,8 @@ No external services, no infrastructure to manage. One binary, one
 config, one store -- or as many as you need.
 
 Think `man` pages for your projects -- for humans and agents alike.
+
+![lore indexing its own docs and searching them](docs/assets/demo.gif)
 
 ## Install
 
