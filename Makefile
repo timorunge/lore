@@ -105,6 +105,9 @@ check-docs: generate-docs
 
 ## check: Run all quality gates (fmt lint-conventions lint doc test check-docs deny)
 check: fmt lint-conventions lint doc test check-docs
+	@# fuzz/ has its own lockfile, so a dependency bump there can break it
+	@# without touching the main build.
+	RUSTFLAGS="--cfg fuzzing" cargo check --manifest-path fuzz/Cargo.toml --locked
 	@if command -v cargo-deny >/dev/null 2>&1; then \
 		cargo deny check; \
 		cargo deny --manifest-path fuzz/Cargo.toml check advisories; \
