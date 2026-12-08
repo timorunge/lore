@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "schwarzwald": "29b561147d6f3dcdac89056c3f0bec889ec11f9d",
-  "dirty": true,
-  "date": "2026-12-08T17:12:44Z",
+  "schwarzwald": "55652fa46344c19353b67514d0ae1726fd0b0398",
+  "dirty": false,
+  "date": "2026-12-08T23:04:59Z",
   "items": [
     "lint-run",
     "rules",
@@ -15,11 +15,10 @@
     "configs",
     "lint",
     "rules",
-    "tokens",
     "tools"
   ],
   "files": {
-    "README.md": "82de147fa1bb22acefb22b8ed387ae094a6dc9083630650955e0097a81d1836c",
+    "README.md": "32e68f658a3d731b1d791076f6d817c0a91b7d764a5e5c879d16c7013cded594",
     "check.py": "f2010c9104de3029c23dbee64dc417efbd1ec27ddcbe9f158f118263657c6947",
     "configs/cliff-base.toml": "af6d61d5605368953ec077c37cd66b6670cd54ae8dbfb7681a2e33c2cf71d4cf",
     "configs/clippy-base.toml": "e2d4a22a5fbdab27da1188a8a664eefc40134d12f1d56cbe4af0a45936c2b77a",
@@ -35,7 +34,7 @@
     "configs/vale/Schwarzwald/Headings.yml": "13c231a3e08f5d5aeb1678fbfbee89c00a0aab0af7969a086a7eb0c51353deea",
     "configs/vale/Schwarzwald/Latin.yml": "c07c0011c0daece47a55044840340f62ad3851f394f3fa0de37dcb1524aa97d9",
     "configs/vale/Schwarzwald/NoFallback.yml": "1d06f61c6cc37059003e2723124fb753969bb907092ad794deeb3ba962389822",
-    "configs/vale/Schwarzwald/Terms.yml": "798e954c9bd205f98c01d20b7e1d624a35327c32ec7c2359d9a396910b058500",
+    "configs/vale/Schwarzwald/Terms.yml": "0da6071aa0ee68c7874e38f66b23fca01be6731721ebf1ad6a91e68871b56900",
     "configs/vale/Schwarzwald/Voice.yml": "0af68d38c65d82c11348f804f4556b83dd824924281ed07e379ba2cda47f01c9",
     "configs/workspace-lints.toml": "59fc531faa48c3773d462ce3fe40f2dc5c7124debf28fa31b1d67597988927f6",
     "lint/actions-pin.py": "629084634515e15b6ed5b495c288ec496b67406cccb1ae37aafd91931398d520",
@@ -265,11 +264,10 @@
     "lint/shortcut-switch.py": "40b4c9ce172d5c4fe4ff07d35fa9bcc638f7a61bd4cf138e16c9386470ddcfe2",
     "rules/deny.toml": "23d5b06ab976d0ac310af02689174f72bdd4c9d0337a4ed4428e35fb07ca9a6b",
     "rules/rules.md": "7a42e73333fd46a7873fe680d4adbe7d3e660f46aba0db7fc45d354afd5618ee",
-    "tokens/theme-tokens.json": "fe937f5c9ab5fbc78a235ea3acc48c59571fb39b86b18572016aba6cd09df50d",
     "tools/disk-floor.py": "e1e002a249c3f5327d4eea64d7e7da33ab55152663022c0e598b67b30e112088",
     "tools/disk-floor.sh": "215c7067a8739c25b5e54d762310ac119d3957493d7bdf35c17fb09221c39338",
     "tools/release-date.sh": "0e827d24fc63c6bacdd8d9db90c94ba4e77f6ce447c3e6076db7a02e25c386dd",
-    "tools/subpage.py": "f58baf20eb51a467ac415da1772be1521d57b5859eb76713e34cd98641b158cd"
+    "tools/subpage.py": "4b97885223d29eefffb6ed27305d2b1b661488b0e48dac0097df6012ec96d679"
   },
   "exec": [
     "check.py",

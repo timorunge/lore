@@ -24,7 +24,8 @@ pages is optional:
     [shots]                              # screenshots, light and dark of each
     dir = "../design/shots"              # relative to the product root
     width = 600                          # webp via cwebp, else a shrunk png via sips, else a copy
-    heading = "Screens"
+    heading = "Screens"                  # "" for no heading
+    # The strip goes where the index page's markdown has a line <!-- shots -->, else at the end.
     items = [["today", "Today: alt text and caption."]]   # <dir>/<path>-{light,dark}.png
 
     [colors.light]                       # bg raised line ink ink2 accent link, hex
@@ -94,6 +95,8 @@ def palette(cfg: dict, root: Path) -> dict:
         out = cfg["colors"]
     else:
         tokens = root / cfg.get("tokens", "vendor/schwarzwald/kit/tokens/theme-tokens.json")
+        if not tokens.exists():
+            raise Drift(f"{tokens}: missing. Set [colors], or add the theme-tokens item (sync.py add theme-tokens)")
         themes = json.loads(tokens.read_text())["themes"]
         t = themes[cfg.get("theme", next(iter(themes)))]
         hexof = lambda v: v["hex"] if isinstance(v, dict) else v  # noqa: E731
@@ -140,7 +143,12 @@ def inline(text, link, image, link_text):
 LIST = r"\s*([-*]|\d+\.) "
 
 
+SHOTS_MARK = "<!-- shots -->"
+SHOTS_SLOT = "SUBPAGE-SHOTS-SLOT"
+
+
 def render(md, link, image, link_text):
+    md = re.sub(r"^" + re.escape(SHOTS_MARK) + r"$", SHOTS_SLOT, md, flags=re.M)
     md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
     lines = [ln for ln in md.split("\n") if not ln.startswith("[![")]
     il = lambda t: inline(t, link, image, link_text)  # noqa: E731
@@ -392,7 +400,8 @@ def shots_html(cfg):
             f'</picture><figcaption aria-hidden="true">{html.escape(alt)}</figcaption></figure></li>'
         )
     heading = s.get("heading", "Screens")
-    return f'<h2 id="{slug(heading)}">{html.escape(heading)}</h2>\n<ul class="shots">' + "".join(li) + "</ul>"
+    head = f'<h2 id="{slug(heading)}">{html.escape(heading)}</h2>\n' if heading else ""
+    return head + '<ul class="shots">' + "".join(li) + "</ul>"
 
 
 def page(cfg, colors, out, title, body):
@@ -514,8 +523,10 @@ def build(cfg, root, shots, out, write):
     (out / "site.css").write_text(CSS)
     for dst, (title, body) in rendered.items():
         extra = shots_html(cfg) if dst == "index.html" else ""
+        slot = f"<p>{SHOTS_SLOT}</p>"
+        body = body.replace(slot, extra) if slot in body else body + ("\n" + extra if extra else "")
         full = cfg["name"] if dst == "index.html" else f"{title} · {cfg['name']}"
-        (out / dst).write_text(page(cfg, colors, dst, full, body + ("\n" + extra if extra else "")))
+        (out / dst).write_text(page(cfg, colors, dst, full, body))
     if assets:
         (out / "assets").mkdir()
         for name, src in assets.items():

@@ -6,7 +6,8 @@ level: error
 ignorecase: false
 swap:
   markdown: Markdown
-  Github|github: GitHub
+  # A host name (github.com) is not the product name, so a dot after it is skipped.
+  (?:Github|github)(?!\.\w): GitHub
   MacOS|Macos|MACOS: macOS
   Iphone|IPhone: iPhone
   Json: JSON

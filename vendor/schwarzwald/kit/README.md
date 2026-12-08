@@ -2,7 +2,7 @@
 
 A copy of schwarzwald, written by its `sync.py`. Do not edit these files here.
 
-- From: schwarzwald at commit `29b561147`, synced 2026-12-08T17:12:44Z
+- From: schwarzwald at commit `55652fa46`, synced 2026-12-08T23:04:59Z
 - Items: lint-run, rules, subpage, vale
 - Change anything: edit `source/` in schwarzwald, run `make deploy`
   there and commit the result here. A fix found here travels to schwarzwald
