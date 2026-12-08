@@ -24,7 +24,9 @@ For architecture see [docs/architecture.md](./docs/architecture.md).
 - `make doc` -- Build docs (fails on warnings)
 - `make generate-docs` -- Regenerate doc tables from code annotations
 - `make check-docs` -- Verify doc tables are up to date
-- `make check` -- Run all quality gates (fmt lint-conventions lint doc test check-docs deny)
+- `make site` -- Build the timorunge.com/lore section from the docs into target/site/lore (not deployed)
+- `make site-check` -- Drift check for the site: published docs exist, cut heading there, links and anchors resolve
+- `make check` -- Run all quality gates (fmt lint-conventions lint doc test check-docs site-check deny)
 - `make ci-local` -- Run CI workflow locally via act (ubuntu matrix only)
 - `make setup` -- Install git hooks (run once after cloning)
 - `make clean` -- Remove build artifacts

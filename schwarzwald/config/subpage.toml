@@ -1,0 +1,44 @@
+# The timorunge.com/lore section, built by the kit's tools/subpage.py (make site, make site-check).
+name = "lore"
+description = "A local knowledge base you can search from the terminal or serve to agents over MCP."
+og_image = "https://raw.githubusercontent.com/timorunge/lore/main/docs/assets/social-preview.png"
+owner = "Timo Runge"
+owner_url = "https://timorunge.com/"
+footer = "MIT licensed. No cookies, no tracking."
+repo = "https://github.com/timorunge/lore"
+branch = "main"
+
+[[pages]]
+source = "README.md"
+out = "index.html"
+title = "lore"
+cut = "## Configuration"
+
+[[pages]]
+source = "docs/cli.md"
+out = "cli.html"
+title = "CLI"
+
+[[pages]]
+source = "docs/mcp-integration.md"
+out = "mcp.html"
+title = "MCP"
+
+# The timorunge.com header palette; link text clears AA on both.
+[colors.light]
+bg = "#ffffff"
+raised = "#f3f4f6"
+line = "#d9dce1"
+ink = "#171a1c"
+ink2 = "#4b5259"
+accent = "#5a5fa8"
+link = "#464b94"
+
+[colors.dark]
+bg = "#171a1c"
+raised = "#202427"
+line = "#34363a"
+ink = "#e3ecf6"
+ink2 = "#bbc4cd"
+accent = "#9ca1d4"
+link = "#aeb3e2"

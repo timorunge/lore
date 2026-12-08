@@ -6,7 +6,7 @@ export RUSTFLAGS ?= -W dead_code -W unused_imports -W unused_variables -W unused
 
 .DEFAULT_GOAL := help
 
-.PHONY: build install update fmt fmt-fix lint-conventions lint test-quick test dist-check fuzz doc generate-docs check-docs check ci-local setup clean help
+.PHONY: build install update fmt fmt-fix lint-conventions lint test-quick test dist-check fuzz doc generate-docs check-docs site site-check check ci-local setup clean help
 
 # Prerequisites:
 #   ocr feature: cmake must be installed (used by kreuzberg-tesseract)
@@ -103,8 +103,16 @@ check-docs: generate-docs
 	@git diff --exit-code -- docs/ skills/ \
 		|| { echo "Doc tables are stale. Run: cargo xtask generate-docs"; exit 1; }
 
-## check: Run all quality gates (fmt lint-conventions lint doc test check-docs deny)
-check: fmt lint-conventions lint doc test check-docs
+## site: Build the timorunge.com/lore section from the docs into target/site/lore (not deployed)
+site:
+	python3 vendor/schwarzwald/kit/tools/subpage.py
+
+## site-check: Drift check for the site: published docs exist, cut heading there, links and anchors resolve
+site-check:
+	python3 vendor/schwarzwald/kit/tools/subpage.py --check
+
+## check: Run all quality gates (fmt lint-conventions lint doc test check-docs site-check deny)
+check: fmt lint-conventions lint doc test check-docs site-check
 	@# fuzz/ has its own lockfile, so a dependency bump there can break it
 	@# without touching the main build.
 	RUSTFLAGS="--cfg fuzzing" cargo check --manifest-path fuzz/Cargo.toml --locked
