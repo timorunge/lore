@@ -4,16 +4,14 @@ Which file formats lore can extract text and metadata from, and what each one
 needs.
 
 lore uses [kreuzberg](https://github.com/kreuzberg-dev/kreuzberg) for document
-extraction, removing the need to install format-specific tools or know which
-parser handles which file type. Content is automatically detected by file
-extension and MIME type. You point lore at your files and it figures out the
-rest.
+extraction, so you do not install a tool per format. lore detects the format
+from the file extension and MIME type.
 
 ## Formats
 
 Every document is assigned a `kind` based on its file extension and MIME
-type. You can filter by kind in search (`--kind`) and document listing
-(`--kind`). The four kinds are:
+type. Filter by it with `--kind` in `lore search`, `lore topics`, and
+`lore docs`. The four kinds are:
 
 ### document (default)
 
@@ -76,16 +74,10 @@ MSG is also detected via MIME type.
 5. Archives are extracted to a temporary directory and each file inside is
    processed individually.
 
-**`extract: kreuzberg` mode**: for binary-heavy sources where you want
-only kreuzberg's document metadata (for example from PDF/DOCX properties),
-set `extract: kreuzberg` in the source's processing settings. This uses
-kreuzberg metadata for binary files and skips builtin text heuristics.
-Note: plain text files receive no metadata extraction in this mode
-(kreuzberg has no binary metadata for plain text). Pair with
-`extract_builtin` or `extract_metadata` pipeline steps if you need
-metadata for text files too. See
-[Pipeline Transforms](./configuration.md#pipeline-transforms) for
-details on these steps.
+To change which metadata extractors run per source, see
+[Extraction modes](./configuration.md#extraction-modes). To pull metadata
+out of text with your own regex, see
+[Pipeline transforms](./configuration.md#pipeline-transforms).
 
 ## Feature flags
 

@@ -9,9 +9,26 @@ and maintaining a knowledge base from the terminal.
 lore [-c|--config <path>] <command>
 ```
 
-lore uses subcommands. The `--config` flag is global and accepted before
-or after the subcommand. If omitted, lore searches for a config file
-automatically (see [Configuration](./configuration.md#how-configuration-works)).
+`--config` works before or after the command and can be repeated to work
+on several knowledge bases at once. Without it, lore reads `LORE_CONFIG`
+or finds `.lore/lore.yaml` in the current directory (see
+[How configuration works](./configuration.md#how-configuration-works)).
+
+| Command | What it does |
+| --- | --- |
+| [`init`](#init) | Write a starter `.lore/lore.yaml` for the current project |
+| [`ingest`](#ingest) | Build or update the store |
+| [`search`](#search) | Full-text search |
+| [`topics`](#topics), [`docs`](#docs) | List topics or documents |
+| [`read`](#read) | Read one document |
+| [`info`](#info) | Store statistics |
+| [`serve`](#serve) | Serve the knowledge base over MCP |
+| [`watch`](#watch) | Re-ingest when files change or on a timer |
+| [`preview`](#preview) | Show how files would be extracted and chunked, without writing |
+| [`enrich`](#enrich) | Add LLM topics, summaries, and tags to indexed documents |
+| [`status`](#status) | Show what the next ingest would change |
+| [`maintain`](#maintain) | Check, repair, compact, clean the cache, health report |
+| [`completions`](#completions) | Shell completion scripts |
 
 ## Commands
 
@@ -34,7 +51,7 @@ If `.lore/lore.yaml` already exists, the command exits with an error.
 In git repositories, lore suggests adding `.lore/store` to `.gitignore`.
 
 Use `--global` to create the global user config instead of a project config.
-See [Global Config](./configuration.md#global-config) for details.
+See [Global config](./configuration.md#global-config) for details.
 
 <!-- BEGIN GENERATED: flags-init -->
 | Flag | Description |
@@ -66,7 +83,7 @@ sources:
 Build or update the knowledge base.
 
 ```bash
-# Incremental update -- only new or modified documents
+# Incremental update: only new or modified documents
 lore ingest
 
 # Drop and rebuild the entire store
@@ -290,11 +307,20 @@ lore info -c work.yaml -c vendor.yaml --json
 Start the MCP server.
 
 ```bash
-lore serve                                           # stdio (default)
-lore serve --transport http                          # streamable HTTP on 127.0.0.1:8080
-lore serve --transport http --host 0.0.0.0 --expose  # bind to all interfaces
-lore serve --watch                                   # auto re-ingest on local file changes
-lore serve -c work.yaml -c vendor.yaml               # federated multi-KB
+# stdio (default)
+lore serve
+
+# streamable HTTP on 127.0.0.1:8080
+lore serve --transport http
+
+# bind to all interfaces
+lore serve --transport http --host 0.0.0.0 --expose
+
+# re-ingest when local files change
+lore serve --watch
+
+# several knowledge bases behind one server
+lore serve -c work.yaml -c vendor.yaml
 ```
 
 The server exposes six read-only tools to MCP-compatible LLM agents.
@@ -316,12 +342,11 @@ and client setup instructions.
 | `--debounce` | `2` | Seconds to wait after last file-system event before triggering re-ingest (default: 2) |
 <!-- END GENERATED: flags-serve -->
 
-**Security note:** When using the HTTP transport, Bearer token authentication
-is available via `--token` (or the `LORE_SERVE_TOKEN` env var). Without a
-token, any client that can reach the endpoint can query the knowledge base.
-When binding to a non-loopback address (for example `0.0.0.0`), you must pass
-`--expose` explicitly. lore will emit a warning as a reminder to keep the
-endpoint private.
+Over HTTP, any client that can reach the endpoint can query the knowledge
+base unless you set `--token` (or `LORE_SERVE_TOKEN`). Binding to a
+non-loopback address needs `--expose`. See
+[Streamable HTTP](./mcp.md#streamable-http) and
+[Data responsibility](./security.md#data-responsibility).
 
 <!-- BEGIN GENERATED: mcp-tools-list -->
 | Tool | Description |
@@ -394,7 +419,7 @@ lore preview ./docs --limit 10
 # Paginate through results
 lore preview ./docs --offset 5 --limit 10
 
-# Use config for processing settings (for example chunk size, drop_sections)
+# Use the processing settings from a config
 lore --config .lore/lore.yaml preview ./docs
 ```
 
@@ -514,6 +539,7 @@ lore maintain check    # same as bare `lore maintain`
 lore maintain repair   # fix detected issues
 lore maintain compact  # merge index segments
 lore maintain clean    # clear download cache
+lore maintain health   # one-screen health report
 ```
 
 #### maintain check
@@ -572,6 +598,7 @@ lore maintain clean http      # HTTP response cache
 lore maintain clean repos     # cloned git repositories
 lore maintain clean archives  # extracted archive contents
 lore maintain clean tmp       # temporary files
+lore maintain clean logs      # ingest failure logs
 ```
 
 <!-- BEGIN GENERATED: enum-cache-scope -->
@@ -584,6 +611,16 @@ lore maintain clean tmp       # temporary files
 | `repos` | Bare clones of git repositories. |
 | `tmp` | Temporary files (cleaned up automatically). |
 <!-- END GENERATED: enum-cache-scope -->
+
+#### maintain health
+
+Print a one-screen report: config validity, compiled features, LLM client
+status, and store state. Exits with status 1 when the config has errors,
+so it works as a CI or setup check.
+
+```bash
+lore maintain health
+```
 
 ## Multiple knowledge bases
 
@@ -618,9 +655,11 @@ than once, or set `LORE_CONFIG` to colon-separated paths. `~` expansion
 works in both:
 
 ```bash
-lore search "auth" -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
-lore serve -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
-LORE_CONFIG=~/work/my-project/.lore/lore.yaml:~/work/vendor-kb/.lore/lore.yaml lore serve
+cd ~/work
+lore search auth \
+  -c my-project/.lore/lore.yaml -c vendor-kb/.lore/lore.yaml
+lore serve -c my-project/.lore/lore.yaml -c vendor-kb/.lore/lore.yaml
+export LORE_CONFIG=my-project/.lore/lore.yaml:vendor-kb/.lore/lore.yaml
 ```
 
 Read commands (`search`, `topics`, `docs`, `read`, `info`) merge results
@@ -629,9 +668,10 @@ across all knowledge bases. Write commands (`ingest`, `watch`, `enrich`,
 its own, or all at once:
 
 ```bash
-lore -c ~/work/my-project/.lore/lore.yaml ingest
-lore -c ~/work/vendor-kb/.lore/lore.yaml ingest
-lore ingest -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
+cd ~/work
+lore -c my-project/.lore/lore.yaml ingest
+lore -c vendor-kb/.lore/lore.yaml ingest
+lore ingest -c my-project/.lore/lore.yaml -c vendor-kb/.lore/lore.yaml
 ```
 
 Run `lore ingest` manually, through cron, or in CI, or use
@@ -652,7 +692,8 @@ client setup with several knowledge bases, see
 | Code | Description |
 | ------ | ------------- |
 | 0 | Success |
-| 1 | Runtime error (ingestion failure, missing config, invalid arguments) |
+| 1 | Runtime error (ingestion failure, missing or invalid config) |
+| 2 | Usage error (unknown command or flag, bad argument value) |
 
 ## stdin and stdout
 
@@ -665,6 +706,5 @@ lore follows Unix conventions for standard streams:
 Progress bars are automatically disabled when stderr is not a terminal.
 Use `RUST_LOG` to control log verbosity (for example `RUST_LOG=debug`).
 
-See also: [Configuration Reference](./configuration.md),
-[MCP](./mcp.md),
-[Supported Formats](./formats.md).
+See also: [Configuration reference](./configuration.md),
+[MCP](./mcp.md), [Supported document formats](./formats.md).

@@ -3,21 +3,16 @@
 Install lore, build your first knowledge base, search it from the
 terminal, and serve it to an agent over MCP in about ten minutes.
 
-lore handles extraction and indexing across document formats, so you can
-search your knowledge without worrying about which tool opens which file.
-Every command here runs in a real terminal against a real project directory.
-
 ## Install
 
-See [Install](../README.md#install) in the README for every option and
-feature flag. To build with LLM enrichment (topic detection, summaries,
-quality scoring):
-
 ```bash
-cargo install --path . --features llm
+brew install timorunge/tap/lore-cli
 ```
 
-For tab completion, see [`lore completions`](./cli.md#completions).
+The README lists the [other install options](../README.md#install): an
+install script, pre-built binaries, and building from source with optional
+features such as LLM enrichment. For tab completion, see
+[`lore completions`](./cli.md#completions).
 
 You also need a project directory with some documentation. Markdown files
 work well for a first pass.
@@ -77,10 +72,8 @@ Key fields:
   resolve from the project root instead of from `.lore/`.
 
 - `sources`: a list of document sources. `lore init` only generates `path`
-  sources (local files and directories), but you can manually add other
-  source types too: `url`, `git`, `sitemap`, `feed`, `s3`, `youtube`,
-  `maildir`, `exec`, or `mcp`. The type is determined by which key is
-  present. Each source can also carry optional `topic` and `tags` fields.
+  sources (local files and directories). You add other types, such as
+  `git` or `feed`, later in this guide.
 
 - `path`: a local file or directory. When pointing at a directory, `glob`
   controls which files are matched. The default glob is `**/*` (all files).
@@ -160,7 +153,7 @@ Created:        2026-05-04T03:21:09Z
 Updated:        2026-05-04T03:21:09Z
 Last mode:      recreate
 Phrase search:  disabled
-Version:        lore v0.1.0
+Version:        lore v0.2.0
 ```
 
 When topics are configured, a topics block appears below with chunk
@@ -168,8 +161,7 @@ counts per topic.
 
 ## Search from the terminal
 
-lore includes terminal-native search commands that work directly
-against the store:
+Search works straight against the store, no server needed:
 
 ```bash
 lore search "architecture"
@@ -194,9 +186,9 @@ Browse topics and documents:
 
 ```bash
 lore topics
-lore docs --topic "Project Docs"
+lore docs
 lore read docs/architecture.md
-lore read docs/architecture.md --full  # continuous text, no chunk separators
+lore read docs/architecture.md --full  # as continuous text
 ```
 
 Use `--pager` to pipe long output through an external pager like `less -R`
@@ -214,14 +206,11 @@ lore docs --json | jq '.items[] | select(.chunk_count > 10)'
 Start the MCP server:
 
 ```bash
-lore serve                               # stdio (default, for MCP clients that launch subprocesses)
-lore serve --transport http --port 8080  # streamable HTTP on localhost:8080/mcp
+lore serve
 ```
 
-### Stdio (subprocess)
-
-The default stdio transport listens on stdin and writes to stdout. Configure
-your MCP client to launch it as a subprocess:
+Most MCP clients launch the server as a subprocess over stdio. Add this to
+your client's MCP config:
 
 ```json
 {
@@ -239,22 +228,12 @@ your MCP client to launch it as a subprocess:
 
 Use an absolute path for `LORE_CONFIG`. MCP clients launch the server as a
 subprocess, so relative paths resolve from the client's working directory, not
-yours. `~` expansion works in both `LORE_CONFIG` and the `--config` flag.
+yours.
 
-### Streamable HTTP
-
-For clients that connect over the network (web apps, remote agents, or
-multiple concurrent clients):
-
-```bash
-lore serve --transport http
-```
-
-Point your MCP client at `http://localhost:8080/mcp` (or configure
-`--host` / `--port` as needed).
-
-See [MCP](./mcp.md) for the `--config` flag
-alternative, multi-instance setups, and the full tool reference.
+For clients that connect over the network, use
+`lore serve --transport http` and point them at
+`http://localhost:8080/mcp`. [MCP](./mcp.md) covers client config file
+locations, HTTP options, several knowledge bases, and the tool reference.
 
 The server picks up changes when you run `lore ingest` separately, with no
 restart or flags needed. Use `--watch` only if you want the server to
@@ -279,7 +258,7 @@ sources:
   - path: ./README.md
     topic: Project Docs
 
-  - git: https://github.com/cncf/glossary.git
+  - git: https://github.com/cncf/glossary
     glob: "content/en/[!_]*.md"
     topic: CNCF Glossary
 ```
@@ -302,13 +281,12 @@ lore ingest
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path)
 [+ ] [2/3] ./README.md (path)
-[+ ] [3/3] https://github.com/cncf/glossary.git (git) -- 214 docs, 891 chunks
+[+ ] [3/3] https://github.com/cncf/glossary (git) -- 214 docs, 891 chunks
 [i ] 214 documents, 891 chunks in 9.1s -> .lore/store (8.7 MB)
 ```
 
-lore clones the glossary repository into the global cache
-(`~/Library/Caches/lore/repos/` on macOS, `~/.cache/lore/repos/` on Linux),
-then processes only the matching Markdown files. The local `docs/` and
+lore clones the glossary repository into its
+[cache](./configuration.md#cache), then processes only the matching Markdown files. The local `docs/` and
 `README.md` sources are unchanged and report zero new documents.
 
 To add an RSS feed instead (for example, the AWS Architecture Blog):
@@ -358,7 +336,7 @@ lore ingest
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path)
 [+ ] [2/3] ./README.md (path)
-[+ ] [3/3] https://github.com/cncf/glossary.git (git)
+[+ ] [3/3] https://github.com/cncf/glossary (git)
 [i ] 0 documents, 0 chunks in 0.3s -> .lore/store (8.7 MB)
 ```
 
@@ -368,7 +346,7 @@ Nothing changed, so nothing was re-indexed. If a few docs changed:
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path) -- 2 docs, 17 chunks
 [+ ] [2/3] ./README.md (path)
-[+ ] [3/3] https://github.com/cncf/glossary.git (git) -- 3 docs, 14 chunks
+[+ ] [3/3] https://github.com/cncf/glossary (git) -- 3 docs, 14 chunks
 [i ] 5 documents, 31 chunks in 1.1s -> .lore/store (8.9 MB)
 ```
 
@@ -379,9 +357,14 @@ the next `lore ingest` resumes from the last commit rather than starting over.
 When the store needs more than an incremental update:
 
 ```bash
-lore ingest --force     # re-process every document without wiping the store
-lore ingest --recreate  # drop the store and rebuild (after changing language or phrase_search)
-lore maintain check     # diagnose store issues (read-only); see maintain repair and compact
+# re-process every document, keep the store
+lore ingest --force
+
+# drop the store and rebuild (after changing language or phrase_search)
+lore ingest --recreate
+
+# diagnose store issues, read-only
+lore maintain check
 ```
 
 To check whether remote sources have new content without re-ingesting:

@@ -4,15 +4,12 @@ How to serve a lore knowledge base to LLM agents over the [Model Context
 Protocol](https://modelcontextprotocol.io/), with the full tool and resource
 reference.
 
-Agents search and retrieve content through six read-only tools without
-needing to know anything about the underlying document formats, extraction
-tools, or index implementation. They consume knowledge.
+Agents get six read-only tools to search and read the knowledge base, with
+no knowledge of formats or index internals needed.
 
-## End-to-end walkthrough
+## Quick setup
 
-This walkthrough connects lore to an MCP-capable AI assistant in under
-5 minutes. It uses lore's own documentation as the knowledge base, a
-self-referential demo.
+Connect lore to an MCP client in three steps.
 
 ### 1. Build the knowledge base
 
@@ -25,22 +22,7 @@ lore search "chunking"  # verify it works
 
 ### 2. Configure your MCP client
 
-Add the following to your MCP client config. The exact location depends
-on the client:
-
-| Client | Config file |
-| -------- | ------------- |
-| **Claude Code** | `.claude/settings.local.json` or `.mcp.json` in the project root |
-| **Claude Desktop** | `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) |
-| **Cursor** | `.cursor/mcp.json` in the project root |
-| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` |
-| **Kiro** | `.kiro/settings/mcp.json` in the project root |
-| **Cline** | VS Code settings JSON under `cline.mcpServers` |
-| **Continue** | `~/.continue/config.json` |
-
-lore ships a `/lore` skill in [skills/lore/](../skills/lore/) for AI
-coding assistants that support skills. Type `/lore` for interactive
-setup help.
+Add a server entry to your MCP client config:
 
 ```json
 {
@@ -59,9 +41,23 @@ setup help.
 Replace `/path/to/.lore/lore.yaml` with the absolute path to your
 config file. Use an absolute path because MCP clients launch the server
 as a subprocess whose working directory is unpredictable, and a relative
-path will resolve against the wrong directory. See [Setup](#setup) for
-alternative configuration approaches, HTTP transport, and
-multi-knowledge-base setups.
+path resolves against the wrong directory.
+
+Where the config lives depends on the client:
+
+| Client | Config file |
+| -------- | ------------- |
+| Claude Code | `.mcp.json` in the project root |
+| Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) |
+| Cursor | `.cursor/mcp.json` in the project root |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Kiro | `.kiro/settings/mcp.json` in the project root |
+
+Other clients use the same `mcpServers` shape. Check their docs for the
+file location.
+
+lore also ships a `/lore` skill in [skills/lore/](../skills/lore/) for
+coding assistants that support skills. Type `/lore` for setup help.
 
 ### 3. Use it
 
@@ -72,9 +68,8 @@ to six `lore_*` tools. Try asking:
 - "Search for how authentication works"
 - "List all topics and give me a summary of each"
 
-The agent will call `lore_info` to understand the knowledge base, then
-`lore_search` or `lore_read_topic` to retrieve content. No prompt
-stuffing: the agent pulls what it needs on demand.
+The agent calls `lore_info` to learn what the knowledge base holds, then
+`lore_search` or `lore_read_topic` to pull only what it needs.
 
 ## Setup
 
@@ -87,11 +82,9 @@ lore supports two transport modes:
 | **stdio** (default) | `lore serve` | JSON-RPC over stdin/stdout |
 | **Streamable HTTP** | `lore serve --transport http` | HTTP + SSE on `/mcp` |
 
-The server automatically detects store changes made by an external
-`lore ingest` process and reloads its caches within seconds, no restart
-or special flags needed. This means you can run `lore serve` in one
-terminal and `lore ingest` in another, and the server picks up the new
-data automatically.
+The server notices when a separate `lore ingest` changes the store and
+reloads within seconds, so you can keep `lore serve` running and ingest
+whenever you like.
 
 For a fully self-contained setup, `--watch` adds an embedded file-watcher
 that monitors local source files and triggers re-ingest inside the server
@@ -100,14 +93,13 @@ process itself:
 ```bash
 lore serve --watch                   # stdio with embedded re-ingest
 lore serve --transport http --watch  # HTTP with embedded re-ingest
-lore serve --watch --debounce 5      # wait 5s after last change (default: 2)
+lore serve --watch --debounce 5      # wait 5s after the last change
 ```
 
 ### Stdio
 
-The [walkthrough above](#2-configure-your-mcp-client) shows the
-recommended setup using the `LORE_CONFIG` environment variable.
-Alternatively, pass the config path as a flag:
+[Quick setup](#2-configure-your-mcp-client) passes the config through
+`LORE_CONFIG`. A `--config` argument works too:
 
 ```json
 {
@@ -151,14 +143,36 @@ clients can connect to.
 <!-- END GENERATED: flags-serve-http -->
 
 ```bash
-lore serve --transport http                                      # localhost:8080
-lore serve --transport http --host 0.0.0.0 --port 3000 --expose  # all interfaces, port 3000
+# localhost:8080
+lore serve --transport http
+
+# all interfaces, port 3000
+lore serve --transport http --host 0.0.0.0 --port 3000 --expose
 ```
 
 `--expose` is required whenever `--host` is set to a non-loopback address
-(anything other than `127.0.0.1`, `::1`, or `localhost`). This is a
-deliberate safety check: binding to all interfaces exposes the server on
-your network. Use `--token` to require Bearer token authentication.
+(anything other than `127.0.0.1`, `::1`, or `localhost`), because that
+puts the server on your network.
+
+To require a bearer token, start the server with `--token` or
+`LORE_SERVE_TOKEN` and send it from the client:
+
+```bash
+LORE_SERVE_TOKEN=change-me lore serve --transport http
+```
+
+```json
+{
+  "mcpServers": {
+    "my-docs": {
+      "url": "http://localhost:8080/mcp",
+      "headers": { "Authorization": "Bearer change-me" }
+    }
+  }
+}
+```
+
+Requests without the matching `Authorization` header get `401`.
 
 ### Multiple knowledge bases
 
@@ -166,7 +180,7 @@ Pass multiple `-c` flags to serve several knowledge bases through a
 single MCP server. lore federates them at query time, and agents see one
 unified set of tools with merged results.
 
-**Stdio:**
+Over stdio:
 
 ```json
 {
@@ -192,21 +206,21 @@ Or set `LORE_CONFIG` with colon-separated paths:
       "command": "lore",
       "args": ["serve"],
       "env": {
-        "LORE_CONFIG": "/path/to/project/.lore/lore.yaml:/path/to/api-ref/.lore/lore.yaml"
+        "LORE_CONFIG": "/kb/project/lore.yaml:/kb/api-ref/lore.yaml"
       }
     }
   }
 }
 ```
 
-**HTTP:**
+Over HTTP:
 
 ```bash
 lore serve --transport http -c project.yaml -c api-ref.yaml
 ```
 
-**Separate instances**: if you prefer agents to see each knowledge base
-as an independent MCP server, configure separate entries instead:
+To show each knowledge base to agents as its own MCP server, configure
+separate entries instead:
 
 ```json
 {
@@ -357,7 +371,7 @@ directly:
 | `lore://topics/{name}` | First 500 chunks for a topic |
 | `lore://docs/{path}` | First 500 chunks for a document |
 
-**URI examples:**
+URI examples:
 
 - `lore://topics/authentication`: reads all chunks in the
   `authentication` topic. Topic name resolution follows the same

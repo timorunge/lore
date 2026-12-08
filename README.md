@@ -173,43 +173,18 @@ subprocesses):
 }
 ```
 
-Streamable HTTP (web apps, remote agents, multiple clients):
+For web apps, remote agents, or several clients at once, run
+`lore serve --transport http` and point the client at
+`http://localhost:8080/mcp`.
 
-```bash
-lore serve --transport http --port 8080
-```
+Agents get six read-only tools (`lore_info`, `lore_list_topics`,
+`lore_search`, `lore_read_topic`, `lore_list_docs`, `lore_read_doc`) and
+one MCP resource per topic and document. The `/lore` skill in
+[skills/lore/](skills/lore/) helps coding assistants with setup and config
+authoring.
 
-```json
-{
-  "mcpServers": {
-    "my-docs": {
-      "url": "http://localhost:8080/mcp"
-    }
-  }
-}
-```
-
-Six read-only tools: `lore_info`, `lore_list_topics`, `lore_search`,
-`lore_read_topic`, `lore_list_docs`, and `lore_read_doc`.
-
-MCP resources for clients that support browsing: `lore://info`,
-plus one `lore://topics/{name}` and one `lore://docs/{source}` resource
-per topic and document. All discoverable via `list_resources`.
-
-Serve multiple knowledge bases through a single MCP server: pass
-multiple `-c` flags and lore federates them at query time:
-
-```bash
-lore serve -c project.yaml -c vendor.yaml
-```
-
-**`/lore` skill**: lore ships a `/lore` skill in
-[skills/lore/](skills/lore/) for AI coding assistants that support
-skills. Type `/lore` for interactive help with setup, config authoring,
-and troubleshooting.
-
-See [MCP](docs/mcp.md) for transport options,
-multi-KB setups, and the full tool reference.
+See [MCP](docs/mcp.md) for client config locations, tokens, several
+knowledge bases behind one server, and the full tool reference.
 
 ## Configuration
 
@@ -278,7 +253,7 @@ processing:
 ```
 
 See the [examples/](examples/) directory for complete, runnable configs
-and the [Configuration Reference](docs/configuration.md) for all
+and the [Configuration reference](docs/configuration.md) for all
 options.
 
 ## How it works
@@ -351,16 +326,16 @@ lore completions zsh                 # generate shell completions
 
 Query and listing commands support `--json` for piping to `jq` and other tools.
 Pass multiple `-c` flags for federated search across knowledge bases. See
-[CLI Reference](docs/cli.md) for the full flag reference.
+[CLI reference](docs/cli.md) for every flag.
 
 ## Documentation
 
 | | |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | Step-by-step from install to serving |
-| [CLI Reference](docs/cli.md) | All commands and flags, including search, topics, docs, read |
+| [CLI reference](docs/cli.md) | All commands and flags, including search, topics, docs, read |
 | [Configuration](docs/configuration.md) | Config file format, source types, env vars |
-| [Supported Formats](docs/formats.md) | Document formats and metadata extraction |
+| [Supported formats](docs/formats.md) | Document formats and metadata extraction |
 | [MCP](docs/mcp.md) | Server setup, tool reference, multi-KB configs |
 | [Architecture](docs/architecture.md) | Ingest pipeline, store design, key decisions |
 | [Why lore](docs/why.md) | Why BM25, why single binary, two interfaces (CLI and MCP) |

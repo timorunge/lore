@@ -26,11 +26,13 @@ multicast for IPv4; and loopback, unspecified, link-local (`fe80::/10`),
 unique-local (`fc00::/7`), Teredo (`2001::/32`), 6to4 with private destinations
 (`2002::/16`), NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`), documentation
 (`2001:db8::/32`), benchmarking (`2001:2::/48`), ORCHIDv2 (`2001:20::/28`),
-IPv4-mapped (`::ffff:0:0/96`), and multicast for IPv6. This applies to all
-HTTP fetching:
-URLs, sitemaps, feeds, and download requests. LLM provider connections
-(Ollama, OpenAI, Anthropic, Bedrock) use a separate HTTP client without
-SSRF filtering, since their endpoints come from trusted operator config.
+IPv4-mapped (`::ffff:0:0/96`), and multicast for IPv6. This applies to
+`url`, `sitemap`, and `feed` sources and the downloads they trigger.
+
+Other outbound connections are not filtered, because their endpoints come
+from your config: LLM providers (Ollama, OpenAI, Anthropic, Bedrock),
+upstream MCP servers over HTTP, git (run through the `git` binary), S3,
+and YouTube (run through `yt-dlp`).
 
 **Archive bombs.** Archive extraction (zip, tar, gz, bz2, xz, zst) enforces
 both a file count limit (default 5,000, configurable as
@@ -65,6 +67,11 @@ suffixes, preventing symlink attacks on the store sidecar write path.
 from requesting unbounded result sets.
 
 ### What lore does not protect against
+
+**A malicious config.** The config file is trusted. `exec` sources run
+shell commands and `mcp` sources start processes, both with your
+permissions. Review a config from someone else before you run
+`lore ingest` with it, as you would a script.
 
 **Malicious document content.** lore extracts text from binary formats
 using kreuzberg (which wraps pdfium, calamine, and other parsers). A
@@ -129,11 +136,11 @@ responsible for:
   content, consider using a local provider like Ollama that keeps data on
   your own infrastructure.
 
-- **Indexed content exposure.** Content in the store is served to any MCP
-  client that connects to `lore serve`. When using the HTTP transport, the
-  server is network-accessible. Bind to `127.0.0.1` (the default) to
-  restrict access to localhost, or use a reverse proxy with authentication
-  for remote access. Ensure that the content in your knowledge base is
+- **Indexed content exposure.** `lore serve` answers any MCP client that
+  can reach it. Over HTTP it binds to `127.0.0.1` by default, needs
+  `--expose` for any other address, and checks a bearer token when you set
+  `--token` or `LORE_SERVE_TOKEN`. It does not terminate TLS, so put a
+  reverse proxy in front for remote access. Ensure that the content in your knowledge base is
   appropriate for the agents and users that will query it.
 
 - **Personal data.** lore does not filter or redact personal data from
@@ -146,4 +153,4 @@ except to explicitly configured LLM providers and the content sources
 you define.
 
 See also: [Architecture](./architecture.md),
-[Configuration](./configuration.md).
+[Configuration reference](./configuration.md).
