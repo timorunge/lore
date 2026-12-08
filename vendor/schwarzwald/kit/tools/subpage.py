@@ -123,7 +123,9 @@ def inline(text, link, image, link_text):
         p = re.sub(r"(?<![\w*])\*(?!\s)(.+?)\*(?!\w)", r"<em>\1</em>", p)
         p = re.sub(
             r"!\[([^\]]*)\]\(([^)\s]+)\)",
-            lambda m: f'<img src="{html.escape(image(m.group(2)))}" alt="{m.group(1)}" loading="lazy">',
+            lambda m: '<img src="{}" alt="{}" width="{}" height="{}" loading="lazy">'.format(
+                html.escape((im := image(m.group(2)))[0]), m.group(1), im[1], im[2]
+            ),
             p,
         )
         p = re.sub(
@@ -151,7 +153,9 @@ def render(md, link, image, link_text):
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
                 j += 1
-            out.append("<pre><code>" + html.escape("\n".join(lines[i + 1 : j])) + "</code></pre>")
+            # tabindex: a block that scrolls sideways must be reachable by keyboard (axe
+            # scrollable-region-focusable).
+            out.append('<pre tabindex="0"><code>' + html.escape("\n".join(lines[i + 1 : j])) + "</code></pre>")
             i = j + 1
         elif m := re.match(r"(#{1,4}) (.*)", line):
             n, text = len(m.group(1)), il(m.group(2))
@@ -185,7 +189,7 @@ def render(md, link, image, link_text):
             head, *body = rows
             th = "".join(f"<th>{il(c)}</th>" for c in head)
             tb = "".join("<tr>" + "".join(f"<td>{il(c)}</td>" for c in r) + "</tr>" for r in body)
-            out.append(f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>")
+            out.append(f'<table tabindex="0"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>')
         else:
             para = []
             while i < len(lines) and lines[i].strip() and not re.match(r"(#{1,4} |```|\||>|" + LIST + ")", lines[i]):
@@ -247,17 +251,46 @@ def linker(cfg, root, src, errors):
     return link
 
 
+def image_size(b: bytes):
+    """(width, height) from a png, gif, jpeg or webp header, or None."""
+    if b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) >= 24:
+        return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+    if b[:6] in (b"GIF87a", b"GIF89a") and len(b) >= 10:
+        return int.from_bytes(b[6:8], "little"), int.from_bytes(b[8:10], "little")
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP" and len(b) >= 30:
+        kind = b[12:16]
+        if kind == b"VP8X":
+            return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+        if kind == b"VP8 ":
+            return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+        if kind == b"VP8L":
+            v = int.from_bytes(b[21:25], "little")
+            return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+    if b[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(b) and b[i] == 0xFF:
+            marker, length = b[i + 1], int.from_bytes(b[i + 2 : i + 4], "big")
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return int.from_bytes(b[i + 7 : i + 9], "big"), int.from_bytes(b[i + 5 : i + 7], "big")
+            i += 2 + length
+    return None
+
+
 def imager(root, src, errors, assets):
     def image(target):
         if re.match(r"^https?:", target):
             errors.append(f"{src}: image {target!r} is remote (the page makes no third-party requests)")
-            return target
+            return target, 0, 0
         key, rel = resolve(root, src, target)
         if key is None or not rel.is_file():
             errors.append(f"{src}: image {target!r} is missing")
-            return target
+            return target, 0, 0
+        size = image_size(rel.read_bytes())
+        if not size:
+            errors.append(f"{src}: image {target!r} has no readable size (png, gif, jpeg, webp)")
+            size = (0, 0)
         assets[rel.name] = rel
-        return "assets/" + rel.name
+        return ("assets/" + rel.name, *size)
 
     return image
 

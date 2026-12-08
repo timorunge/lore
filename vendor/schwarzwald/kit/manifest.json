@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "schwarzwald": "33b78eea6ea7a064b3b6fc44ffcf2e37c69cb3c3",
+  "schwarzwald": "223d882380f9b419ecfc185a3945a395f54c4d97",
   "dirty": true,
-  "date": "2026-12-08T15:05:42Z",
+  "date": "2026-12-08T15:22:50Z",
   "items": [
     "subpage"
   ],
@@ -13,10 +13,10 @@
     "tools"
   ],
   "files": {
-    "README.md": "89a012ceebf28ba35f920254c1ed260e88e8be2306f13325d0e364e131743306",
+    "README.md": "aeeac577787d952a7eece062298b48e72299d07feff463635d7c98a84706e9f2",
     "check.py": "f2010c9104de3029c23dbee64dc417efbd1ec27ddcbe9f158f118263657c6947",
     "tokens/theme-tokens.json": "fe937f5c9ab5fbc78a235ea3acc48c59571fb39b86b18572016aba6cd09df50d",
-    "tools/subpage.py": "6b1ac98effd354c0b3c4ad9b6c55e5290f3cc3583ab39ac191e8833c96e43f52"
+    "tools/subpage.py": "868bfeda8fd52e8bdec20b3bc91ffc6705ed9971256a0c43ac94d106791ba44e"
   },
   "exec": [
     "check.py"
