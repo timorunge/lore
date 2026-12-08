@@ -18,7 +18,7 @@ cut = "## Configuration"
 [[pages]]
 source = "docs/getting-started.md"
 out = "getting-started.html"
-title = "Start"
+title = "Getting started"
 
 [[pages]]
 source = "docs/cli.md"
@@ -33,7 +33,7 @@ title = "MCP"
 [[pages]]
 source = "docs/configuration.md"
 out = "configuration.html"
-title = "Config"
+title = "Configuration"
 
 [[pages]]
 source = "docs/formats.md"

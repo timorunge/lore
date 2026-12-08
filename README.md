@@ -5,13 +5,16 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A local knowledge base you can search from the terminal or serve to
-agents over MCP. lore ingests your documents (local files, websites,
-git repos, feeds, S3, YouTube, email, shell commands, upstream MCP
-servers, 90+ formats) and indexes everything with full-text search.
-No external services, no infrastructure to manage. One binary, one
-config, one store, or as many as you need.
+agents over MCP. Think `man` pages for your projects, for humans and
+agents alike.
 
-Think `man` pages for your projects, for humans and agents alike.
+- **Local**: one binary and a store on your disk. No services, no
+  accounts, and no network needed to search.
+- **Two ways in**: search from the terminal, or serve the same
+  knowledge base to agents over MCP.
+- **Many sources**: local files, websites, git repos, feeds, S3,
+  YouTube, email, shell commands and upstream MCP servers, in 90+
+  formats, all in one full-text index.
 
 ![lore indexing its own docs and searching them](docs/assets/demo.gif)
 
