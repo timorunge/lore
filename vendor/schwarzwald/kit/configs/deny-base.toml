@@ -1,0 +1,39 @@
+# The part of a cargo-deny config every product shares. cargo-deny cannot include another file, so
+# each product's deny.toml carries every entry below and drift.py fails when one is dropped or
+# changed. A product adds its own: advisory ignores, extra licenses, ban skips, and its choice of
+# `multiple-versions`.
+[advisories]
+# A crate yanked after we locked it was withdrawn or compromised.
+yanked = "deny"
+# An ignore whose advisory no longer matches is dead weight and fails. Every ignore names the crate,
+# the path that pulls it in, why it stays and a drop date or the release that lets it go. The
+# `unmaintained` scope is a product choice: one product sets "workspace", another keeps the default.
+unused-ignored-advisory = "deny"
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "BSL-1.0",
+    "CC0-1.0",
+    "MPL-2.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+wildcards = "deny"
+# Path dependencies are workspace-internal and never published, so they carry no version.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

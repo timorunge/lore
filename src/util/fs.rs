@@ -79,7 +79,7 @@ pub fn relativize_path(path: &Path, base: &Path) -> String {
 
 /// Check that a path has no traversal components and is non-empty.
 ///
-/// A `./`-prefixed path (e.g. `./foo/bar`) is permitted: `CurDir` (`.`)
+/// A `./`-prefixed path (for example `./foo/bar`) is permitted: `CurDir` (`.`)
 /// components are allowed, only `ParentDir` (`..`), `RootDir` (`/`), and
 /// Windows `Prefix` components are rejected.  The check is purely syntactic --
 /// it does not perform I/O or resolve symlinks, so a path that passes here may

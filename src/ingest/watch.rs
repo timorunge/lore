@@ -22,11 +22,11 @@ pub trait WatchObserver: Send + Sync {
     fn on_watch_error(&self, path: &Path, error: &notify::Error);
     /// The watch mode configuration summary (emitted once at startup).
     fn on_mode(&self, has_watcher: bool, interval_secs: Option<u64>, debounce_secs: u64);
-    /// The watch loop is shutting down (e.g. Ctrl+C).
+    /// The watch loop is shutting down (for example Ctrl+C).
     fn on_stopping(&self);
     /// An ingest cycle completed successfully.
     fn on_cycle_ok(&self, result: &IngestResult);
-    /// Post-cycle hook (e.g. reload caches). Called after each successful ingest.
+    /// Post-cycle hook (for example reload caches). Called after each successful ingest.
     fn on_cycle_complete(&self) {}
     /// An ingest cycle (or the initial ingest) failed.
     fn on_cycle_error(&self, context: &str, error: &anyhow::Error);

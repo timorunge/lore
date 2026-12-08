@@ -8,16 +8,16 @@ changes.
 You need:
 
 - **Rust** stable toolchain (install via [rustup](https://rustup.rs/))
-- **cmake** -- required when building with the `ocr` feature (the default).
-  Install via your system package manager (`brew install cmake`,
-  `apt install cmake`, etc.)
+- **cmake**: required when building with the `ocr` feature (the default).
+  Install it with your system package manager (for example `brew install cmake`
+  or `apt install cmake`).
 
 Optional, depending on which features you build:
 
-- **AWS credentials** -- only needed for the `s3` and `bedrock` features
+- **AWS credentials**: only needed for the `s3` and `bedrock` features
   at runtime, not at compile time
 
-## Getting Started
+## Getting started
 
 ```bash
 git clone https://github.com/timorunge/lore.git
@@ -50,11 +50,11 @@ To build with LLM enrichment (topic detection, summaries, quality scoring):
 cargo build --features llm
 ```
 
-## Feature Flags
+## Feature flags
 
 <!-- BEGIN GENERATED: compile-features-contributing -->
 | Feature | What it adds | Extra dep |
-|---------|--------------|-----------|
+| --- | --- | --- |
 | `ocr` (default) | OCR for scanned PDFs and images (requires cmake) | cmake |
 | `llm` | LLM enrichment (`lore ingest`, `lore enrich`): Ollama, Anthropic, OpenAI, and Bedrock | AWS SDK (Bedrock) |
 | `s3` | Amazon S3 source support | AWS SDK crates |
@@ -75,7 +75,7 @@ The `llm` feature enables LLM enrichment with all four providers (Ollama,
 Anthropic, OpenAI, Bedrock). The `s3` feature adds S3 sources. Both are off
 by default.
 
-## Development Workflow
+## Development workflow
 
 ### 1. Make your changes
 
@@ -102,7 +102,7 @@ Individual targets are also available:
 
 <!-- BEGIN GENERATED: make-targets -->
 | Target | What it does |
-|--------|--------------|
+| --- | --- |
 | `make build` | Build the binary (release, all features) |
 | `make install` | Install the binary via cargo install |
 | `make update` | Update all Cargo dependencies |
@@ -117,9 +117,10 @@ Individual targets are also available:
 | `make doc` | Build docs (fails on warnings) |
 | `make generate-docs` | Regenerate doc tables from code annotations |
 | `make check-docs` | Verify doc tables are up to date |
+| `make lint-docs` | Prose and Markdown lints shared with the other products (vale, typos, markdownlint, dash stand-ins, docs accessibility) |
 | `make site` | Build the timorunge.com/lore section from the docs into target/site/lore (not deployed) |
 | `make site-check` | Drift check for the site: published docs exist, cut heading there, links and anchors resolve |
-| `make check` | Run all quality gates (fmt lint-conventions lint doc test check-docs site-check deny) |
+| `make check` | Run all quality gates (fmt lint-conventions lint doc test check-docs lint-docs site-check deny) |
 | `make ci-local` | Run CI workflow locally via act (ubuntu matrix only) |
 | `make setup` | Install git hooks (run once after cloning) |
 | `make clean` | Remove build artifacts |
@@ -158,7 +159,7 @@ Some dependencies are deliberately not at their newest version. `make update`
 here first when an update fails to compile:
 
 | Crate | Held at | Why |
-|-------|---------|-----|
+| ------- | --------- | ----- |
 | `zip` | 8 | `kreuzberg-tesseract` declares its build dependency as `zip >=7`, so once zip 9 is in the lockfile Cargo hands it to that build script, which does not compile against the 9.x API (`mangled_name()` now returns a `Result`). `calamine` (via kreuzberg) also still needs 8. The three zip 8 advisories (RUSTSEC-2026-0367/0368/0369) only affect `extract()`, which lore never calls, and are ignored in `deny.toml`. Revisit when kreuzberg-tesseract supports zip 9. |
 | `mail-parser` | 0.11 | 1.0 requires rustc 1.98, above the 1.94.1 MSRV, and changes the address and date APIs the maildir loader uses (`Address::into_list` removed, new accessor signatures). Revisit when the MSRV reaches 1.98. |
 
@@ -190,7 +191,7 @@ use the commit body for context when the change is non-obvious.
 
 Examples:
 
-```
+```text
 feat: add sitemap loader with nested sitemap support
 fix: skip stale documents when ETag header is missing
 refactor: extract batch size constant from discover
@@ -199,7 +200,7 @@ refactor: extract batch size constant from discover
 ### 4. Open a pull request
 
 Push your branch and open a PR against `main`. Make sure the three quality
-gates above pass locally before pushing -- CI runs the same checks.
+gates above pass locally before pushing. CI runs the same checks.
 
 ## Testing
 
@@ -210,10 +211,10 @@ that does not catch a bug that no other test catches is overhead.
 
 Two layers:
 
-- **Unit tests** -- inline `#[cfg(test)]` modules next to the code they
+- **Unit tests**: inline `#[cfg(test)]` modules next to the code they
   test. Use for known input/output pairs, edge cases (empty input, zero,
   boundary conditions), error paths, and structural facts.
-- **Integration tests** -- in `cli/tests/integration/`. Use `assert_cmd` and `predicates`
+- **Integration tests**: in `cli/tests/integration/`. Use `assert_cmd` and `predicates`
   to exercise the CLI end-to-end. These require a working binary build.
 
 When adding a loader or MCP tool, add at least one test covering the happy
@@ -224,7 +225,7 @@ path and one covering malformed input.
 A well-tested component has:
 
 1. Unit tests for specific scenarios, edge cases, and error paths
-2. No redundancy -- two tests hitting the same branch with trivially
+2. No redundancy: two tests hitting the same branch with trivially
    different inputs should be collapsed into one (or a table-driven test)
 3. Integration tests at component boundaries where unit tests cannot
    reach (CLI behavior, config parsing from YAML strings, end-to-end
@@ -232,18 +233,18 @@ A well-tested component has:
 
 ### Anti-patterns to avoid
 
-1. **Multiple tests for the same branch** -- two functions exercise the
+1. **Multiple tests for the same branch**: two functions exercise the
    same `if`/`match` arm with inputs that differ only in ways the branch
    does not inspect. Keep the most representative input, remove the rest.
-2. **Tautological tests** -- assertions guaranteed true by type safety or
+2. **Tautological tests**: assertions guaranteed true by type safety or
    struct initialization. If the test cannot fail without a compile error,
    delete it.
-3. **Testing stdlib behavior** -- assertions that would only fail if Rust's
+3. **Testing stdlib behavior**: assertions that would only fail if Rust's
    standard library had a bug, not project code.
-4. **Duplicate fixture, split assertions** -- two functions build identical
+4. **Duplicate fixture, split assertions**: two functions build identical
    fixtures but assert different fields. Merge into one function or use a
    table-driven test.
-5. **Test-only code outside `#[cfg(test)]`** -- functions used only by
+5. **Test-only code outside `#[cfg(test)]`**: functions used only by
    tests must be gated with `#[cfg(test)]`. Do not leave `pub(crate)`
    functions in production code that exist solely to support tests.
 
@@ -270,7 +271,7 @@ make test-quick        # tests with default features only (faster)
 cargo test test_name   # run a single test by name
 ```
 
-## Fuzz Testing
+## Fuzz testing
 
 Fuzz targets live in `fuzz/fuzz_targets/`. They use
 [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) (backed by libFuzzer)
@@ -305,11 +306,11 @@ until you interrupt with Ctrl-C.
 ### Available targets
 
 | Target | What it fuzzes |
-|--------|----------------|
-| `fuzz_chunker` | `chunk_markdown_content` -- Markdown chunker (not included in `make fuzz`, run manually) |
+| -------- | ---------------- |
+| `fuzz_chunker` | `chunk_markdown_content`: Markdown chunker (not included in `make fuzz`, run manually) |
 | `fuzz_config_parse` | `IngestConfig` YAML deserialization |
-| `fuzz_sanitize_query` | `sanitize_query` -- Tantivy query sanitizer |
-| `fuzz_visible_width` | `visible_width` -- ANSI-aware visible width counter |
+| `fuzz_sanitize_query` | `sanitize_query`: Tantivy query sanitizer |
+| `fuzz_visible_width` | `visible_width`: ANSI-aware visible width counter |
 
 ### Reproducing a crash
 
@@ -358,21 +359,21 @@ Where `inspector.json` contains:
 }
 ```
 
-## How to Add a New Source Type
+## How to add a new source type
 
-1. **Add a loader** in `src/ingest/loaders/`. Create a new file (e.g.,
+1. **Add a loader** in `src/ingest/loaders/`. Create a new file (for example
    `src/ingest/loaders/mytype.rs`) that returns
    `Result<(Vec<LoaderResult>, Vec<FailedDoc>)>` where `FailedDoc` (from
    `src/ingest/types.rs`) captures the source identifier and a human-readable
    reason for each failure. Use `Mutex<Vec<FailedDoc>>` for concurrent
    streams. Export it from `src/ingest/loaders/mod.rs`. For file-based sources
    that produce paths on disk, return those paths and let the pipeline's
-   `SourceItems::Files` handle loading -- see the git loader for this pattern.
+   `SourceItems::Files` handle loading. See the git loader for this pattern.
 
 2. **Add a `SourceConfig` variant** in `src/config/source.rs`. The variant holds
-   whatever configuration the new source needs (URL, path, credentials, etc.).
+   whatever configuration the new source needs (for example URL, path, credentials).
    Add the new discriminant key (the required field name) to the `SOURCE_KEYS`
-   constant in `src/config/source.rs` so the two-pass deserializer recognises it
+   constant in `src/config/source.rs` so the two-pass deserializer recognizes it
    and can suggest it in typo-correction messages.
 
 3. **Wire it into discover** in `src/ingest/discover/`. Add a match arm in
@@ -396,17 +397,17 @@ Where `inspector.json` contains:
 
 6. **Document it** in `docs/configuration.md` under the `sources` section.
 
-If the new source requires optional dependencies (e.g., a cloud SDK), gate
+If the new source requires optional dependencies (for example a cloud SDK), gate
 it behind a new feature flag following the pattern of the `s3` feature in
 `Cargo.toml`.
 
-## How to Add a New MCP Tool
+## How to add a new MCP tool
 
 All MCP tool implementations live in `cli/src/serve/` (module with
 `mod.rs` and `tools.rs`) on the `LoreServer` struct.
 
 1. **Add the handler method** to `LoreServer`. The method signature must be
-   compatible with the `rmcp` macro -- look at the existing six tools for
+   compatible with the `rmcp` macro. Look at the existing six tools for
    the pattern (input struct, `Result<CallToolResult, McpError>` return type).
 
 2. **Define input/output types** if needed. Input structs go in the handler
@@ -416,13 +417,13 @@ All MCP tool implementations live in `cli/src/serve/` (module with
    new method in the `#[tool(tool_box)]` impl block on `LoreServer`.
 
 4. **Format responses** using helpers in `cli/src/serve/tools.rs`. All tool
-   responses are markdown strings. Keep response size bounded -- check the
+   responses are Markdown strings. Keep response size bounded. Check the
    `MAX_PAGE_LIMIT` constant in `src/query.rs`.
 
 5. **Add a test** in the `#[cfg(test)]` block in `cli/src/serve/tools.rs`
    covering the new tool with a mock store.
 
-## How to Add a New MCP Resource
+## How to add a new MCP resource
 
 MCP resource handling lives in `cli/src/serve/resources.rs`. Resources
 are exposed via three `ServerHandler` methods on `LoreServer`
@@ -440,7 +441,7 @@ are exposed via three `ServerHandler` methods on `LoreServer`
 
 **URI-template resources** (parameterized URIs):
 
-1. Add a `const` for the URI prefix (e.g. `lore://mytype/`) in
+1. Add a `const` for the URI prefix (for example `lore://mytype/`) in
    `resources.rs`.
 2. Add the template to `list_resource_templates()` using
    `RawResourceTemplate::new(template, name).no_annotation()`.
@@ -449,12 +450,12 @@ are exposed via three `ServerHandler` methods on `LoreServer`
 4. Add a unit test covering the happy path, parameter extraction, and
    unknown-URI error.
 
-Keep response sizes bounded -- prefer `Pagination::new(500, 0)` for the
+Keep response sizes bounded. Prefer `Pagination::new(500, 0)` for the
 initial fetch and document any per-resource caps. Log internal failures
 with `tracing::error!` before returning
 `ErrorData::internal_error(...)`.
 
-## Code Style
+## Code style
 
 - `make lint` must pass with zero issues (runs clippy across all feature
   combinations)
@@ -465,7 +466,7 @@ with `tracing::error!` before returning
   and `?` rather than explicit `match` on `None`
 - Feature-gate any code that pulls in optional dependencies
 
-## Documentation Generation
+## Documentation generation
 
 Many tables in the documentation are auto-generated from code to prevent
 drift. The system lives in `xtask/src/` and is invoked via:
@@ -492,11 +493,11 @@ produces "up-to-date" for all files (idempotent).
 ### Modules
 
 | Module | Data source | Generates |
-|--------|-------------|-----------|
+| -------- | ------------- | ----------- |
 | `cli.rs` | clap metadata | CLI flag tables, command summary |
 | `config.rs` | `schemars::JsonSchema` on config structs | Config field reference tables |
 | `mcp.rs` | `schemars::JsonSchema` + const array | MCP parameter tables, tools list |
-| `enums.rs` | `schemars::JsonSchema` on enums | Enum variant tables (UpdateMode, ExtractMode, Transform, etc.) |
+| `enums.rs` | `schemars::JsonSchema` on enums | Enum variant tables (for example UpdateMode, ExtractMode, Transform) |
 | `features.rs` | const array | Feature flag tables (README, formats, contributing) |
 | `makefile.rs` | `## target: description` Makefile comments | Make targets table |
 | `store.rs` | const array | Search field boost table |
@@ -507,7 +508,7 @@ produces "up-to-date" for all files (idempotent).
    one and register it in `main.rs`)
 2. Add `<!-- BEGIN/END GENERATED: marker-id -->` markers in the target doc
    file with the current hand-written content between them
-3. Run `make generate-docs` -- the content is replaced with the generated
+3. Run `make generate-docs`. The content is replaced with the generated
    version
 4. Run again to verify idempotency ("up-to-date")
 

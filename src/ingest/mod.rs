@@ -41,14 +41,14 @@ use crate::util::{dir_size, progress::ProgressHandle, relativize_path, truncate_
 /// [`QuietIngestObserver`].
 pub trait IngestObserver: Send + Sync {
     /// Shutdown flag for graceful cancellation. The library checks this flag
-    /// periodically; the observer is responsible for setting it (e.g. on Ctrl+C).
+    /// periodically; the observer is responsible for setting it (for example on Ctrl+C).
     fn shutdown_flag(&self) -> &AtomicBool;
 
     /// Create a progress handle for a labeled sub-step (fetch, index, enrich, loading).
     /// `len` is the initial expected total (0 means unknown/spinner).
     fn create_progress(&self, source_index: usize, label: &str, len: u64) -> ProgressHandle;
 
-    /// Remove a previously created progress bar (e.g. when a source has no items).
+    /// Remove a previously created progress bar (for example when a source has no items).
     fn remove_progress(&self, _handle: &ProgressHandle) {}
 
     /// Ingest run starting. Called once before any sources are processed.
@@ -60,7 +60,7 @@ pub trait IngestObserver: Send + Sync {
     /// Dry-run notice.
     fn on_dry_run_notice(&self) {}
 
-    /// Status line update (e.g. "2 local, 1 git, 42 indexed documents").
+    /// Status line update (for example "2 local, 1 git, 42 indexed documents").
     fn on_status(&self, _msg: &str) {}
 
     /// A source is now waiting (queued).
@@ -95,7 +95,7 @@ pub trait IngestObserver: Send + Sync {
     /// The optimization step finished.
     fn on_optimize_done(&self) {}
 
-    /// Ingest was interrupted -- committing progress.
+    /// Ingest was interrupted: committing progress.
     fn on_interrupted(&self) {}
 
     /// Interrupted commit result.
@@ -172,7 +172,7 @@ struct SourceArgs {
     observer: Arc<dyn IngestObserver>,
 }
 
-/// Summary returned by [`ingest`] for callers that need stats (e.g. `lore watch`).
+/// Summary returned by [`ingest`] for callers that need stats (for example `lore watch`).
 #[derive(Clone)]
 pub struct IngestResult {
     pub documents: u64,
@@ -405,7 +405,7 @@ pub async fn ingest(
     let mut source_errors: Vec<(String, String)> = Vec::new();
     // Tracks source_id hashes seen during this run. Note: archive sub-files
     // use `url#relative/path` format which may not appear in the pre-computed
-    // source keys from `discover_source`. This is expected -- archives are
+    // source keys from `discover_source`. This is expected: archives are
     // treated as a single source for staleness purposes.
     let mut seen_source_ids: HashSet<SourceId> = HashSet::new();
     let mut sources_ok: u64 = 0;
@@ -696,7 +696,7 @@ async fn process_source(args: SourceArgs) -> Result<SourceResult> {
 
     if item_count == 0 && discovered.extras.is_empty() {
         // No items discovered. For remote sources (git, url, s3), this may be
-        // a transient failure -- protect existing docs so they survive cleanup.
+        // a transient failure: protect existing docs so they survive cleanup.
         // For local sources, zero items means the directory is genuinely empty
         // (or all files were deleted), so return an empty seen set to let the
         // stale-document sweep remove them.
@@ -1041,7 +1041,7 @@ pub(crate) fn compile_include_re(pattern: Option<&str>) -> Result<Option<regex::
         .context("invalid include regex")
 }
 
-/// Summarize the source list as a compact human-readable string (e.g. "2 local, 1 url").
+/// Summarize the source list as a compact human-readable string (for example "2 local, 1 url").
 fn summarize_source_configs(sources: &[SourceConfig]) -> String {
     use std::fmt::Write as _;
 

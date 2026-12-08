@@ -346,7 +346,7 @@ pub async fn read_file(
         // application/x-sh, .sql -> application/x-sql, .ts -> video/...-tts)
         // are read directly: kreuzberg rejects those types as unsupported.
         // The UTF-8 probe still guards against genuinely binary payloads
-        // sharing an extension (e.g. an MPEG transport stream named .ts).
+        // sharing an extension (for example an MPEG transport stream named .ts).
         Some(_) if is_code_extension(path) => is_text_file(path, bytes, text_extensions),
         None => is_text_file(path, bytes, text_extensions),
         _ => false,
@@ -363,11 +363,11 @@ pub async fn read_file(
         };
         (text, doc_meta)
     } else {
-        // Binary format -- use kreuzberg. If we have a MIME type, pass bytes
+        // Binary format: use kreuzberg. If we have a MIME type, pass bytes
         // directly (avoids re-reading from disk). Otherwise let kreuzberg detect.
         // Suppress stderr: pdfium/tesseract C libraries write noise directly to
         // fd 2. Wrapped in tokio::task::spawn to isolate panics from upstream
-        // dependencies (e.g. html-to-markdown-rs char boundary bugs).
+        // dependencies (for example html-to-markdown-rs char boundary bugs).
         let timeout = Duration::from_secs(limits.extraction_timeout_secs);
         let bytes = bytes.to_vec();
         let mt = mime_type

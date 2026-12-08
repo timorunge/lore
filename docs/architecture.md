@@ -2,9 +2,9 @@
 
 How lore is structured internally, and how the pieces connect.
 
-## Module Structure
+## Module structure
 
-```
+```text
 lore (library crate):
   src/
     cache/         Global cache directory management and cleanup
@@ -31,11 +31,11 @@ cli/ (binary crate, package "lore"):
     main.rs        CLI entry point (clap)
 ```
 
-## Ingest Pipeline
+## Ingest pipeline
 
 Data flows in one direction through a multi-stage pipeline:
 
-```
+```text
 config
   |
   v
@@ -50,13 +50,13 @@ SourceConfig -> SourceItems ------> LoaderResult --------> Chunk[] -> Store
                          kreuzberg/none)      drop_sections, ...)
 ```
 
-### Stage 1: Discovery
+### Stage 1: discovery
 
 `discover_source()` maps each `SourceConfig` variant to a `DiscoveredSource`:
 
 <!-- BEGIN GENERATED: source-discovery -->
 | Source type | Discovery |
-|-------------|-----------|
+| --- | --- |
 | Local | Walk directory, match glob, return file paths |
 | Git | Clone/fetch repo, check HEAD against stored hash, return file paths |
 | S3 | List objects under prefix, filter by glob/regex, download inline |
@@ -69,14 +69,14 @@ SourceConfig -> SourceItems ------> LoaderResult --------> Chunk[] -> Store
 | MCP | Connect to upstream MCP server, auto-discover resources and/or call tools, read text content |
 <!-- END GENERATED: source-discovery -->
 
-### Stage 2: Loading
+### Stage 2: loading
 
 Documents stream through loading individually via bounded channels:
 
 - **Files**: Parallel `read_file()` per path. kreuzberg extracts text from
-  binary formats (PDF, DOCX, HTML, etc.). Archives are detected and extracted
+  binary formats (for example PDF, DOCX, HTML). Archives are detected and extracted
   first. Text files go through kreuzberg for structured text formats (HTML,
-  CSV, RST, Org) and fall back to raw UTF-8 for source code and plain text.
+  CSV, RST, Org). Source code and plain text are read as raw UTF-8.
 - **URLs**: `try_download_all()` fetches files to disk with ETag/Last-Modified
   support. Downloaded files are checked for archive content types, extracted
   if needed, then processed through `read_file()`.
@@ -85,13 +85,13 @@ Loading and processing overlap via the streaming pipeline: each loaded
 document flows directly into the processing stage as it completes,
 without waiting for a full batch.
 
-### Stage 3: Processing
+### Stage 3: processing
 
 `process_documents()` handles each `LoaderResult`:
 
-1. **Freshness check** -- skip unchanged documents (mtime + size for files,
-   ETag/Last-Modified for URLs, HEAD commit for git, content hash fallback)
-2. **Pipeline transforms** -- the profile's transform steps run on the loaded
+1. **Freshness check**: skip unchanged documents (mtime + size for files,
+   ETag/Last-Modified for URLs, HEAD commit for git, content hash otherwise)
+2. **Pipeline transforms**: the profile's transform steps run on the loaded
    content after the freshness check. Steps execute in declaration order and
    each receives the output of the previous step. Available operations:
    `strip_lines` (remove N lines from start/end), `replace_text` (regex
@@ -99,8 +99,8 @@ without waiting for a full batch.
    the current content), and `extract_metadata` (custom regex capture into a
    metadata field). Transforms run after the freshness check so that
    unchanged source files are skipped before any transform work.
-3. **Metadata extraction** -- title, author, language, created date, topic, 
-   tags are assembled with **first-wins** semantics. Loader-phase extraction 
+3. **Metadata extraction**: title, author, language, created date, topic,
+   tags are assembled with **first-wins** semantics. Loader-phase extraction
    runs during `read_file` (Stage 2) per the `extract` mode: kreuzberg metadata
    for binary files, builtin text extraction (YAML/TOML frontmatter,
    Org-mode keywords, key-value headers, heuristics) for text files. Each
@@ -108,33 +108,33 @@ without waiting for a full batch.
    sources cannot overwrite it. Pipeline `extract_builtin` and
    `extract_metadata` steps in Stage 3 can fill remaining empty fields but
    cannot overwrite loader-populated values.
-4. **Topic** -- extracted from frontmatter/headers via the standard metadata
+4. **Topic**: extracted from frontmatter/headers via the standard metadata
    pipeline, or set explicitly via the source config `topic` field.
    Optionally overridden by LLM
-5. **Chunking** -- `chunk_markdown_content()` via `spawn_blocking` (CPU-bound,
+5. **Chunking**: `chunk_markdown_content()` via `spawn_blocking` (CPU-bound,
    parallelized up to `concurrency`). Splits by heading structure, respects
    `max_chunk_chars`, merges chunks shorter than `min_chunk_chars` into the
    next chunk, drops configured sections
-6. **LLM enrichment** (optional) -- topic detection, document-level summary,
+6. **LLM enrichment** (optional): topic detection, document-level summary,
    per-chunk summary/tags/quality score; chunks below `quality_threshold`
    are discarded. Enrichment is also available standalone via `lore enrich`,
    which re-runs this step on already-indexed documents without re-fetching.
-7. **Store write** -- for updated documents, replace old chunks and metadata;
+7. **Store write**: for updated documents, replace old chunks and metadata;
    for new documents, insert chunks and upsert metadata
 
 **Extraction modes** (set via the processing profile, forwarded to
 `load_range`):
 
 <!-- BEGIN GENERATED: enum-extract-mode -->
-| Mode | Behaviour |
-|------|-----------|
+| Mode | Behavior |
+| --- | --- |
 | `auto` | Text: builtin metadata extraction. Binary: kreuzberg metadata + builtin extraction + merge. |
 | `builtin` | Text: builtin metadata extraction only. Binary: builtin metadata extraction only (kreuzberg not called). |
 | `kreuzberg` | Text: no metadata extraction. Binary: kreuzberg full extraction (document parsing + metadata). |
 | `none` | Text: no metadata extraction. Binary: no metadata extraction; use `extract_builtin` in a pipeline for explicit control. |
 <!-- END GENERATED: enum-extract-mode -->
 
-### Processing Profiles
+### Processing profiles
 
 A processing profile bundles extraction and transformation settings that apply
 uniformly to all documents from a source.
@@ -147,10 +147,10 @@ uniformly to all documents from a source.
   `processing.presets`
 - Source has `processing: { ... }` -> use the inline profile object directly
 
-Named presets and inline profiles are complete, self-contained profiles --
+Named presets and inline profiles are complete, self-contained profiles:
 they do not inherit from or merge with the global `processing` values.
 Unspecified fields use `ProcessingProfile` struct defaults
-(e.g. `max_chunk_chars: 1600`).
+(for example `max_chunk_chars: 1600`).
 
 The resolved profile is compiled once per source into a `CompiledProfile`,
 which holds pre-compiled regexes (avoiding repeated compilation per document)
@@ -166,32 +166,32 @@ and lowercased heading strings (for case-insensitive section filtering).
 - The full `CompiledProfile` is passed to `process_documents`, which applies
   the pipeline transforms and section-drop rules during Stage 3
 
-### Stage 4: Commit
+### Stage 4: commit
 
 Periodic commits (every `commit_interval` seconds) persist progress so
 cancelled ingests can resume. After all sources are processed, stale
 documents (sources not seen in this run) are removed, and a final commit
 flushes everything.
 
-### Multi-KB Ingest
+### Multi-KB ingest
 
 When multiple `--config` flags are passed, `cli::ingest` dispatches to a
 multi-KB orchestrator instead of the single-config path. The orchestrator
 shows per-KB spinners (waiting -> active -> done/error) and a status bar
 showing running totals. KBs are ingested sequentially; each KB's result
 updates the shared status line. The library's `IngestObserver` trait
-mediates all progress reporting -- the CLI implements it with indicatif
+mediates all progress reporting. The CLI implements it with indicatif
 progress bars, while the library itself has no terminal dependencies. A
 shared `Arc<AtomicBool>` shutdown flag allows Ctrl+C / SIGTERM to commit
 in-progress work and exit cleanly.
 
-## Serve Layer (MCP)
+## Serve layer (MCP)
 
 `serve()` opens the store (or a federated `StoreSet` when multiple
 `--config` flags are given) and binds a `LoreServer` via RMCP. Two
 transport modes are supported:
 
-```
+```text
 stdio:  stdin (MCP requests)  -> LoreServer -> StoreSet (read-only) -> stdout (MCP responses)
 http:   HTTP POST/GET on /mcp -> LoreServer -> StoreSet (read-only) -> HTTP/SSE responses
 ```
@@ -199,7 +199,7 @@ http:   HTTP POST/GET on /mcp -> LoreServer -> StoreSet (read-only) -> HTTP/SSE 
 In HTTP mode, `StreamableHttpService` (from RMCP) manages sessions and
 creates a `LoreServer` per session. All sessions share a single
 `Arc<StoreSet>` for zero-copy read access. `StoreSet` federates queries
-across multiple stores transparently -- single-store mode has no overhead.
+across multiple stores transparently. Single-store mode has no overhead.
 
 The server always watches its store directories for filesystem changes.
 When an external `lore ingest` writes new data, the server detects the
@@ -215,7 +215,7 @@ description, topic list, and statistics. This helps LLM agents understand
 what content is available.
 
 All six tools are read-only and idempotent. Results are formatted as
-markdown strings. A hard `MAX_PAGE_LIMIT = 500` cap prevents unbounded
+Markdown strings. A hard `MAX_PAGE_LIMIT = 500` cap prevents unbounded
 responses. Error details are logged server-side; clients receive generic
 error messages.
 
@@ -239,7 +239,7 @@ Full-text BM25 fields with configurable stemming and field-level boosts:
 
 <!-- BEGIN GENERATED: schema-search-fields -->
 | Field | Boost | Purpose |
-|-------|-------|---------|
+| --- | --- | --- |
 | `body` | 1.0x | Chunk content |
 | `title` | 3.0x | Document title |
 | `section` | 2.0x | Section heading |
@@ -259,14 +259,14 @@ content hash for stable references), `chunk_index` (i64, also FAST),
 
 Four layers:
 
-- **Tantivy index** (`{store}/tantivy/`) -- segment files for full-text search
-- **Document sidecar** (`lore.docs`) -- document metadata as a bitcode-encoded
+- **Tantivy index** (`{store}/tantivy/`): segment files for full-text search
+- **Document sidecar** (`lore.docs`): document metadata as a bitcode-encoded
   `Vec<DocMeta>`, loaded lazily on first access via `OnceLock`
-- **Stamps sidecar** (`lore.stamps`) -- per-document change-detection
+- **Stamps sidecar** (`lore.stamps`): per-document change-detection
   state as a bitcode-encoded `Vec<(SourceId, StampsMeta)>`, loaded lazily
   via `OnceLock`. Contains content hash, ETag, Last-Modified, mtime, and
   file size. Only loaded during ingest; all other commands skip it.
-- **Metadata sidecar** (`lore.meta`) -- small key-value map (store name,
+- **Metadata sidecar** (`lore.meta`): small key-value map (store name,
   version strings, timestamps), loaded eagerly at `Store::open`
 
 All sidecar files are persisted via atomic temp-file-then-rename writes.
@@ -303,10 +303,10 @@ substantially different sizes are not directly comparable. In practice
 this is acceptable: multi-KB usage typically combines distinct domains,
 and the BM25 signal dominates cross-store artifacts.
 
-## Key Design Decisions
+## Key design decisions
 
 **kreuzberg for extraction.** A single library handles 90+ formats including
-PDF, DOCX, HTML, email, and archives. lore adds a plain-text fallback and
+PDF, DOCX, HTML, email, and archives. lore adds plain-text handling for formats kreuzberg does not cover and a
 metadata extraction layer on top.
 
 **Tantivy for search.** Embedded, no external process, fast BM25 with

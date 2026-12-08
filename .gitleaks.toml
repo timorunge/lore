@@ -1,0 +1,7 @@
+# gitleaks configuration: the built-in ruleset, with no allowlist until a real fixture needs one.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "the kit copy's manifest holds file digests, which read as high-entropy keys"
+paths = ['''vendor/schwarzwald/kit/manifest\.json$''']

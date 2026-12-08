@@ -1,10 +1,10 @@
-# CLI Reference
+# CLI reference
 
 A practical guide to using lore from the command line.
 
 ## Usage
 
-```
+```text
 lore [-c|--config <path>] <command>
 ```
 
@@ -37,7 +37,7 @@ See [Global Config](./configuration.md#global-config) for details.
 
 <!-- BEGIN GENERATED: flags-init -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--global` | Create the global user config instead of a project config |
 <!-- END GENERATED: flags-init -->
 
@@ -86,7 +86,7 @@ with an aggregated status line.
 
 <!-- BEGIN GENERATED: flags-ingest -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--recreate` | Rebuild the store from scratch, discarding existing data |
 | `--dry-run` | Show what would be processed without writing anything |
 | `--force` | Re-process all documents, bypassing freshness checks |
@@ -105,7 +105,7 @@ that source are still indexed. Up to 20 failures are printed inline after
 the summary; the full list is written to a timestamped JSONL file in the
 cache logs directory (`lore maintain clean logs` clears old logs):
 
-```
+```text
 [! ] [1/3] ./docs (path) -- 42 docs, 310 chunks (3 failed)
 [! ] 3 document(s) failed:
      docs/broken.pdf    unsupported encryption
@@ -119,7 +119,7 @@ cache logs directory (`lore maintain clean logs` clears old logs):
 Search the knowledge base with free-text queries. Returns
 relevance-ranked results with highlighted query matches in titles,
 sections, and body snippets. Each result includes a chunk position
-so you know where in the document the match occurs -- use
+so you know where in the document the match occurs. Use
 `lore read <source> --offset N` to jump there.
 
 ```bash
@@ -141,20 +141,20 @@ case-insensitive, then substring.
 
 <!-- BEGIN GENERATED: flags-search -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--limit` | `10` | Maximum results to return (default: 10) |
 | `--offset` | `0` | Skip this many results (default: 0) |
-| `--source` |  | Filter by source path (substring match) |
-| `--topic` |  | Filter by topic name |
-| `--author` |  | Filter by author |
-| `--lang` |  | Filter by language code |
-| `--origin` |  | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
-| `--kind` |  | Filter by document kind (document, code, data, email) |
-| `--format` |  | Filter by file format (md, pdf, rs, json, etc.) |
-| `--max-per-source` |  | Maximum results per source document |
+| `--source` | - | Filter by source path (substring match) |
+| `--topic` | - | Filter by topic name |
+| `--author` | - | Filter by author |
+| `--lang` | - | Filter by language code |
+| `--origin` | - | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
+| `--kind` | - | Filter by document kind (document, code, data, email) |
+| `--format` | - | Filter by file format (md, pdf, rs, json) |
+| `--max-per-source` | - | Maximum results per source document |
 | `--sort` | `score` | Sort order: score, source, topic (default: score) |
-| `--reverse` |  | Reverse the sort order |
-| `--json` |  | Output JSON instead of text |
+| `--reverse` | - | Reverse the sort order |
+| `--json` | - | Output JSON instead of text |
 <!-- END GENERATED: flags-search -->
 
 ### topics
@@ -176,19 +176,19 @@ case-insensitive, then substring.
 
 <!-- BEGIN GENERATED: flags-topics -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--limit` | `20` | Maximum topics to return (default: 20) |
 | `--offset` | `0` | Skip this many topics (default: 0) |
-| `--topic` |  | Filter by topic name (fuzzy) |
-| `--author` |  | Filter by author (fuzzy) |
-| `--source` |  | Filter by source path (substring match) |
-| `--lang` |  | Filter by language code |
-| `--origin` |  | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
-| `--kind` |  | Filter by document kind (document, code, data, email) |
-| `--format` |  | Filter by file format (e.g. md, pdf, rs) |
+| `--topic` | - | Filter by topic name (fuzzy) |
+| `--author` | - | Filter by author (fuzzy) |
+| `--source` | - | Filter by source path (substring match) |
+| `--lang` | - | Filter by language code |
+| `--origin` | - | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
+| `--kind` | - | Filter by document kind (document, code, data, email) |
+| `--format` | - | Filter by file format (for example md, pdf, rs) |
 | `--sort` | `name` | Sort order: name, chunks, words (default: name) |
-| `--reverse` |  | Reverse the sort order |
-| `--json` |  | Output JSON instead of text |
+| `--reverse` | - | Reverse the sort order |
+| `--json` | - | Output JSON instead of text |
 <!-- END GENERATED: flags-topics -->
 
 ### docs
@@ -204,20 +204,20 @@ lore docs --json | jq '.items[] | select(.chunk_count > 10)'
 
 <!-- BEGIN GENERATED: flags-docs -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--limit` | `20` | Maximum documents to return (default: 20) |
 | `--offset` | `0` | Skip this many documents (default: 0) |
-| `--source` |  | Filter by source path (substring match) |
-| `--topic` |  | Filter by topic name |
-| `--title` |  | Filter by title (substring match) |
-| `--author` |  | Filter by author |
-| `--lang` |  | Filter by language code |
-| `--origin` |  | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
-| `--kind` |  | Filter by document kind (document, code, data, email) |
-| `--format` |  | Filter by file format (md, pdf, rs, json, etc.) |
+| `--source` | - | Filter by source path (substring match) |
+| `--topic` | - | Filter by topic name |
+| `--title` | - | Filter by title (substring match) |
+| `--author` | - | Filter by author |
+| `--lang` | - | Filter by language code |
+| `--origin` | - | Filter by source origin (local, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp) |
+| `--kind` | - | Filter by document kind (document, code, data, email) |
+| `--format` | - | Filter by file format (md, pdf, rs, json) |
 | `--sort` | `source` | Sort order: source, topic, title, author, chunks, words, quality (default: source) |
-| `--reverse` |  | Reverse the sort order |
-| `--json` |  | Output JSON instead of text |
+| `--reverse` | - | Reverse the sort order |
+| `--json` | - | Output JSON instead of text |
 <!-- END GENERATED: flags-docs -->
 
 ### read
@@ -240,7 +240,7 @@ lore read docs/auth.md --limit 5
 lore read docs/auth.md --json
 ```
 
-Source resolution follows this order: exact match, suffix match (e.g.
+Source resolution follows this order: exact match, suffix match (for example
 `guides/auth.md` matches `docs/guides/auth.md`), then basename match.
 When multiple documents match, lore lists the candidates and exits.
 
@@ -253,13 +253,13 @@ automatically so ANSI colors pass through.
 
 <!-- BEGIN GENERATED: flags-read -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--limit` | `50` | Maximum chunks to return (default: 50) |
 | `--offset` | `0` | Skip this many chunks (default: 0) |
-| `--json` |  | Output JSON instead of text |
-| `--full` |  | Show the full document as continuous text without chunk separators |
-| `--pager` |  | Pipe output through an external pager (e.g. "less -R", "bat") |
-| `--no-pager` |  | Disable the pager even when LORE_PAGER or PAGER is set |
+| `--json` | - | Output JSON instead of text |
+| `--full` | - | Show the full document as continuous text without chunk separators |
+| `--pager` | - | Pipe output through an external pager (for example "less -R", "bat") |
+| `--no-pager` | - | Disable the pager even when LORE_PAGER or PAGER is set |
 <!-- END GENERATED: flags-read -->
 
 ### info
@@ -280,7 +280,7 @@ lore info -c work.yaml -c vendor.yaml --json
 
 <!-- BEGIN GENERATED: flags-info -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--json` | Output JSON instead of text |
 <!-- END GENERATED: flags-info -->
 
@@ -305,26 +305,26 @@ and client setup instructions.
 
 <!-- BEGIN GENERATED: flags-serve -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--transport` | `stdio` | Transport protocol: stdio, http (default: stdio) |
 | `--host` | `127.0.0.1` | Bind address for HTTP transport (default: 127.0.0.1) |
 | `--port` | `8080` | Port for HTTP transport (default: 8080) |
-| `--expose` |  | Allow binding to a non-loopback address (required when --host is not localhost) |
-| `--token` |  | Bearer token for HTTP authentication (also reads LORE_SERVE_TOKEN env var) |
-| `--watch` |  | Watch local sources and re-ingest on file changes inside the server process (the server always auto-reloads when an external `lore ingest` writes changes) |
+| `--expose` | - | Allow binding to a non-loopback address (required when --host is not localhost) |
+| `--token` | - | Bearer token for HTTP authentication (also reads LORE_SERVE_TOKEN env var) |
+| `--watch` | - | Watch local sources and re-ingest on file changes inside the server process (the server always auto-reloads when an external `lore ingest` writes changes) |
 | `--debounce` | `2` | Seconds to wait after last file-system event before triggering re-ingest (default: 2) |
 <!-- END GENERATED: flags-serve -->
 
 **Security note:** When using the HTTP transport, Bearer token authentication
 is available via `--token` (or the `LORE_SERVE_TOKEN` env var). Without a
 token, any client that can reach the endpoint can query the knowledge base.
-When binding to a non-loopback address (e.g. `0.0.0.0`), you must pass
+When binding to a non-loopback address (for example `0.0.0.0`), you must pass
 `--expose` explicitly. lore will emit a warning as a reminder to keep the
 endpoint private.
 
 <!-- BEGIN GENERATED: mcp-tools-list -->
 | Tool | Description |
-|------|-------------|
+| --- | --- |
 | `lore_info` | Knowledge base overview: stats, topics, languages |
 | `lore_list_topics` | List all topics with chunk counts |
 | `lore_search` | Full-text search across body, title, sections, and tags |
@@ -355,10 +355,10 @@ is committed before exiting.
 
 <!-- BEGIN GENERATED: flags-watch -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--debounce` | `2` | Seconds to wait after last file-system event before triggering ingest (default: 2) |
-| `--interval` |  | Re-ingest all sources every N seconds, including remote sources |
-| `--source` |  | Only watch/ingest sources whose path or URL contains this substring |
+| `--interval` | - | Re-ingest all sources every N seconds, including remote sources |
+| `--source` | - | Only watch/ingest sources whose path or URL contains this substring |
 <!-- END GENERATED: flags-watch -->
 
 Without `--interval`, only local filesystem changes trigger re-ingest.
@@ -393,7 +393,7 @@ lore preview ./docs --limit 10
 # Paginate through results
 lore preview ./docs --offset 5 --limit 10
 
-# Use config for processing settings (chunk size, drop_sections, etc.)
+# Use config for processing settings (for example chunk size, drop_sections)
 lore --config .lore/lore.yaml preview ./docs
 ```
 
@@ -403,13 +403,13 @@ content snippet.
 
 <!-- BEGIN GENERATED: flags-preview -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--limit` | `5` | Maximum number of documents to preview (default: 5) |
 | `--offset` | `0` | Number of documents to skip before previewing (default: 0) |
 | `--chunks` | `3` | Maximum chunks to show per document (default: 3) |
-| `--json` |  | Output JSON instead of text (NDJSON: one JSON object per line) |
-| `--pager` |  | Pipe output through an external pager (e.g. "less -R", "bat") |
-| `--no-pager` |  | Disable the pager even when LORE_PAGER or PAGER is set |
+| `--json` | - | Output JSON instead of text (NDJSON: one JSON object per line) |
+| `--pager` | - | Pipe output through an external pager (for example "less -R", "bat") |
+| `--no-pager` | - | Disable the pager even when LORE_PAGER or PAGER is set |
 <!-- END GENERATED: flags-preview -->
 
 ### enrich
@@ -446,7 +446,7 @@ Requires `--features llm` at build time (see
 
 <!-- BEGIN GENERATED: flags-enrich -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--source` | Only enrich documents matching this source path substring |
 | `--topic` | Only enrich documents in this topic |
 | `--force` | Re-enrich documents that already have LLM data |
@@ -455,8 +455,8 @@ Requires `--features llm` at build time (see
 ### status
 
 Show what would change on the next ingest without writing anything.
-Compares file timestamps and sizes on disk against the stored stamps --
-no content is read or hashed.
+Compares file timestamps and sizes on disk against the stored stamps.
+No content is read or hashed.
 
 ```bash
 # Show added, changed, and deleted local files
@@ -471,13 +471,13 @@ lore status --json
 
 By default only local file sources are checked (via stat). Non-local
 sources (URLs, git, S3, feeds, sitemaps, YouTube, exec, MCP) are skipped
-and counted in the summary. Use `--remote` to query each remote source for 
-changes -- this makes network requests but does not download content or 
+and counted in the summary. Use `--remote` to query each remote source for
+changes. This makes network requests but does not download content or
 modify the store.
 
 <!-- BEGIN GENERATED: flags-status -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--json` | Output JSON instead of status lines |
 | `--remote` | Check remote sources for changes (network requests) |
 <!-- END GENERATED: flags-status -->
@@ -528,7 +528,7 @@ lore maintain check --json
 
 <!-- BEGIN GENERATED: flags-maintain-check -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--json` | Output JSON instead of text |
 <!-- END GENERATED: flags-maintain-check -->
 
@@ -546,7 +546,7 @@ lore maintain repair --json
 
 <!-- BEGIN GENERATED: flags-maintain-repair -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `--json` | Output JSON instead of text |
 <!-- END GENERATED: flags-maintain-repair -->
 
@@ -575,7 +575,7 @@ lore maintain clean tmp       # temporary files
 
 <!-- BEGIN GENERATED: enum-cache-scope -->
 | Scope | Description |
-|-------|-------------|
+| --- | --- |
 | `all` | Clear all cached data (default). |
 | `archives` | Extracted archive contents. |
 | `http` | HTTP responses with ETag/Last-Modified support. |
@@ -584,18 +584,18 @@ lore maintain clean tmp       # temporary files
 | `tmp` | Temporary files (cleaned up automatically). |
 <!-- END GENERATED: enum-cache-scope -->
 
-## Global Options
+## Global options
 
 <!-- BEGIN GENERATED: flags-global -->
 | Flag | Description |
-|------|-------------|
+| --- | --- |
 | `-c, --config` | Config file path (repeatable for multi-KB federation; default: .lore/lore.yaml, or LORE_CONFIG) |
 <!-- END GENERATED: flags-global -->
 
-## Exit Codes
+## Exit codes
 
 | Code | Description |
-|------|-------------|
+| ------ | ------------- |
 | 0 | Success |
 | 1 | Runtime error (ingestion failure, missing config, invalid arguments) |
 
@@ -608,7 +608,7 @@ lore follows Unix conventions for standard streams:
 - **stderr**: Progress bars, status messages, errors, and log output
 
 Progress bars are automatically disabled when stderr is not a terminal.
-Use `RUST_LOG` to control log verbosity (e.g. `RUST_LOG=debug`).
+Use `RUST_LOG` to control log verbosity (for example `RUST_LOG=debug`).
 
 See also: [Configuration Reference](./configuration.md),
 [MCP Integration](./mcp-integration.md),

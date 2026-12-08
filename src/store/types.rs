@@ -164,7 +164,7 @@ impl SearchSort {
     /// Sort a slice of search hits in-place, optionally reversing.
     ///
     /// Every arm falls back to `tie_break` so the result is a deterministic
-    /// total order -- independent of store declaration order, merge order, and the
+    /// total order: independent of store declaration order, merge order, and the
     /// stability of the underlying sort algorithm.
     pub fn apply(self, hits: &mut [SearchHit], reverse: bool) {
         match self {
@@ -202,9 +202,9 @@ impl SearchSort {
 
 /// Deterministic, store-order-independent tie-break for hits whose primary sort
 /// key is equal: orders by source path, then chunk index. Without it, equal-score
-/// hits -- common after per-store score normalization pins every store's top hit to
-/// 1.0 -- would fall back to incidental merge/input order, which is fragile under
-/// refactors (e.g. switching to `sort_unstable_by` or a parallel store fetch).
+/// hits: common after per-store score normalization pins every store's top hit to
+/// 1.0: would fall back to incidental merge/input order, which is fragile under
+/// refactors (for example switching to `sort_unstable_by` or a parallel store fetch).
 fn tie_break(a: &SearchHit, b: &SearchHit) -> std::cmp::Ordering {
     a.chunk
         .source

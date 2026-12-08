@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 /// Trait for receiving progress updates from the ingest pipeline.
 ///
-/// Implementors control how progress is displayed -- via `indicatif` bars
+/// Implementors control how progress is displayed: via `indicatif` bars
 /// in the CLI, tracing in the server, or no-ops in tests.
 pub trait ProgressSink: Send + Sync {
     /// Advance the progress counter by `n` units.
@@ -24,7 +24,7 @@ pub trait ProgressSink: Send + Sync {
 /// Progress handle threaded through the ingest pipeline.
 ///
 /// `Clone + Send + 'static` so it can cross `tokio::spawn` boundaries.
-/// Wraps `Option<Arc<dyn ProgressSink>>` -- noop when absent.
+/// Wraps `Option<Arc<dyn ProgressSink>>`: noop when absent.
 #[derive(Clone)]
 pub struct ProgressHandle(Option<Arc<dyn ProgressSink>>);
 

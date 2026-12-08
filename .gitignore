@@ -5,3 +5,4 @@ fuzz/corpus
 fuzz/target
 examples/*/store
 examples/*/bench-store
+schwarzwald/styles/proselint/

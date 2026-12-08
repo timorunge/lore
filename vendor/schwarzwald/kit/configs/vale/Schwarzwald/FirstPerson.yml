@@ -1,0 +1,6 @@
+# Address the reader as "you". The docs never speak as "we".
+extends: existence
+message: "Address the reader as 'you', not '%s'"
+level: error
+ignorecase: true
+tokens: [we, our, ours, ourselves]

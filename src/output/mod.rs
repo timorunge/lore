@@ -102,19 +102,19 @@ fn format_count_map<K>(map: &HashMap<K, u64>, fmt: impl Fn(&K, u64) -> String) -
 }
 
 /// Format a source-type frequency map into a human-readable summary line
-/// (e.g. `"42 local, 7 git"`), sorted by count descending.
+/// (for example `"42 local, 7 git"`), sorted by count descending.
 pub fn format_source_types(m: &HashMap<SourceType, u64>) -> String {
     format_count_map(m, |t, n| format!("{n} {t}"))
 }
 
 /// Format a document-kind frequency map into a summary line
-/// (e.g. `"10 documents, 3 snippets"`), sorted by count descending.
+/// (for example `"10 documents, 3 snippets"`), sorted by count descending.
 pub fn format_kinds(m: &HashMap<DocKind, u64>) -> String {
     format_count_map(m, |k, n| format!("{n} {k}{}", plural(n)))
 }
 
 /// Format a file-format frequency map into a summary line
-/// (e.g. `"markdown (30), rst (5)"`), sorted by count descending.
+/// (for example `"markdown (30), rst (5)"`), sorted by count descending.
 pub fn format_formats(m: &HashMap<String, u64>) -> String {
     format_count_map(m, |f, n| format!("{f} ({n})"))
 }
@@ -274,7 +274,7 @@ fn format_chunks_page(
     let mut out = header.to_owned();
     // Deduplicate by chunk_id within the page to avoid showing the same chunk
     // twice when the caller passes a list that already contains duplicates
-    // (e.g. from merged result sets).
+    // (for example from merged result sets).
     let mut seen = std::collections::HashSet::new();
     let mut rendered = 0;
     for chunk in page {

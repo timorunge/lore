@@ -156,7 +156,7 @@ fn lore_error_to_resource_error(e: &LoreError, uri: &str) -> rmcp::model::ErrorD
         | LoreError::SchemaOutdated => rmcp::model::ErrorData::internal_error(e.to_string(), None),
         LoreError::Internal(inner) => {
             error!(error = %inner, uri, "read_resource failed");
-            rmcp::model::ErrorData::internal_error("Internal error -- check server logs.", None)
+            rmcp::model::ErrorData::internal_error("Internal error. Check the server logs.", None)
         }
     }
 }

@@ -1,4 +1,4 @@
-# Hands-On Guide
+# Hands-on guide
 
 A practical walkthrough for building a knowledge base with lore, searching
 it from the terminal, and serving it to agents over MCP. lore handles
@@ -40,14 +40,14 @@ lore init
 lore scans your directory, detects documentation folders and README files, and
 writes a starter config to `.lore/lore.yaml`:
 
-```
+```text
 [+ ] created .lore/lore.yaml
 [+ ] detected 2 sources
 [i ] review .lore/lore.yaml, then run `lore ingest`
 [i ] add .lore/store to your .gitignore
 ```
 
-The `.lore/store/` directory does not exist yet -- it is created when you run
+The `.lore/store/` directory does not exist yet. lore creates it when you run
 `lore ingest`.
 
 If a `.lore/lore.yaml` already exists, `lore init` exits with an error rather
@@ -75,20 +75,20 @@ sources:
 
 Key fields:
 
-- `name` -- the label for this knowledge base, shown by `lore info` and in
+- `name`: the label for this knowledge base, shown by `lore info` and in
   MCP server instructions. Change it to something descriptive.
 
-- `base_dir` -- the base directory for resolving local source paths. Since
+- `base_dir`: the base directory for resolving local source paths. Since
   the config lives in `.lore/`, `base_dir: ..` makes paths like `./docs`
   resolve from the project root instead of from `.lore/`.
 
-- `sources` -- a list of document sources. `lore init` only generates `path`
+- `sources`: a list of document sources. `lore init` only generates `path`
   sources (local files and directories), but you can manually add other
   source types too: `url`, `git`, `sitemap`, `feed`, `s3`, `youtube`,
   `maildir`, `exec`, or `mcp`. The type is determined by which key is
   present. Each source can also carry optional `topic` and `tags` fields.
 
-- `path` -- a local file or directory. When pointing at a directory, `glob`
+- `path`: a local file or directory. When pointing at a directory, `glob`
   controls which files are matched. The default glob is `**/*` (all files).
 
 - The commented-out `git` source is a suggestion based on the detected remote
@@ -114,7 +114,7 @@ lore ingest
 lore discovers and processes each source, then writes the store to
 `.lore/store/`:
 
-```
+```text
 [. ] ingesting "my-project" (2 sources, mode: recreate)
 [+ ] [1/2] ./docs (path) -- 23 docs, 187 chunks
 [+ ] [2/2] ./README.md (path) -- 1 doc, 4 chunks
@@ -123,14 +123,14 @@ lore discovers and processes each source, then writes the store to
 ```
 
 lore extracts text from each document, splits it into chunks that respect
-heading boundaries, extracts metadata (title, author, language, created 
+heading boundaries, extracts metadata (title, author, language, created
 date, topic, tags), and commits the store to disk.
 
 If some documents fail to process, the source line shows `[! ]` instead of
 `[+ ]`. Successfully processed documents are still indexed. Failures are
 printed inline and written to a JSONL log in the cache directory:
 
-```
+```text
 [! ] [1/2] ./docs (path) -- 42 docs, 310 chunks (3 failed)
 [! ] 3 document(s) failed:
      docs/broken.pdf    unsupported encryption
@@ -148,8 +148,8 @@ lore ingest --recreate
 ```
 
 `--recreate` drops all existing store data before ingesting. Use it when you
-have changed store-level settings (`language`, `phrase_search`) or want a
-clean slate. For less destructive alternatives, see `lore maintain check`
+have changed store-level settings (`language`, `phrase_search`) or want to
+start from an empty store. For less destructive alternatives, see `lore maintain check`
 (diagnose issues) and `lore ingest --force` (re-process without wiping).
 
 To see what would change without writing anything:
@@ -210,7 +210,7 @@ lore preview ./docs
 Each document shows its title, source path, metadata fields, and chunk
 content:
 
-```
+```text
 Architecture Overview
   docs/architecture.md
   Title:   Architecture Overview
@@ -258,7 +258,7 @@ After ingesting, check what is in the store:
 lore info
 ```
 
-```
+```text
 my-project
 
 Store:          .lore/store
@@ -290,7 +290,7 @@ against the store:
 lore search "architecture"
 ```
 
-```
+```text
 2 results for "architecture", 1-2/2.
 
 [0] Architecture Overview  (4.32, #1/4)
@@ -326,7 +326,7 @@ lore docs --json | jq '.items[] | select(.chunk_count > 10)'
 
 `lore serve` exposes the knowledge base to MCP clients and agents.
 The server automatically picks up changes when you run `lore ingest`
-separately -- no restart or flags needed. Use `--watch` only if you
+separately, no restart or flags needed. Use `--watch` only if you
 want the server to monitor source files and re-ingest on its own.
 For the full flag reference, see [CLI Reference](./cli.md).
 
@@ -358,7 +358,7 @@ your MCP client to launch it as a subprocess:
 }
 ```
 
-Use an absolute path for `LORE_CONFIG` -- MCP clients launch the server as a
+Use an absolute path for `LORE_CONFIG`. MCP clients launch the server as a
 subprocess, so relative paths resolve from the client's working directory, not
 yours. `~` expansion works in both `LORE_CONFIG` and the `--config` flag.
 
@@ -415,7 +415,7 @@ Now run ingest again:
 lore ingest
 ```
 
-```
+```text
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path)
 [+ ] [2/3] ./README.md (path)
@@ -448,7 +448,7 @@ To add a YouTube talk or playlist:
 ```
 
 lore spawns [yt-dlp](https://github.com/yt-dlp/yt-dlp) as a background
-process to fetch video metadata and subtitles -- `yt-dlp` must be
+process to fetch video metadata and subtitles, so `yt-dlp` must be
 installed and on your `PATH`. For playlists and channels, use
 `max_videos` to cap the number of videos processed:
 
@@ -477,19 +477,19 @@ sources:
 ```
 
 Each path must be a Maildir root with `cur/` and/or `new/` subdirectories.
-Messages are parsed directly -- no external tools required. Subject becomes
-the document title, From becomes the author, and Maildir flags (seen,
-replied, flagged, etc.) are stored as tags.
+Messages are parsed directly, no external tools required. Subject becomes
+the document title, From becomes the author, and Maildir flags (for example seen,
+replied, flagged) are stored as tags.
 
 > **Tip:** `.eml`, `.mbox`, and `.pst` files work out of the box with a
-> regular `path:` source -- the maildir source is only needed for the
+> regular `path:` source. The maildir source is only needed for the
 > Maildir directory layout where files have no extension.
 
 ### Index data from a custom script
 
 The `exec` source runs a shell command and reads JSONL from stdout. This
 is useful when your data lives in a database, API, or format that lore
-doesn't support natively.
+does not support natively.
 
 Create a script that outputs one JSON object per line:
 
@@ -517,12 +517,12 @@ sources:
 Each line must have at least `source` (a stable identity key) and
 `content` (text to index). Optional fields: `title`, `author`, `lang`,
 `tags`, `format`, `kind`. lore always re-runs the command but skips
-re-indexing documents whose content hash hasn't changed.
+re-indexing documents whose content hash has not changed.
 
-## Customizing Processing
+## Customizing processing
 
 lore's processing pipeline lets you control how documents are extracted,
-chunked, and transformed -- either globally, through named presets, or on a
+chunked, and transformed: globally, through named presets, or on a
 per-source basis.
 
 ### Presets
@@ -583,8 +583,8 @@ processing:
       field: author
 ```
 
-- `strip_lines` removes the first `first` lines and/or the last `last` lines
-  -- useful for boilerplate headers or footers in vendor documents.
+- `strip_lines` removes the first `first` lines and/or the last `last` lines,
+  useful for boilerplate headers or footers in vendor documents.
 - `replace_text` removes or substitutes text matching a regex pattern.
 - `extract_builtin` runs lore's built-in metadata heuristics after any prior
   transforms have cleaned up the text.
@@ -592,7 +592,7 @@ processing:
   metadata field (here, `author`).
 
 Presets and inline overrides can both include a `pipeline` key. The pipeline
-in an inline override replaces the preset's pipeline entirely -- there is no
+in an inline override replaces the preset's pipeline entirely. There is no
 merging of pipeline steps.
 
 ### Preview
@@ -620,7 +620,7 @@ Run ingest after a day or two:
 lore ingest
 ```
 
-```
+```text
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path)
 [+ ] [2/3] ./README.md (path)
@@ -630,7 +630,7 @@ lore ingest
 
 Nothing changed, so nothing was re-indexed. If a few docs changed:
 
-```
+```text
 [. ] ingesting "my-project" (3 sources, mode: update)
 [+ ] [1/3] ./docs (path) -- 2 docs, 17 chunks
 [+ ] [2/3] ./README.md (path)
@@ -656,8 +656,8 @@ lore maintain repair   # fix detected issues
 lore maintain compact  # merge segments for faster reads
 ```
 
-If store-level settings changed (`language`, `phrase_search`) or you want a
-clean slate, rebuild from scratch:
+If store-level settings changed (`language`, `phrase_search`) or you want to
+start from an empty store, rebuild it:
 
 ```bash
 lore ingest --recreate
@@ -683,17 +683,17 @@ immediate changes.
 
 ## Set up multiple knowledge bases
 
-lore supports one knowledge base per config file. For separate domains --
-say, internal project docs and a vendor documentation archive -- keep them
+lore supports one knowledge base per config file. For separate domains
+(say, internal project docs and a vendor documentation archive), keep them
 in separate directories, each with their own `.lore/` directory.
 
-Run `lore ingest` explicitly -- manually, via cron, or in CI -- to update
+Run `lore ingest` explicitly (manually, through cron, or in CI) to update
 each knowledge base. To re-ingest automatically whenever local files change,
 use `lore watch` instead (see [CLI Reference](./cli.md#watch)).
 
 ### Directory layout
 
-```
+```text
 ~/work/
   my-project/
     .lore/
@@ -712,7 +712,7 @@ use `lore watch` instead (see [CLI Reference](./cli.md#watch)).
 
 Put sources in the same config when they are part of the same conceptual
 domain and you want a single search to span them. Split into separate configs
-when the domains are distinct -- this keeps each index focused (better
+when the domains are distinct. This keeps each index focused (better
 relevance) and avoids pulling irrelevant content into the agent's context
 window. Separate configs also let different teams update their knowledge
 bases on independent schedules.
@@ -756,7 +756,7 @@ lore ingest -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.
 
 ## Working with large datasets
 
-For most knowledge bases -- a few hundred to a few thousand documents -- the
+For most knowledge bases (a few hundred to a few thousand documents), the
 defaults work well and ingest completes in seconds. Once the initial ingest is
 done, search returns results in milliseconds and incremental updates only
 re-process changed documents.
@@ -779,7 +779,7 @@ These reduce wall time by 70%+ on a 76K-document corpus. See
 pipeline details, and tuning rationale.
 
 After initial ingest, adding or updating documents is fast regardless of index
-size -- lore skips unchanged documents via content hashing, and the optimized
+size: lore skips unchanged documents via content hashing, and the optimized
 single-segment index keeps search latency in the low milliseconds. The heavy
 work only happens once.
 

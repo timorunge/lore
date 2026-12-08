@@ -1,4 +1,4 @@
-# Research Guide
+# Research guide
 
 How to use lore as a local search engine for academic papers, research
 notes, and course materials.
@@ -237,7 +237,7 @@ See [MCP Integration](mcp-integration.md) for full setup instructions.
 ## Comparison with alternatives
 
 | Feature | lore | Zotero Search | DEVONthink | Recoll |
-|---------|------|---------------|------------|--------|
+| --------- | ------ | --------------- | ------------ | -------- |
 | Cross-PDF full-text | Yes | Limited | Yes | Yes |
 | OCR for scans | Built-in | No | Yes | Via plugin |
 | Non-PDF formats | 90+ | No | Yes | Yes |

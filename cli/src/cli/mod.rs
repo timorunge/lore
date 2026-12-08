@@ -54,7 +54,7 @@ const CONFIG_CANDIDATES: &[&str] = &[".lore/lore.yaml", ".lore/lore.yml", "lore.
 
 /// File extensions that lore recognizes as documents worth indexing.
 ///
-/// Shared across CLI subcommands (init scanning, preview filtering, etc.).
+/// Shared across CLI subcommands (init scanning, preview filtering).
 pub(crate) const DOC_EXTENSIONS: &[&str] = &[
     "md", "mdx", "rst", "txt", "adoc", "org", "tex", "pdf", "docx", "doc", "odt", "rtf", "html",
     "htm", "xml", "xlsx", "xls", "ods", "csv", "pptx", "odp", "epub", "fb2", "eml", "msg", "ipynb",

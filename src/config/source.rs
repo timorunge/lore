@@ -34,7 +34,7 @@ const SOURCE_KEYS: &[&str] = &[
 )]
 #[serde(rename_all = "lowercase")]
 pub enum UpdateMode {
-    /// Smart freshness detection -- mtime+size for local files, ETags and content hashes for remote sources. This is the default.
+    /// Smart freshness detection: mtime+size for local files, ETags and content hashes for remote sources. This is the default.
     #[default]
     Auto,
     /// Always re-fetch and re-process the source, bypassing all freshness checks. Equivalent to `--force` but scoped to a single source.
@@ -55,7 +55,7 @@ impl UpdateMode {
 // `#[allow(private_interfaces)]` attributes suppress the lint that fires because
 // these `pub` structs live in a private module yet appear in the public `SourceConfig` enum.
 
-/// Local file(s) or directory(ies). Supports `glob` patterns. Archives (zip, tar, gz, etc.) are extracted automatically.
+/// Local file(s) or directory(ies). Supports `glob` patterns. Archives (zip, tar, gz) are extracted automatically.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[allow(private_interfaces)]
@@ -318,7 +318,7 @@ pub struct ExecSource {
     /// Stable identity key used as the document `source` in `raw` mode. Defaults to the command string when omitted. Ignored in `jsonl` mode.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_key: Option<String>,
-    /// Format hint for the document content (e.g. `"md"`, `"txt"`). In `raw` mode this tells the extractor how to parse the content. In `jsonl` mode it serves as a fallback when a line omits the `format` field.
+    /// Format hint for the document content (for example `"md"`, `"txt"`). In `raw` mode this tells the extractor how to parse the content. In `jsonl` mode it applies to every line that omits the `format` field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<String>,
     /// Working directory override (default: config base dir). Supports `~` and `$VAR`.
@@ -727,7 +727,7 @@ impl SourceConfig {
         }
     }
 
-    /// Number of discrete items this source contributes (e.g. URL count).
+    /// Number of discrete items this source contributes (for example URL count).
     /// For types where the count is unknown until discovery, returns 1.
     pub fn item_count(&self) -> usize {
         match self {
@@ -981,7 +981,7 @@ fn deserialize_string_or_list<'de, D: serde::Deserializer<'de>>(
 const DANGEROUS_GIT_PREFIXES: &[&str] = &["ext::", "fd::"];
 
 /// Shell-special characters that must not appear in the path component of an
-/// SCP-style git URL (e.g. `user@host:path`).
+/// SCP-style git URL (for example `user@host:path`).
 const SHELL_SPECIAL: &[char] = &['$', '`', ';', '&', '|', '(', ')'];
 
 /// Validate a git ref (branch, tag, commit) for injection and safety.
@@ -1036,7 +1036,7 @@ pub(crate) fn validate_git_url(url: &str) -> Result<()> {
             "git must use one of {SAFE_GIT_SCHEMES:?} (got {scheme:?})"
         );
     } else if url.contains('@') && url.contains(':') {
-        // SCP-style: user@host:path -- validate the path portion
+        // SCP-style: user@host:path. Validate the path portion
         let path_part = url.split_once(':').map_or("", |x| x.1);
         anyhow::ensure!(
             !path_part.contains(".."),
@@ -1054,7 +1054,7 @@ pub(crate) fn validate_git_url(url: &str) -> Result<()> {
 fn validate_git_url_config(url: &str) -> Result<()> {
     validate_git_url(url)?;
     if !url.contains("://") {
-        // Allow absolute paths (e.g. /path/to/bare.git) as local git repos.
+        // Allow absolute paths (for example /path/to/bare.git) as local git repos.
         if !url.starts_with('/') {
             anyhow::ensure!(
                 url.contains(':') && url.contains('@'),
@@ -1151,7 +1151,7 @@ mod tests {
 
     #[test]
     fn git_url_injection_prevention() {
-        // Dangerous transports (ext::, fd::) -- checked case-insensitively
+        // Dangerous transports (ext::, fd::): checked case-insensitively
         let dangerous = ["ext::sh -c evil", "fd::17", "EXT::evil"];
         for url in dangerous {
             let err = git_source(url).validate().unwrap_err().to_string();

@@ -1,0 +1,43 @@
+extends: substitution
+message: "American English: use '%s' instead of '%s'"
+level: error
+ignorecase: true
+swap:
+  colours?: color
+  coloured: colored
+  centred: centered
+  centres?: center
+  behaviour: behavior
+  honou?red?: honored
+  grey: gray
+  organis(?:e|ation): organize
+  generalis(?:e|ed|es|ing|ation|ations|er|ers): generalize
+  normalis(?:e|ed|es|ing|ation|ations|er|ers): normalize
+  initialis(?:e|ed|es|ing|ation|ations|er|ers): initialize
+  serialis(?:e|ed|es|ing|ation|ations|er|ers): serialize
+  deserialis(?:e|ed|es|ing|ation|ations|er|ers): deserialize
+  customis(?:e|ed|es|ing|ation|ations|er|ers): customize
+  optimis(?:e|ed|es|ing|ation|ations|er|ers): optimize
+  prioritis(?:e|ed|es|ing|ation|ations|er|ers): prioritize
+  recognis(?:e|ed|es|ing|ation|ations|er|ers): recognize
+  summaris(?:e|ed|es|ing|ation|ations|er|ers): summarize
+  synchronis(?:e|ed|es|ing|ation|ations|er|ers): synchronize
+  authoris(?:e|ed|es|ing|ation|ations|er|ers): authorize
+  finalis(?:e|ed|es|ing|ation|ations|er|ers): finalize
+  minimis(?:e|ed|es|ing|ation|ations|er|ers): minimize
+  maximis(?:e|ed|es|ing|ation|ations|er|ers): maximize
+  categoris(?:e|ed|es|ing|ation|ations|er|ers): categorize
+  standardis(?:e|ed|es|ing|ation|ations|er|ers): standardize
+  visualis(?:e|ed|es|ing|ation|ations|er|ers): visualize
+  utilis(?:e|ed|es|ing|ation|ations|er|ers): utilize
+  analys(?:e|ed|es|ing): analyze
+  realis(?:e|ed|es|ing|ation|ations|er|ers): realize
+  apologis(?:e|ed|es|ing|ation|ations|er|ers): apologize
+  emphasis(?:e|ed|es|ing): emphasize
+  specialis(?:e|ed|es|ing|ation|ations|er|ers): specialize
+  localis(?:e|ed|es|ing|ation|ations|er|ers): localize
+  personalis(?:e|ed|es|ing|ation|ations|er|ers): personalize
+  sanitis(?:e|ed|es|ing|ation|ations|er|ers): sanitize
+  tokenis(?:e|ed|es|ing|ation|ations|er|ers): tokenize
+  memoris(?:e|ed|es|ing|ation|ations|er|ers): memorize
+  capitalis(?:e|ed|es|ing|ation|ations|er|ers): capitalize

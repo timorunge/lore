@@ -307,8 +307,8 @@ fn print_status_summary(
 
 /// Classify a plain file, or an archive by whether its members are already stored.
 ///
-/// Archives are stored as `{archive}#{member}` entries only -- the archive path
-/// itself never gets a stamp -- so `classify_file` would report every archive as
+/// Archives are stored as `{archive}#{member}` entries only. The archive path
+/// itself never gets a stamp, so `classify_file` would report every archive as
 /// added on every run. The extracted members carry the mtime of the extracted
 /// copy rather than of the archive, so freshness cannot be derived from them;
 /// treat an archive with stored members as unchanged and let ingest decide.

@@ -40,7 +40,7 @@ pub fn chunk_markdown_content(
     max_chunk_chars: usize,
     min_chunk_chars: usize,
 ) -> Vec<Chunk> {
-    // Strip UTF-8 BOM (\u{FEFF}) before trimming -- plain-text files from
+    // Strip UTF-8 BOM (\u{FEFF}) before trimming: plain-text files from
     // sources like Project Gutenberg often start with a BOM, which is not
     // whitespace and is not stripped by str::trim().
     let content = content.strip_prefix('\u{FEFF}').unwrap_or(content);
@@ -87,7 +87,7 @@ fn has_markdown_headings(text: &str) -> bool {
     if text.starts_with("# ") || text.starts_with("## ") {
         return true;
     }
-    // Scan first 256 KB -- large enough to catch headings after long preambles
+    // Scan first 256 KB: large enough to catch headings after long preambles
     // while still avoiding a full scan of multi-MB documents.
     let scan = crate::util::truncate_str_ref(text, 256 * 1024);
     scan.contains("\n# ") || scan.contains("\n## ")
@@ -143,7 +143,7 @@ fn presplit_at_headings(text: &str) -> Vec<PreSection<'_>> {
                     None => {
                         fence = Some((fence_ch, run_len)); // open
                     }
-                    _ => {} // different char or shorter run -- not a close
+                    _ => {} // different char or shorter run: not a close
                 }
                 continue;
             }

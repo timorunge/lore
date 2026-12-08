@@ -42,7 +42,7 @@ const LANG_MAP: &[(&str, &str)] = &[
     ("vietnamese", "vi"),
 ];
 
-/// Normalise a raw language string to a BCP-47-like code (e.g. `"English"` -> `"en"`).
+/// Normalise a raw language string to a BCP-47-like code (for example `"English"` -> `"en"`).
 pub fn normalize_language(lang: &str) -> Option<String> {
     let trimmed = lang.trim();
     let lang_normalized = if let Some(hyphen) = trimmed.find('-') {

@@ -7,7 +7,7 @@ use tracing::warn;
 pub(crate) fn parse_feed_urls(xml: &str) -> Vec<String> {
     // The reader is constructed from a &str, so the input is already decoded
     // UTF-8. Feeds using non-UTF-8 encodings declared in the XML declaration
-    // will not be re-encoded -- callers must ensure UTF-8 input.
+    // will not be re-encoded: callers must ensure UTF-8 input.
     let mut reader = Reader::from_str(xml);
     let mut urls = Vec::new();
     let mut in_item_or_entry = false;

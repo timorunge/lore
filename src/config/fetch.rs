@@ -22,7 +22,7 @@ pub struct FetchConfig {
     /// Custom User-Agent header for HTTP requests. When `None`, uses lore's built-in agent string.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_agent: Option<String>,
-    /// Request markdown via Accept header (Cloudflare "Markdown for Agents").
+    /// Request Markdown via the Accept header (Cloudflare "Markdown for Agents").
     /// When true, sends `Accept: text/markdown, text/html;q=0.9, */*;q=0.8`.
     pub prefer_markdown: bool,
     /// Cache TTL in seconds; `None` disables caching (default: 3600).

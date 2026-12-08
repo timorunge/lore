@@ -26,9 +26,9 @@ pub struct LoaderResult {
     pub source_id: SourceId,
     /// Human-readable source path or URL.
     pub source: String,
-    /// Origin type of the source (local, url, git, etc.).
+    /// Origin type of the source (local, url, git).
     pub origin: SourceType,
-    /// Document kind classification (document, code, data, etc.).
+    /// Document kind classification (document, code, data).
     pub kind: DocKind,
     /// Full document text content.
     pub content: String,
@@ -36,7 +36,7 @@ pub struct LoaderResult {
     /// `source_id` so the stale-document sweep keeps it; `process_documents`
     /// skips it without hashing.
     pub unchanged: bool,
-    /// File format hint (e.g. `"md"`, `"pdf"`, `"rs"`).
+    /// File format hint (for example `"md"`, `"pdf"`, `"rs"`).
     pub format: Option<String>,
     /// Topic label assigned by the source config or LLM detection.
     pub topic: Option<String>,
@@ -44,7 +44,7 @@ pub struct LoaderResult {
     pub title: Option<String>,
     /// Author extracted from metadata.
     pub author: Option<String>,
-    /// Language code (e.g. `"en"`, `"de"`).
+    /// Language code (for example `"en"`, `"de"`).
     pub lang: Option<String>,
     /// Document creation timestamp as an ISO-8601 string.
     pub created_at: Option<String>,

@@ -266,7 +266,7 @@ fn drop_sections_removes_content() {
     fs::create_dir_all(&docs).unwrap();
 
     // Use top-level headings so kreuzberg produces separate chunks per section.
-    // drop_sections filters by leaf heading -- sections must be separate chunks.
+    // drop_sections filters by leaf heading: sections must be separate chunks.
     let filler = "This sentence adds bulk so the section exceeds the chunk limit. ";
     let main_body = filler.repeat(6);
     let ref_body = "Xylophone zeppelin quaternion. ".repeat(6);
@@ -431,13 +431,13 @@ fn archive_entries_stable_across_reingests() {
         docs.display()
     );
 
-    // First ingest -- entries should appear.
+    // First ingest: entries should appear.
     let config_path = run_ingest(dir.path(), &config);
     assert_store_counts(&config_path, 2, 2);
     assert_search_hit(&config_path, "alpha");
     assert_search_hit(&config_path, "beta");
 
-    // Second ingest (incremental) -- entries must remain, not be deleted.
+    // Second ingest (incremental): entries must remain, not be deleted.
     run_ingest(dir.path(), &config);
     assert_store_counts(&config_path, 2, 2);
     assert_search_hit(&config_path, "alpha");

@@ -1,9 +1,9 @@
-# Supported Document Formats
+# Supported document formats
 
 lore uses [kreuzberg](https://github.com/kreuzberg-dev/kreuzberg) for document
 extraction, removing the need to install format-specific tools or know which
 parser handles which file type. Content is automatically detected by file
-extension and MIME type -- you point lore at your files and it figures out the
+extension and MIME type. You point lore at your files and it figures out the
 rest.
 
 ## Formats
@@ -16,8 +16,8 @@ type. You can filter by kind in search (`--kind`) and document listing
 
 PDF, DOCX, PPTX, ODT, ODP, EPUB, RTF, FictionBook (fb2), XLSX, XLS, ODS,
 HTML, Markdown, reStructuredText, Org-mode, LaTeX, OPML, images (PNG,
-JPEG, TIFF, BMP, GIF, WebP -- requires `ocr` feature), Apple iWork
-(Keynote, Pages, Numbers -- requires `iwork` feature), archives
+JPEG, TIFF, BMP, GIF, WebP, requires `ocr` feature), Apple iWork
+(Keynote, Pages, Numbers, requires `iwork` feature), archives
 (<!-- BEGIN GENERATED: format-archive-extensions -->
 `zip`, `tar`, `gz`, `bz2`, `xz`, `zst`, `tar.gz`, `tar.bz2`, `tar.xz`, `tar.zip`, `tar.zst`, `tar.zstd`
 <!-- END GENERATED: format-archive-extensions -->),
@@ -54,7 +54,7 @@ MSG is also detected via MIME type.
 
 1. lore resolves the MIME type from the file extension (with overrides for
    extensions where `mime_guess` returns incorrect types).
-2. Binary and rich-text formats (PDF, DOCX, HTML, XML, CSV, etc.) go through
+2. Binary and rich-text formats (for example PDF, DOCX, HTML, XML, CSV) go through
    kreuzberg, which extracts text content and metadata (title, author, language,
    creation date, tags).
 3. Some text formats (HTML, XML, CSV, TSV, RST, Org-mode) are routed through
@@ -62,19 +62,19 @@ MSG is also detected via MIME type.
    structured content better than raw UTF-8 reading. LaTeX (`.tex`) is
    treated as a binary format (`application/x-latex`) and always goes through
    kreuzberg.
-4. Remaining plain text files (source code, config files, Markdown, etc.)
+4. Remaining plain text files (for example source code, config files, Markdown)
    are read as UTF-8 directly. Metadata is extracted from frontmatter
    (YAML `---`, TOML `+++`), key-value headers, and heuristic patterns.
    Source extensions whose MIME type is not `text/*` (`.sh` ->
    `application/x-sh`, `.sql` -> `application/x-sql`, `.ts` ->
    `video/vnd.dlna.mpeg-tts`) are read this way too, as long as the
-   content is valid UTF-8 -- binary payloads sharing such an extension
+   content is valid UTF-8. Binary payloads sharing such an extension
    still go through kreuzberg.
 5. Archives are extracted to a temporary directory and each file inside is
    processed individually.
 
-**`extract: kreuzberg` mode** -- For binary-heavy sources where you want
-only kreuzberg's document metadata (from PDF/DOCX properties, etc.),
+**`extract: kreuzberg` mode**: for binary-heavy sources where you want
+only kreuzberg's document metadata (for example from PDF/DOCX properties),
 set `extract: kreuzberg` in the source's processing settings. This uses
 kreuzberg metadata for binary files and skips builtin text heuristics.
 Note: plain text files receive no metadata extraction in this mode
@@ -88,7 +88,7 @@ details on these steps.
 
 <!-- BEGIN GENERATED: compile-features-formats -->
 | Flag | What it adds |
-|------|--------------|
+| --- | --- |
 | `ocr` (default: on) | OCR for scanned PDFs and images. Builds tesseract from source, requires cmake. |
 | `llm` | LLM enrichment: per-chunk quality scoring, summaries, and keyword generation via Ollama, Anthropic, OpenAI, or Bedrock. Enriched fields are indexed and boost search relevance. |
 | `iwork` | Apple Keynote, Pages, Numbers |

@@ -1,8 +1,8 @@
-# Performance Tuning
+# Performance tuning
 
 This document explains how lore's ingest pipeline works internally and how to
 tune it for large datasets. The guidance is based on stress-testing with the
-Project Gutenberg archive (76,606 plain-text books, ~30 GB) -- a deliberately
+Project Gutenberg archive (76,606 plain-text books, ~30 GB), a deliberately
 extreme workload that pushes every part of the pipeline to its limits.
 
 **The key thing to understand**: the initial ingest is the expensive operation.
@@ -26,22 +26,22 @@ documents or more, read on.
 Ingest processes documents through a streaming pipeline with concurrent
 stages connected by bounded channels:
 
-```
+```text
 Sources ──> [ Fetch ] ──> [ Process ] ──> [ Write ] ──> [ Optimize ]
              async          blocking       channel        merge
           buffer_unordered  thread pool    Tantivy        segments
           (concurrency)     (concurrency)  bg threads     into one
 ```
 
-1. **Fetch** -- Load files from disk, URLs, S3, git, or other sources.
+1. **Fetch**: Load files from disk, URLs, S3, git, or other sources.
    Documents stream through as they complete via
    `buffer_unordered(concurrency)`.
-2. **Process** -- Apply pipeline transforms (regex, metadata extraction),
+2. **Process**: Apply pipeline transforms (regex, metadata extraction),
    then chunk into pieces of up to `max_chunk_chars` characters. Chunking
    runs on a blocking thread pool with up to `concurrency` tasks in parallel.
-3. **Write** -- Chunked documents are sent to the Tantivy index writer (a
+3. **Write**: Chunked documents are sent to the Tantivy index writer (a
    channel send into Tantivy's background indexing threads).
-4. **Optimize** -- After all documents are ingested, merge Tantivy segments
+4. **Optimize**: After all documents are ingested, merge Tantivy segments
    into fewer (ideally one) segments for fast search.
 
 All stages run concurrently: documents flow through the pipeline individually
@@ -70,7 +70,7 @@ LoreTokenizer -> RemoveLongFilter -> LowerCaser -> StopWordFilter -> Stemmer.
 Chinese and Japanese runs as overlapping character bigrams, and keeps
 emoji as tokens.
 English stemming is the most expensive step. The cost scales with total text
-volume across all chunks -- more chunks or larger chunks means more tokenization
+volume across all chunks: more chunks or larger chunks means more tokenization
 work. This is the CPU-bound floor that cannot be reduced without changing the
 tokenizer or dropping fields.
 
@@ -81,7 +81,7 @@ to the segment distribution:
 
 - **Dominant segment (>80% of docs)**: Only merge the smaller segments together.
   Avoids rewriting the large segment, keeping incremental updates cheap.
-- **No dominant segment (e.g. after `--recreate`)**: Full merge of all segments.
+- **No dominant segment (for example after `--recreate`)**: Full merge of all segments.
   The merge reads and writes the full index once (I/O-bound).
 - **Many segments (>256)**: Tree-shaped merge in groups of up to 256, then
   merge the results. Avoids Tantivy's per-merge fan-in limits.
@@ -99,18 +99,18 @@ settings go under `store:`, processing settings under `processing:`. See
 Total Tantivy writer heap in megabytes, divided across indexing threads.
 
 On a machine with 8+ cores, `writer_heap_mb: 2048` gives each of the 8 indexing
-threads 256 MB. A thread flushes to a new segment when its share is full --
+threads 256 MB. A thread flushes to a new segment when its share is full, so
 larger shares mean fewer flushes, fewer intermediate segments, and less
 background merge overhead during ingest.
 
 | Value | Per-thread (8 cores) | Effect on large ingests |
-|-------|---------------------|------------------------|
+| ------- | --------------------- | ------------------------ |
 | 256 | 32 MB | Frequent flushes, more merge overhead. Fine for <10K docs. |
 | 2048 | 256 MB | Infrequent flushes, minimal merge overhead. Best for large datasets. |
 | 4096 | 512 MB | No measurable benefit over 2048 in benchmarks. |
 
-Higher heap reduces intermediate merge overhead during ingest. The heap is lazy
--- memory is only allocated as documents are added, so setting 2048 on a small
+Higher heap reduces intermediate merge overhead during ingest. The heap is lazy:
+memory is only allocated as documents are added, so setting 2048 on a small
 dataset costs nothing.
 
 ### `store.phrase_search` (default: false)
@@ -134,13 +134,13 @@ on-disk doc store, speeding up random-access reads during search, `lore
 read`, and `lore docs`.
 
 | Value | Cache size | When to use |
-|-------|-----------|-------------|
+| ------- | ----------- | ------------- |
 | 500 | 8 MB | Default. Sufficient for most knowledge bases. |
 | 2000 | 32 MB | Large stores (>100K docs) with heavy concurrent search. |
 | 100 | ~1.6 MB | Memory-constrained environments or small stores. |
 
 Higher values improve read latency when accessing many different documents
-in quick succession (e.g., MCP server under concurrent load). The cache is
+in quick succession (for example MCP server under concurrent load). The cache is
 per-store, so multi-KB setups multiply accordingly.
 
 ### `processing.concurrency` (default: half of available cores)
@@ -153,6 +153,7 @@ from full core utilization.
 ### `processing.commit_interval` (default: 30)
 
 Seconds between periodic Tantivy commits during ingest. Each commit:
+
 1. Drains all indexing threads (flushes in-memory data to segments)
 2. Reloads the reader (makes new segments searchable)
 3. Runs garbage collection (deletes orphaned segment files)
@@ -163,6 +164,7 @@ crash. For large bulk ingests, 60 is a good choice.
 ### `processing.max_chunk_chars` (default: 1600)
 
 Maximum characters per chunk. Affects both search granularity and ingest speed:
+
 - **Smaller (1000-1600)**: More chunks, finer search granularity, more Tantivy
   documents to index.
 - **Larger (3000-6000)**: Fewer chunks, coarser results, less indexing work.
@@ -179,7 +181,7 @@ Dataset: 76,606 plain-text books (~30 GB).
 Four configs are benchmarked. All share the same source files and pipeline.
 
 | Profile | writer_heap_mb | phrase_search | concurrency | max_chunk_chars | commit_interval |
-|---------|----------------|---------------|-------------|-----------------|-----------------|
+| --------- | ---------------- | --------------- | ------------- | ----------------- | ----------------- |
 | defaults | 256 | false | 5 | 1600 | 30 |
 | tuned, phrase on | 2048 | true | 10 | 5000 | 60 |
 | tuned, phrase off | 2048 | false | 10 | 5000 | 60 |
@@ -188,27 +190,29 @@ Four configs are benchmarked. All share the same source files and pipeline.
 ### Ingest results
 
 | Profile | Chunks | Segments | Avg time | Min | Max | Index size | Peak mem |
-|---------|--------|----------|----------|-----|-----|------------|----------|
+| --------- | -------- | ---------- | ---------- | ----- | ----- | ------------ | ---------- |
 | defaults | 22.9M | 1 | 24m 53s | 23m 22s | 26m 24s | 19.4 GB | 25.5 GB |
-| tuned, phrase on |  7.5M | 1 | 10m 26s | 10m 10s | 10m 47s | 20.7 GB | 24.4 GB |
-| tuned, phrase off |  7.5M | 1 |  8m 32s |  8m 30s |  8m 34s | 16.5 GB | 19.9 GB |
-| tuned, large heap |  7.5M | 1 |  8m 17s |  8m 11s |  8m 20s | 16.5 GB | 21.8 GB |
+| tuned, phrase on | 7.5M | 1 | 10m 26s | 10m 10s | 10m 47s | 20.7 GB | 24.4 GB |
+| tuned, phrase off | 7.5M | 1 | 8m 32s | 8m 30s | 8m 34s | 16.5 GB | 19.9 GB |
+| tuned, large heap | 7.5M | 1 | 8m 17s | 8m 11s | 8m 20s | 16.5 GB | 21.8 GB |
 
 All profiles produce a single optimized segment. Times are averages across
-5 runs (2 for defaults). Min/max show run-to-run variance -- tuned profiles
-are remarkably consistent (within 4 seconds).
+5 runs (2 for defaults). Min/max show run-to-run variance. Tuned profiles
+are consistent (within 4 seconds).
 
 Effect of tuning (defaults -> tuned, phrase off):
+
 - 66% faster wall time (24m 53s -> 8m 32s)
 - 15% smaller index (19.4 GB -> 16.5 GB)
 - 22% lower peak memory (25.5 GB -> 19.9 GB)
 
 The gap is primarily from `max_chunk_chars` (1600 vs 5000 creates 3x more
 chunks) and `concurrency` (5 vs 10 on a 10-core machine). The `writer_heap_mb`
-difference has less impact -- as shown by tuned-large-heap vs tuned-phrase-off, doubling
+difference has less impact. As shown by tuned-large-heap vs tuned-phrase-off, doubling
 the heap from 2048 to 4096 yields no measurable improvement.
 
 Effect of phrase search (tuned on vs off):
+
 - 18% faster wall time without phrase (10m 26s -> 8m 32s)
 - 20% smaller index (20.7 GB -> 16.5 GB)
 - 18% lower peak memory (24.4 GB -> 19.9 GB)
@@ -216,6 +220,7 @@ Effect of phrase search (tuned on vs off):
 ### Where the time goes
 
 At ~8.5 minutes with tuned settings (phrase off, 10 cores):
+
 - **Tantivy tokenization** (~5-6 min): 7.5M chunks through the `en_stem`
   tokenizer across 8 indexing threads. This is the CPU-bound floor.
 - **Chunking** (~2-3 min): Text splitting across 10 concurrent blocking tasks.
@@ -231,7 +236,7 @@ tokenization work and the lower concurrency reduces parallelism.
 
 A no-op incremental ingest (all 76K documents unchanged) completes in ~3.1
 seconds across all profiles. The cost is dominated by loading the stamps cache
-and stat-checking files -- no content is read or indexed.
+and stat-checking files. No content is read or indexed.
 
 ### Search latency
 
@@ -239,7 +244,7 @@ Plain-text queries against 7.5M chunks (tuned profiles) and 22.9M chunks
 (defaults), averaged over 5 repetitions:
 
 | Query | defaults (22.9M) | tuned, phrase on (7.5M) | tuned, phrase off (7.5M) |
-|-------|-----------------:|------------------------:|-------------------------:|
+| ------- | -----------------: | ------------------------: | -------------------------: |
 | married | 96 ms | 79 ms | 89 ms |
 | the nature of things | 120 ms | 96 ms | 106 ms |
 | quantum mechanics | 91 ms | 78 ms | 86 ms |
@@ -252,7 +257,7 @@ Filtered queries (tuned, phrase off) add overhead proportional to filter
 complexity:
 
 | Filter | Example query | Avg ms |
-|--------|---------------|-------:|
+| -------- | --------------- | -------: |
 | _(none)_ | wisdom | 97 ms |
 | `--lang en` | wisdom | 97 ms |
 | `--source gutenberg` | wisdom | 250 ms |
@@ -266,6 +271,7 @@ deduplication across all matching documents.
 ### Tuning for speed vs. search quality
 
 For maximum ingest speed (benchmarking, bulk loads):
+
 ```yaml
 store:
   writer_heap_mb: 2048
@@ -278,6 +284,7 @@ processing:
 ```
 
 For best search quality (production):
+
 ```yaml
 store:
   writer_heap_mb: 2048
@@ -295,17 +302,19 @@ processing:
 After ingest, check the file count in the tantivy directory. If there are
 hundreds of files but `meta.json` references only 1-2 segments, orphaned
 segment files were not garbage-collected. This can happen if:
+
 - The process was killed during optimize
 - A bug prevented GC from running after commit
 
 Fix: run `lore maintain compact` to merge segments and trigger garbage
-collection. If that doesn't resolve it, `lore ingest --recreate` rebuilds
+collection. If that does not resolve it, `lore ingest --recreate` rebuilds
 the store from scratch.
 
 ### Optimize takes too long
 
 Optimize time is proportional to store size (it rewrites the full index once).
 To reduce optimize time:
+
 1. Use `max_chunk_chars: 3000-5000` to reduce total chunk count and index size
 2. Set `store.phrase_search: false` to reduce index size ~18%
 
@@ -313,18 +322,19 @@ To reduce optimize time:
 
 If `cpu_time / wall_time` is much less than your core count, increase
 `processing.concurrency` to match your core count. Also check
-`store.writer_heap_mb` -- values below 1024 can cause excessive intermediate
+`store.writer_heap_mb`: values below 1024 can cause excessive intermediate
 flushes whose background merges steal CPU from chunking.
 
 ### Update mode is slow on unchanged data
 
 lore uses a three-tier freshness check to skip unchanged documents:
+
 1. **mtime + file size** (local files only): O(1), no content read needed
 2. **ETag / Last-Modified** (URL/S3 sources): cached from previous ingest
-3. **BLAKE3 content hash**: authoritative fallback, requires reading the file
+3. **BLAKE3 content hash**: authoritative check when the earlier tiers cannot decide, requires reading the file
 
 If all documents are unchanged, update mode should complete in seconds (only
 the freshness checks run, no chunking or indexing). If it's slow, files may
-have been touched without changing content (e.g. `cp -p`). Run
+have been touched without changing content (for example `cp -p`). Run
 `lore maintain check` to verify store consistency. Use `--force` to
 re-process all documents, or `--recreate` to rebuild from scratch.

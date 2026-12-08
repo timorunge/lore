@@ -1,0 +1,13 @@
+# Shared spelling of common terms. Product names are not here: each product lowercases its
+# own name in its own style (for example <product>/Lowercase.yml).
+extends: substitution
+message: "Use '%s' instead of '%s'"
+level: error
+ignorecase: false
+swap:
+  markdown: Markdown
+  Github|github: GitHub
+  MacOS|Macos|MACOS: macOS
+  Iphone|IPhone: iPhone
+  Json: JSON
+  Mcp: MCP

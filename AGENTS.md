@@ -7,30 +7,31 @@ For dev setup, workflow, and recipes see
 [docs/contributing.md](./docs/contributing.md).
 For architecture see [docs/architecture.md](./docs/architecture.md).
 
-## Build / Lint / Test Commands
+## Build, lint and test commands
 
 <!-- BEGIN GENERATED: make-targets -->
-- `make build` -- Build the binary (release, all features)
-- `make install` -- Install the binary via cargo install
-- `make update` -- Update all Cargo dependencies
-- `make fmt` -- Check formatting (fails on diff)
-- `make fmt-fix` -- Fix formatting (destructive)
-- `make lint-conventions` -- Check code conventions (unwrap, import order, pub visibility)
-- `make lint` -- Run clippy (all feature combos)
-- `make test-quick` -- Run tests (default features only)
-- `make test` -- Run tests (all feature combos)
-- `make dist-check` -- Build the profile that actually SHIPS (fat-LTO release, slow)
-- `make fuzz` -- Run all fuzz targets for 60 seconds each (requires cargo-fuzz and nightly)
-- `make doc` -- Build docs (fails on warnings)
-- `make generate-docs` -- Regenerate doc tables from code annotations
-- `make check-docs` -- Verify doc tables are up to date
-- `make site` -- Build the timorunge.com/lore section from the docs into target/site/lore (not deployed)
-- `make site-check` -- Drift check for the site: published docs exist, cut heading there, links and anchors resolve
-- `make check` -- Run all quality gates (fmt lint-conventions lint doc test check-docs site-check deny)
-- `make ci-local` -- Run CI workflow locally via act (ubuntu matrix only)
-- `make setup` -- Install git hooks (run once after cloning)
-- `make clean` -- Remove build artifacts
-- `make help` -- Show this help
+- `make build`: Build the binary (release, all features)
+- `make install`: Install the binary via cargo install
+- `make update`: Update all Cargo dependencies
+- `make fmt`: Check formatting (fails on diff)
+- `make fmt-fix`: Fix formatting (destructive)
+- `make lint-conventions`: Check code conventions (unwrap, import order, pub visibility)
+- `make lint`: Run clippy (all feature combos)
+- `make test-quick`: Run tests (default features only)
+- `make test`: Run tests (all feature combos)
+- `make dist-check`: Build the profile that actually SHIPS (fat-LTO release, slow)
+- `make fuzz`: Run all fuzz targets for 60 seconds each (requires cargo-fuzz and nightly)
+- `make doc`: Build docs (fails on warnings)
+- `make generate-docs`: Regenerate doc tables from code annotations
+- `make check-docs`: Verify doc tables are up to date
+- `make lint-docs`: Prose and Markdown lints shared with the other products (vale, typos, markdownlint, dash stand-ins, docs accessibility)
+- `make site`: Build the timorunge.com/lore section from the docs into target/site/lore (not deployed)
+- `make site-check`: Drift check for the site: published docs exist, cut heading there, links and anchors resolve
+- `make check`: Run all quality gates (fmt lint-conventions lint doc test check-docs lint-docs site-check deny)
+- `make ci-local`: Run CI workflow locally via act (ubuntu matrix only)
+- `make setup`: Install git hooks (run once after cloning)
+- `make clean`: Remove build artifacts
+- `make help`: Show this help
 <!-- END GENERATED: make-targets -->
 - Single test: `cargo test test_name`
 - MCP Inspector: `npx @modelcontextprotocol/inspector lore serve`
@@ -38,20 +39,20 @@ For architecture see [docs/architecture.md](./docs/architecture.md).
 Zero tolerance for clippy warnings (`-D warnings` treats them as errors).
 Run `make check` before every commit.
 
-## Code Style
+## Code style
 
 ### Imports
 
 Three groups separated by blank lines:
 
 1. `std::` / standard library
-2. External crates (`anyhow`, `serde`, `tokio`, etc.)
+2. External crates (for example `anyhow`, `serde`, `tokio`)
 3. `crate::` / internal modules
 
 Use `crate::` for intra-crate references, not `super::`. Exception: `mod tests`
 blocks may use `super::*`.
 
-### File Organization
+### File organization
 
 If a file needs section-divider banners, it is doing too much. Split into
 sub-modules and let the module structure be the organization. Use `mod.rs`
@@ -59,13 +60,13 @@ re-exports to keep the public API clean.
 
 One blank line between groups. No comment banners.
 
-### Module Visibility
+### Module visibility
 
-- `pub` -- public API (re-exports in `lib.rs`)
-- `pub(crate)` -- shared across modules within the crate (default for
+- `pub`: public API (re-exports in `lib.rs`)
+- `pub(crate)`: shared across modules within the crate (default for
   cross-module items)
-- `pub(super)` -- shared only within parent module
-- Private (no qualifier) -- internal to the current module
+- `pub(super)`: shared only within parent module
+- Private (no qualifier): internal to the current module
 
 Start private, widen only when needed. Most structs and functions are
 `pub(crate)`.
@@ -75,7 +76,7 @@ Start private, widen only when needed. Most structs and functions are
 Consolidate in `mod.rs` using `pub use` and `pub(crate) use`. Callers import
 from the module, not from sub-modules.
 
-## Declaration Ordering
+## Declaration ordering
 
 Per file, top to bottom:
 
@@ -124,18 +125,18 @@ Within a struct definition, order fields:
   (`chunk_count`, `store_path`)
 - **Feature flags:** lowercase, hyphenated in Cargo.toml (`tree-sitter`,
   `llm`, `s3`). Some features are Cargo pass-throughs with no source-level
-  `#[cfg]` gates (e.g. `tree-sitter`, `ocr`)
+  `#[cfg]` gates (for example `tree-sitter`, `ocr`)
 
-## Parameter Ordering
+## Parameter ordering
 
-1. Primary data -- the main subject (`store`, `chunks`, `doc`)
-2. Arguments/query -- what to do with it (`args`, `query`, `params`)
-3. Configuration -- mode, options, flags (`mode: OutputMode`, `limit`, `offset`)
-4. Output destination -- writer, formatter (rare in lore)
+1. Primary data: the main subject (`store`, `chunks`, `doc`)
+2. Arguments/query: what to do with it (`args`, `query`, `params`)
+3. Configuration: mode, options, flags (`mode: OutputMode`, `limit`, `offset`)
+4. Output destination: writer, formatter (rare in lore)
 
 For search/filter functions: data before filter criteria.
 
-## Error Handling
+## Error handling
 
 Primarily `anyhow`, with one exception (`LoreError` in `src/error.rs`
 for typed library errors):
@@ -145,7 +146,7 @@ for typed library errors):
 - `anyhow::ensure!` for precondition checks
 - `.context("message")` or `.with_context(|| format!(...))` for wrapping
 - Guard clause pattern: return early, avoid nesting
-- Never ignore errors -- no `let _ = fallible_call()`
+- Never ignore errors: no `let _ = fallible_call()`
 - MCP tool handlers: log with `tracing::error!` and return `INTERNAL_ERROR`
   string constant
 - MCP resource handlers: return `ErrorData::internal_error` for internal
@@ -160,7 +161,7 @@ for typed library errors):
 - `unsafe` requires a `// SAFETY:` comment immediately above the block
   explaining the invariant that makes the usage sound.
 
-## Types and Patterns
+## Types and patterns
 
 - `Option<String>` for optional fields, not empty string sentinels
 - `#[serde(skip_serializing_if = "Option::is_none")]` on every optional field
@@ -171,9 +172,10 @@ for typed library errors):
 - Config types live in `src/config/`
 - YAML deserialization uses `serde_yaml_ng` (not `serde_yaml` or `serde_yml`)
 
-## Comment Discipline
+## Comment discipline
 
-ASCII only in all comments (doc comments and inline). Use `--` for em-dashes,
+ASCII only in all comments (doc comments and inline). No em dashes and no `--`
+standing in for one: use a period, comma, colon or parentheses. Use
 `...` for ellipses, plain quotes, and `-` or `->` for arrows. Non-ASCII is
 permitted in string literals and test data, not in comments or documentation.
 
@@ -201,7 +203,7 @@ permitted in string literals and test data, not in comments or documentation.
 
 ### Test code
 
-- Test function doc comments almost never needed -- the test name documents
+- Test function doc comments almost never needed: the test name documents
   intent.
 - No section-divider banners in test code.
 
@@ -209,8 +211,8 @@ permitted in string literals and test data, not in comments or documentation.
 
 Two layers:
 
-- **Unit tests** -- `#[cfg(test)] mod tests { ... }` at bottom of source file
-- **Integration tests** -- `cli/tests/integration/`, using `assert_cmd`
+- **Unit tests**: `#[cfg(test)] mod tests { ... }` at bottom of source file
+- **Integration tests**: `cli/tests/integration/`, using `assert_cmd`
   and `predicates`
 
 Rules:
@@ -220,8 +222,8 @@ Rules:
 - Test functions follow the source file's declaration order where practical
 - Table-driven tests for formatters, path functions, and similar repetitive
   cases
-- No redundant tests -- two tests hitting the same branch should be collapsed
-- No tautological tests -- if it can't fail without a compile error, delete it
+- No redundant tests: two tests hitting the same branch should be collapsed
+- No tautological tests: if it cannot fail without a compile error, delete it
 - `#[allow(dead_code)]` on test helpers only if they serve multiple test
   functions
 
@@ -233,24 +235,24 @@ Rules:
   (Tantivy commits)
 - `tokio::join!` for concurrent independent async operations
 
-## Ingest Pipeline
+## Ingest pipeline
 
 Four conventions every loader must follow:
 
-### CONV-STREAM: Use Files for file-based sources, Preloaded otherwise
+### CONV-STREAM: use `Files` for file-based sources, `Preloaded` otherwise
 
 The three-stage pipeline (load -> process -> write) uses bounded `mpsc`
 channels for backpressure. Two `SourceItems` variants handle all sources:
 
-**`SourceItems::Files`** -- for sources that produce file paths on disk
+**`SourceItems::Files`**: for sources that produce file paths on disk
 (local directories, git checkouts). The pipeline calls
 `load_file_or_archive` per path via `buffer_unordered` with bounded
 channel backpressure. Use the `source_prefix` and `stamp` fields for
 sources that need custom source-key formatting or metadata overrides
-(e.g. git uses `source_prefix` for `{url}#{path}` keys and `stamp` for
+(for example, git uses `source_prefix` for `{url}#{path}` keys and `stamp` for
 the HEAD commit etag).
 
-**`SourceItems::Preloaded`** -- for sources where content is loaded
+**`SourceItems::Preloaded`**: for sources where content is loaded
 during discovery (maildir, exec, MCP, S3, YouTube, single-file local,
 feed). The loader runs `buffer_unordered` internally and returns all
 documents in a Vec. The streaming pipeline sends them through the
@@ -274,9 +276,9 @@ and the CLI displays each failure with its source and reason.
 ### CONV-ISOLATE: Isolate external code panics
 
 Calls to external libraries that may panic (kreuzberg, mail-parser,
-html-to-markdown) must be wrapped in `tokio::task::spawn` to isolate panics
+`html-to-markdown`) must be wrapped in `tokio::task::spawn` to isolate panics
 as `JoinError`. Use `suppress_native_stderr()` when the external code may
-write to fd 2 (e.g. native C libraries behind kreuzberg). Pattern:
+write to fd 2 (for example native C libraries behind kreuzberg). Pattern:
 
 ```rust
 let task = tokio::task::spawn(async move {
@@ -298,33 +300,33 @@ match task.await {
 to fd 2. Only use it in code that runs during discovery (before progress
 bars are active) or inside `Preloaded` loaders. Never use it inside
 `load_task` or any code that runs concurrently with active progress
-bars -- the fd 2 redirect causes indicatif to lose track of terminal
+bars: the fd 2 redirect causes indicatif to lose track of terminal
 lines, corrupting the display.
 
 ### CONV-PROGRESS: Drive the progress handle
 
 The CLI shows per-source progress for the fetch, enrich, and index
 phases. The loading/discovery phase is intentionally suppressed
-(`ProgressHandle::noop()`) to reduce visual noise -- discovery is
+(`ProgressHandle::noop()`) to reduce visual noise: discovery is
 typically fast relative to the other phases.
 
 Loaders that accept a `&ProgressHandle` should still drive it (the
 handle may be a noop or a real bar depending on context):
 
 1. Call `progress.inc_length(n)` as soon as the total work is known
-   (number of entries, commands, resources, etc.).
+   (number of entries, commands or resources).
 2. Call `progress.inc(1)` after each unit of work completes.
-3. `ProgressHandle::noop()` is free -- use it in tests and internal calls
+3. `ProgressHandle::noop()` is free: use it in tests and internal calls
    where no UI is needed. Never skip the parameter to avoid threading it.
 
-## Feature Gating
+## Feature gating
 
 - `#[cfg(feature = "x")]` on `mod` declarations, `use` statements, and
   struct fields as appropriate (see `llm` and `s3` for examples)
 - `#[cfg(unix)]` / `#[cfg(not(unix))]` pairs for platform-specific code
 - Gate optional dependencies, not core logic
 
-## Git Conventions
+## Git conventions
 
 Conventional Commits: `<type>: <subject>`
 
@@ -333,17 +335,22 @@ Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`
 Rules: imperative present tense, no capital first letter, no period, max 72
 chars. Use commit body for context when the change is non-obvious.
 
-## Markdown Documentation
+## Markdown documentation
 
-- ASCII only -- no emojis or special Unicode
-- Use `--` for em-dashes
+Prose follows the shared rules in
+[vendor/schwarzwald/kit/rules/rules.md](./vendor/schwarzwald/kit/rules/rules.md)
+and the vale styles in `.vale.ini` (`make lint-docs`).
+
+- ASCII only: no emojis or special Unicode
+- No em dashes and no ` -- ` standing in for one (the kit lint `dash-standins`
+  enforces it)
 - Wrap prose at ~80 characters; code blocks and tables exempt
 - Separate commands from output in distinct fenced code blocks
 - Command blocks use `bash` language tag, no `$` prefix
 
-## See Also
+## See also
 
-- [docs/contributing.md](./docs/contributing.md) -- dev setup, workflow, recipes
-- [docs/architecture.md](./docs/architecture.md) -- module structure, pipeline
+- [docs/contributing.md](./docs/contributing.md): dev setup, workflow, recipes
+- [docs/architecture.md](./docs/architecture.md): module structure, pipeline
   stages
-- [docs/configuration.md](./docs/configuration.md) -- config file reference
+- [docs/configuration.md](./docs/configuration.md): config file reference

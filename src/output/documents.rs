@@ -81,7 +81,7 @@ fn format_document_list_cli(
     let show_quality = entries.iter().any(|e| e.avg_llm_quality_score.is_some());
 
     let mut columns = vec![
-        // Source path -- left-truncated so the filename stays visible.
+        // Source path: left-truncated so the filename stays visible.
         Column {
             align: Align::Left,
             min_width: Some(20),

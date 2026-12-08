@@ -81,7 +81,7 @@ pub fn inject_all(repo_root: &Path) -> Result<()> {
 fn render_tools_list() -> String {
     let mut out = String::new();
     out.push_str("| Tool | Description |\n");
-    out.push_str("|------|-------------|\n");
+    out.push_str("| --- | --- |\n");
     for t in MCP_TOOLS {
         out.push_str(&format!("| `{}` | {} |\n", t.name, t.description));
     }
@@ -104,7 +104,7 @@ fn render_tool_table<T: schemars::JsonSchema>() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Parameter | Type | Default | Description |\n");
-    out.push_str("|-----------|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- | --- |\n");
 
     for (field_name, field_schema) in properties {
         let resolved = resolve_ref(field_schema, &json);
@@ -117,7 +117,10 @@ fn render_tool_table<T: schemars::JsonSchema>() -> Result<String> {
         let desc = resolved
             .get("description")
             .and_then(|d| d.as_str())
-            .unwrap_or("");
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
         out.push_str(&format!(
             "| `{field_name}` | {type_str} | {default_str} | {desc} |\n"
         ));
@@ -165,7 +168,7 @@ fn infer_type(schema: &serde_json::Value) -> &'static str {
 fn extract_default(schema: &serde_json::Value) -> String {
     if let Some(d) = schema.get("default") {
         if d.is_null() {
-            return "--".to_owned();
+            return "-".to_owned();
         }
         if let Some(n) = d.as_u64() {
             return n.to_string();
@@ -181,5 +184,5 @@ fn extract_default(schema: &serde_json::Value) -> String {
         }
         return d.to_string();
     }
-    "--".to_owned()
+    "-".to_owned()
 }

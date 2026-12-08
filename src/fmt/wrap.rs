@@ -100,8 +100,8 @@ fn cap_line(out: &mut String, line: &str, max: usize) {
     loop {
         let byte_limit = byte_at_visible(rest, max);
         // byte_limit == rest.len() means all visible chars fit within max.
-        // When it falls short, trailing ANSI escape codes (e.g. \x1b[0m) may
-        // be the only remaining bytes -- check actual visible width as fallback.
+        // When it falls short, trailing ANSI escape codes (for example \x1b[0m) may
+        // be the only remaining bytes: check actual visible width as fallback.
         if byte_limit == rest.len() || visible_width(rest) <= max {
             out.push_str(rest);
             return;
@@ -168,7 +168,7 @@ fn wrap_line(out: &mut String, line: &str, indent: &str, max: usize) {
         out.push('\n');
         pos += break_at;
         // Skip whitespace at the break point using char-aware advancement so
-        // multi-byte whitespace (e.g. U+00A0, U+2003) does not panic.
+        // multi-byte whitespace (for example U+00A0, U+2003) does not panic.
         while pos < line.len() {
             let rest = &line[pos..];
             match rest.chars().next() {
@@ -231,7 +231,7 @@ mod tests {
             wrap_line(&mut out, &s, "", max);
             for line in out.lines() {
                 let w = visible_width(line);
-                // A single wide character may exceed max -- that is
+                // A single wide character may exceed max: that is
                 // unavoidable since we cannot split a character.
                 let max_single = line.chars()
                     .map(|c| UnicodeWidthChar::width(c).unwrap_or(0))
@@ -347,7 +347,7 @@ mod tests {
         }
 
         // A line with exactly `max` visible chars followed by an ANSI reset
-        // code must NOT be wrapped -- the trailing escape is invisible.
+        // code must NOT be wrapped: the trailing escape is invisible.
         let text = format!("{}\x1b[0m", "a".repeat(80));
         assert_eq!(visible_width(&text), 80);
         let mut cap_out = String::new();

@@ -80,14 +80,14 @@ fn render_flags_table(subcmd: &clap::Command) -> String {
 fn render_3col(flags: &[&clap::Arg]) -> String {
     let mut out = String::new();
     out.push_str("| Flag | Default | Description |\n");
-    out.push_str("|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- |\n");
     for arg in flags {
         let flag = format_flag(arg);
         let default = arg
             .get_default_values()
             .first()
             .map(|v| format!("`{}`", v.to_string_lossy()))
-            .unwrap_or_default();
+            .unwrap_or_else(|| "-".to_owned());
         let desc = arg.get_help().map(|h| h.to_string()).unwrap_or_default();
         out.push_str(&format!("| `{flag}` | {default} | {desc} |\n"));
     }
@@ -97,7 +97,7 @@ fn render_3col(flags: &[&clap::Arg]) -> String {
 fn render_2col(flags: &[&clap::Arg]) -> String {
     let mut out = String::new();
     out.push_str("| Flag | Description |\n");
-    out.push_str("|------|-------------|\n");
+    out.push_str("| --- | --- |\n");
     for arg in flags {
         let flag = format_flag(arg);
         let desc = arg.get_help().map(|h| h.to_string()).unwrap_or_default();
@@ -140,7 +140,7 @@ fn format_flag(arg: &clap::Arg) -> String {
 fn build_command_summary_table(app: &clap::Command) -> String {
     let mut out = String::new();
     out.push_str("| Command | Description |\n");
-    out.push_str("|---------|-------------|\n");
+    out.push_str("| --- | --- |\n");
 
     for subcmd in app.get_subcommands() {
         if subcmd.is_hide_set() {

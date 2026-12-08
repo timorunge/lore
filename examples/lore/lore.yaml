@@ -6,13 +6,13 @@ description: >-
 base_dir: ../..
 
 sources:
-  # lore -- documentation (local checkout)
+  # lore: documentation (local checkout)
   - path:
       - ./README.md
       - ./docs
     glob: "**/*.md"
 
-  # kreuzberg -- documentation (git)
+  # kreuzberg: documentation (git)
   - git: https://github.com/kreuzberg-dev/kreuzberg.git
     glob: "docs/**/*.md"
     topic: kreuzberg

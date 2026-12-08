@@ -8,7 +8,7 @@
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-/// Display columns of `s` (no ANSI handling -- see `visible_width`).
+/// Display columns of `s` (no ANSI handling: see `visible_width`).
 pub fn display_width(s: &str) -> usize {
     s.graphemes(true).map(UnicodeWidthStr::width).sum()
 }

@@ -8,7 +8,7 @@ time:
 2. When the owner goes out of scope, the value is dropped.
 3. Ownership can be transferred (moved) or temporarily lent (borrowed).
 
-## Move Semantics
+## Move semantics
 
 When you assign a variable to another, the original binding becomes invalid:
 
@@ -25,8 +25,8 @@ instead of moved.
 
 References let you use a value without taking ownership:
 
-- `&T` -- shared (immutable) reference. Multiple allowed simultaneously.
-- `&mut T` -- exclusive (mutable) reference. Only one at a time.
+- `&T`: shared (immutable) reference. Multiple allowed simultaneously.
+- `&mut T`: exclusive (mutable) reference. Only one at a time.
 
 The borrow checker ensures references never outlive the data they point to,
 preventing dangling pointers at compile time.
@@ -42,4 +42,4 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
 }
 ```
 
-Lifetimes are purely a compile-time concept -- they produce no runtime cost.
+Lifetimes are purely a compile-time concept. They produce no runtime cost.

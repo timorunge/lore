@@ -1,4 +1,4 @@
-# Gutenberg benchmark config -- optimized for --recreate throughput.
+# Gutenberg benchmark config: optimized for --recreate throughput.
 #
 # Download the full plain-text archive (~11 GB compressed, 76K+ books),
 # extract, and ingest:
@@ -8,12 +8,12 @@
 #   lore --config examples/gutenberg/bench.yaml ingest --recreate
 #
 # Tuning rationale:
-#   concurrency 10       -- saturate cores (chunking is CPU-bound)
-#   commit_interval 60   -- moderate commits; gives LogMergePolicy time to compact
-#   max_chunk_chars 5000 -- fewer, larger chunks; less Tantivy index overhead
-#   writer_heap_mb 2048  -- 8× fewer segment flushes -> less merge contention
-#   phrase_search false  -- skip positional data; ~30% smaller index, faster writes
-#   pipeline kept        -- realistic workload (metadata extraction + boilerplate strip)
+#   concurrency 10       saturate cores (chunking is CPU-bound)
+#   commit_interval 60   moderate commits; gives LogMergePolicy time to compact
+#   max_chunk_chars 5000: fewer, larger chunks; less Tantivy index overhead
+#   writer_heap_mb 2048  8× fewer segment flushes -> less merge contention
+#   phrase_search false  skip positional data; ~30% smaller index, faster writes
+#   pipeline kept        realistic workload (metadata extraction + boilerplate strip)
 
 name: gutenberg-bench
 description: Gutenberg full-archive performance benchmark

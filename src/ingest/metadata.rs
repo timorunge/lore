@@ -127,7 +127,7 @@ impl ExtractedMeta {
 /// 1. YAML frontmatter (`---`)
 /// 2. TOML frontmatter (`+++`)
 /// 3. Org-mode keywords (`#+TITLE:`)
-/// 4. Key: Value header lines (RFC 2822-style, Gutenberg, etc.)
+/// 4. Key: Value header lines (RFC 2822-style, Gutenberg)
 /// 5. Heuristic fallbacks ("by Author", copyright lines, first line as title)
 ///
 /// Steps 1-3 return early when they produce any metadata. Steps 4-5 always
@@ -163,8 +163,8 @@ pub(crate) fn extract_metadata(text: &str) -> ExtractedMeta {
         }
     }
 
-    // Key: Value headers -- skip if a frontmatter delimiter was present but
-    // unrecognized (e.g. invalid YAML). Falling through to text-header
+    // Key: Value headers: skip if a frontmatter delimiter was present but
+    // unrecognized (for example invalid YAML). Falling through to text-header
     // extraction would misparse frontmatter keys as headers.
     let has_frontmatter_prefix =
         text.starts_with("---") || text.starts_with("+++") || text.starts_with("#+");
@@ -270,7 +270,7 @@ fn extract_text_headers(text: &str) -> ExtractedMeta {
 }
 
 /// Strip common annotations from header values.
-/// e.g. "December 1, 1971 [eBook #1]" -> "December 1, 1971"
+/// for example "December 1, 1971 [eBook #1]" -> "December 1, 1971"
 fn clean_header_value(value: &str) -> String {
     let cleaned = BRACKET_SUFFIX_RE.replace(value, "");
     cleaned.trim().to_owned()
@@ -413,7 +413,7 @@ pub(crate) fn merge(primary: ExtractedMeta, fallback: ExtractedMeta) -> Extracte
     }
 }
 
-/// Strip leading markdown heading markers (`# `, `## `, etc.) from a title.
+/// Strip leading markdown heading markers (`# `, `## `) from a title.
 fn strip_heading_marker(s: &str) -> &str {
     let trimmed = s.trim_start_matches('#');
     if trimmed.len() < s.len() && trimmed.starts_with(' ') {

@@ -104,7 +104,7 @@ pub fn inject_all(repo_root: &Path) -> Result<()> {
 fn render_readme() -> String {
     let mut out = String::new();
     out.push_str("| Flag | Default | Description |\n");
-    out.push_str("|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- |\n");
     for f in FEATURES.iter().filter(|f| f.show_in_readme) {
         let default = if f.default_on { "on" } else { "off" };
         out.push_str(&format!(
@@ -118,7 +118,7 @@ fn render_readme() -> String {
 fn render_formats() -> String {
     let mut out = String::new();
     out.push_str("| Flag | What it adds |\n");
-    out.push_str("|------|--------------|\n");
+    out.push_str("| --- | --- |\n");
     for f in FEATURES.iter().filter(|f| f.show_in_formats) {
         let flag = if f.default_on {
             format!("`{}` (default: on)", f.name)
@@ -133,7 +133,7 @@ fn render_formats() -> String {
 fn render_contributing() -> String {
     let mut out = String::new();
     out.push_str("| Feature | What it adds | Extra dep |\n");
-    out.push_str("|---------|--------------|-----------|\n");
+    out.push_str("| --- | --- | --- |\n");
     for f in FEATURES {
         let feature = if f.default_on {
             format!("`{}` (default)", f.name)

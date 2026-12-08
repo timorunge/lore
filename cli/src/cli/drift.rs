@@ -481,7 +481,7 @@ fn update_debris(
         let gap_v = (d.y - kcy).abs() - FRAME_HEIGHT as isize / 2;
         let scared = gap_h < 12 && gap_v < 8;
 
-        // normal drift -- faster rise when lore is near
+        // normal drift: faster rise when lore is near
         let rise_chance = if scared { 4 } else { 2 };
         if xorshift(rng) % 5 < rise_chance {
             d.y -= 1;
@@ -493,7 +493,7 @@ fn update_debris(
         d.dx_frac -= cell_dx as f64;
         d.x += cell_dx;
 
-        // flee from kraken -- panic increases as distance shrinks
+        // flee from kraken: panic increases as distance shrinks
         if scared {
             let panic = if gap_h < 3 && gap_v < 3 {
                 3

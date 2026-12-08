@@ -114,14 +114,14 @@ fn render_table_from_schema(json: &serde_json::Value) -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Field | Type | Default | Description |\n");
-    out.push_str("|-------|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- | --- |\n");
 
     for (field_name, field_schema) in properties {
         let resolved = resolve_ref(field_schema, json);
         let desc = collapse_desc_with_fallback(field_schema, resolved);
         let type_str = override_type(&desc, infer_type(resolved, json));
         let default_str = if required.contains(&field_name.as_str()) {
-            "--".to_owned()
+            "-".to_owned()
         } else {
             override_default(
                 field_name,
@@ -154,14 +154,14 @@ fn render_processing_table() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Field | Type | Default | Description |\n");
-    out.push_str("|-------|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- | --- |\n");
 
     for (field_name, field_schema) in properties {
         let resolved = resolve_ref(field_schema, &json);
         let desc = collapse_desc_with_fallback(field_schema, resolved);
         let type_str = override_type(&desc, infer_type(resolved, &json));
         let default_str = if required.contains(&field_name.as_str()) {
-            "--".to_owned()
+            "-".to_owned()
         } else {
             override_default(
                 field_name,
@@ -191,7 +191,7 @@ fn render_llm_table() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Field | Type | Default | Description |\n");
-    out.push_str("|-------|------|---------|-------------|\n");
+    out.push_str("| --- | --- | --- | --- |\n");
 
     for (field_name, field_schema) in properties {
         if skip_fields.contains(&field_name.as_str()) {
@@ -382,7 +382,7 @@ fn extract_default(schema: &serde_json::Value) -> String {
         }
         return format!("`{d}`");
     }
-    "--".to_owned()
+    "-".to_owned()
 }
 
 const CONCURRENCY_FIELDS: &[&str] = &["concurrency"];

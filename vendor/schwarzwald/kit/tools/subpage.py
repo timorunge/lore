@@ -155,7 +155,10 @@ def render(md, link, image, link_text):
                 j += 1
             # tabindex: a block that scrolls sideways must be reachable by keyboard (axe
             # scrollable-region-focusable).
-            out.append('<pre tabindex="0"><code>' + html.escape("\n".join(lines[i + 1 : j])) + "</code></pre>")
+            lang = LANG_ALIAS.get(line[3:].strip().lower(), line[3:].strip().lower())
+            body = highlight("\n".join(lines[i + 1 : j]), lang)
+            cls = f' class="language-{html.escape(lang)}"' if lang else ""
+            out.append(f'<pre tabindex="0"><code{cls}>{body}</code></pre>')
             i = j + 1
         elif m := re.match(r"(#{1,4}) (.*)", line):
             n, text = len(m.group(1)), il(m.group(2))
@@ -197,6 +200,63 @@ def render(md, link, image, link_text):
                 i += 1
             out.append(f"<p>{il(' '.join(para))}</p>")
     return title, "\n".join(out)
+
+
+# ---------- code highlighting ----------
+
+# Server-side highlighting, so the page stays script-free. Each token becomes a span with one of
+# seven classes named after the theme's code.syntax tokens: hl-comment, hl-string, hl-keyword,
+# hl-entity (a command, key or function), hl-param (a flag or attribute), hl-constant (a number,
+# boolean or variable) and hl-tag. A language not listed renders as plain escaped text.
+LANG_ALIAS = {"sh": "shell", "bash": "shell", "zsh": "shell", "console": "shell", "yml": "yaml",
+              "jsonc": "json", "py": "python", "htm": "html", "txt": "text", "plaintext": "text"}
+_STR = r"(?P<string>\"(?:[^\"\\\n]|\\.)*\"|'[^'\n]*')"
+HL = {
+    "shell": re.compile(
+        r"(?P<comment>(?:^|(?<=\s))#[^\n]*)|" + _STR + r"|(?P<constant>\$\{?\w+\}?)"
+        r"|(?P<param>(?<![\w-])--?[A-Za-z][\w-]*)"
+        r"|(?P<entity>(?:^|(?<=[|;&(]\s)|(?<=\$\s)|(?<=&&\s)|(?<=\|\|\s))[A-Za-z_./][\w./-]*)",
+        re.M,
+    ),
+    "yaml": re.compile(
+        r"(?P<comment>(?:^|(?<=\s))#[^\n]*)|(?P<entity>(?<![^ \t\n])[\w.-]+(?=:(?:\s|$)))|" + _STR
+        + r"|(?P<constant>(?<![\w.-])(?:true|false|null|~|-?\d+(?:\.\d+)?)(?![\w.-]))",
+        re.M,
+    ),
+    "toml": re.compile(
+        r"(?P<comment>#[^\n]*)|(?P<tag>^\[\[?[^\]\n]+\]\]?)|(?P<entity>(?<![^ \t\n])[\w.-]+(?=\s*=))|" + _STR
+        + r"|(?P<constant>(?<![\w.-])(?:true|false|-?\d+(?:\.\d+)?)(?![\w.-]))",
+        re.M,
+    ),
+    "json": re.compile(
+        r"(?P<entity>\"(?:[^\"\\\n]|\\.)*\"(?=\s*:))|" + _STR
+        + r"|(?P<constant>(?<![\w.-])(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\w.-]))"
+    ),
+    "python": re.compile(
+        r"(?P<comment>#[^\n]*)|" + _STR + r"|(?P<keyword>\b(?:def|class|return|import|from|as|if|elif|else"
+        r"|for|while|in|not|and|or|with|try|except|finally|raise|yield|lambda|pass|None|True|False)\b)"
+        r"|(?P<constant>\b\d+(?:\.\d+)?\b)"
+    ),
+    "html": re.compile(
+        r"(?P<comment><!--[\s\S]*?-->)|(?P<tag></?[A-Za-z][\w-]*|/?>)|(?P<param>(?<=\s)[\w:-]+(?==))|" + _STR
+    ),
+}
+
+
+def highlight(code: str, lang: str) -> str:
+    rx = HL.get(lang)
+    if rx is None:
+        return html.escape(code)
+    out, pos = [], 0
+    for m in rx.finditer(code):
+        if m.start() == m.end():
+            continue
+        out.append(html.escape(code[pos : m.start()]))
+        out.append(f'<span class="hl-{m.lastgroup}">{html.escape(m.group())}</span>')
+        pos = m.end()
+    out.append(html.escape(code[pos:]))
+    return "".join(out)
+
 
 
 # ---------- pages ----------
@@ -396,6 +456,10 @@ h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
 img{max-width:100%;height:auto}
 code{font-size:.9em}
 pre{background:var(--raised);border:1px solid var(--line);padding:1rem;overflow-x:auto}
+.hl-comment{color:var(--ink2);font-style:italic}
+.hl-string,.hl-tag{color:var(--accent)}
+.hl-keyword,.hl-entity{color:var(--link);font-weight:600}
+.hl-param,.hl-constant{color:var(--link)}
 blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid var(--line);color:var(--ink2)}
 table{border-collapse:collapse}
 td,th{border-bottom:1px solid var(--line);padding:.25rem .75rem .25rem 0;text-align:left}

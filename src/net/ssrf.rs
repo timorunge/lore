@@ -55,7 +55,7 @@ fn extract_6to4_v4(segments: &[u16; 8]) -> std::net::Ipv4Addr {
     )
 }
 
-/// Check if an IP address is non-routable (private, reserved, loopback, etc.)
+/// Check if an IP address is non-routable (private, reserved, loopback)
 fn is_private_ip(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v4) => {
@@ -76,7 +76,7 @@ fn is_private_ip(ip: IpAddr) -> bool {
                 || o[0] >= 240 // 240.0.0.0/4 (reserved)
         }
         IpAddr::V6(v6) => {
-            // IPv4-mapped IPv6 (::ffff:0:0/96) -- check the embedded IPv4 address.
+            // IPv4-mapped IPv6 (::ffff:0:0/96): check the embedded IPv4 address.
             if let Some(v4) = v6.to_ipv4_mapped() {
                 return is_private_ip(IpAddr::V4(v4));
             }
@@ -90,16 +90,16 @@ fn is_private_ip(ip: IpAddr) -> bool {
                 // blocking segments[1] == 0x0000 covers all Teredo addresses and
                 // prevents encoded private IPv4 from bypassing the SSRF check.
                 || (segments[0] == 0x2001 && segments[1] == 0x0000)
-                // 6to4 (2002::/16) -- encodes IPv4 in bits 16-47; check embedded address
+                // 6to4 (2002::/16): encodes IPv4 in bits 16-47; check embedded address
                 || (segments[0] == 0x2002
                     && is_private_ip(IpAddr::V4(extract_6to4_v4(&segments))))
                 // NAT64 well-known (64:ff9b::/96) and local-use (64:ff9b:1::/48, RFC 8215)
                 || (segments[0] == 0x0064 && segments[1] == 0xff9b)
-                // Documentation range (2001:db8::/32) -- non-routable
+                // Documentation range (2001:db8::/32): non-routable
                 || (segments[0] == 0x2001 && segments[1] == 0x0db8)
-                // Benchmarking (2001:2::/48) -- non-routable
+                // Benchmarking (2001:2::/48): non-routable
                 || (segments[0] == 0x2001 && segments[1] == 0x0002 && segments[2] == 0x0000)
-                // ORCHIDv2 (2001:20::/28) -- overlay routable cryptographic hash IDs
+                // ORCHIDv2 (2001:20::/28): overlay routable cryptographic hash IDs
                 || (segments[0] == 0x2001 && (segments[1] & 0xfff0) == 0x0020)
         }
     }
@@ -204,7 +204,7 @@ mod tests {
             "2002:0808:0808:: (6to4 with 8.8.8.8) should be allowed"
         );
 
-        // Teredo (2001:0000::/32) -- blocked
+        // Teredo (2001:0000::/32): blocked
         assert!(
             is_private_ip(
                 "2001:0000:4136:e378:8000:63bf:3fff:fdd2"
@@ -213,25 +213,25 @@ mod tests {
             ),
             "Teredo address should be blocked"
         );
-        // Outside Teredo /32 -- not blocked by this rule
+        // Outside Teredo /32: not blocked by this rule
         assert!(
             !is_private_ip("2001:0001::".parse::<IpAddr>().unwrap()),
             "2001:0001:: is outside Teredo /32 and should not be blocked"
         );
 
-        // NAT64 well-known prefix (64:ff9b::/96) -- blocked
+        // NAT64 well-known prefix (64:ff9b::/96): blocked
         assert!(
             is_private_ip("64:ff9b::1".parse::<IpAddr>().unwrap()),
             "NAT64 address should be blocked"
         );
 
-        // NAT64 local-use prefix (64:ff9b:1::/48, RFC 8215) -- blocked
+        // NAT64 local-use prefix (64:ff9b:1::/48, RFC 8215): blocked
         assert!(
             is_private_ip("64:ff9b:1::1".parse::<IpAddr>().unwrap()),
             "NAT64 local-use address should be blocked"
         );
 
-        // ORCHIDv2 (2001:0020::/28) -- blocked
+        // ORCHIDv2 (2001:0020::/28): blocked
         assert!(
             is_private_ip("2001:0020::1".parse::<IpAddr>().unwrap()),
             "ORCHIDv2 address should be blocked"
@@ -244,7 +244,7 @@ mod tests {
             ),
             "ORCHIDv2 boundary address should be blocked"
         );
-        // Outside ORCHIDv2 /28 -- not blocked by this rule
+        // Outside ORCHIDv2 /28: not blocked by this rule
         assert!(
             !is_private_ip("2001:0030::".parse::<IpAddr>().unwrap()),
             "2001:0030:: is outside ORCHIDv2 /28 and should not be blocked"

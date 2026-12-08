@@ -16,7 +16,7 @@ use crate::util;
 
 impl Store {
     /// Resolve a topic by name and return its metadata, sources, and chunks.
-    /// Uses the Tantivy index directly -- no lore.docs access.
+    /// Uses the Tantivy index directly: no lore.docs access.
     pub(crate) fn get_topic(&self, name: &str) -> Result<Option<TopicResult>> {
         let Some(topic_name) = self.resolve_topic_name(name) else {
             return Ok(None);

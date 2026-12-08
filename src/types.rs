@@ -25,7 +25,7 @@ macro_rules! impl_str_enum {
     };
 }
 
-/// Classification of how a document source is accessed (local, git, HTTP, etc.).
+/// Classification of how a document source is accessed (local, git, HTTP).
 #[derive(
     Debug,
     Clone,
@@ -99,7 +99,7 @@ impl_str_enum!(DocKind {
     Email => "email",
 });
 
-/// Opaque document identity -- a deterministic hash of the source path/URL.
+/// Opaque document identity: a deterministic hash of the source path/URL.
 #[derive(
     Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, bitcode::Encode, bitcode::Decode,
 )]
@@ -170,7 +170,7 @@ impl From<SourceId> for Arc<str> {
 
 /// Compute a deterministic source ID from a human-readable source path/URL.
 pub fn source_id(source: &str) -> SourceId {
-    // 128-bit truncation (32 hex chars) -- collision at ~2^64 docs, acceptable for source dedup.
+    // 128-bit truncation (32 hex chars): collision at ~2^64 docs, acceptable for source dedup.
     SourceId::from(&crate::util::blake3_hex(source)[..32])
 }
 
@@ -310,7 +310,7 @@ pub enum IndexLanguage {
     Swedish,
     Tamil,
     Turkish,
-    /// Whitespace tokenization only -- no stemming or stop-word removal.
+    /// Whitespace tokenization only: no stemming or stop-word removal.
     None,
 }
 

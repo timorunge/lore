@@ -276,7 +276,7 @@ pub(crate) fn doc_matches(doc: &DocMeta, c: &DocMatchCriteria<'_>) -> bool {
 /// (already lowercased by the caller).  A `None` stored value never matches.
 ///
 /// Centralises the lowercasing pattern used by `list_documents` and
-/// `list_topic_stats` -- format is not normalised at storage time so both sides
+/// `list_topic_stats`: format is not normalised at storage time so both sides
 /// of the comparison must be lowercased at query time.
 #[inline]
 pub(crate) fn format_matches(stored: Option<&str>, filter_lc: &str) -> bool {

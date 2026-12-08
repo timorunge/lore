@@ -80,7 +80,7 @@ pub(crate) async fn discover_urls(
         })
         .await
         .context("failed to fetch sitemap")?;
-    // 304 Not Modified -- signal the caller to keep the existing URL set.
+    // 304 Not Modified: signal the caller to keep the existing URL set.
     let Some(resp) = resp else {
         progress.inc(1);
         return Ok(None);

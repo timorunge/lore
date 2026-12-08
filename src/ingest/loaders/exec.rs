@@ -455,7 +455,7 @@ mod tests {
     #[tokio::test]
     async fn exec_output_exceeding_cap_errors() {
         // Emit 10 bytes via a POSIX-portable command (no bash brace expansion,
-        // which dash -- Ubuntu's /bin/sh -- does not support).
+        // which dash (Ubuntu's /bin/sh) does not support).
         let result = run_exec(
             &["printf 1234567890".to_owned()],
             None,

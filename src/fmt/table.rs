@@ -8,7 +8,7 @@ use crate::util::{truncate_chars, truncate_left_chars};
 /// A table cell with plain text and an optional ANSI style code.
 pub(crate) struct Cell {
     pub text: String,
-    /// ANSI SGR code, e.g. "34" for blue, "2" for dim. Empty = no style.
+    /// ANSI SGR code, for example "34" for blue, "2" for dim. Empty = no style.
     pub style: &'static str,
 }
 
@@ -41,9 +41,9 @@ impl Cell {
 /// Overflow handling when cell text exceeds column width.
 #[derive(Clone, Copy)]
 pub(crate) enum Truncate {
-    /// Show the tail with `".."` prefix -- for file paths.
+    /// Show the tail with `".."` prefix: for file paths.
     Left,
-    /// Clip from the right -- for names and text.
+    /// Clip from the right: for names and text.
     Right,
     /// Word-wrap onto continuation lines (other columns padded with blanks).
     Wrap,
@@ -59,7 +59,7 @@ pub(crate) enum Align {
 /// Layout descriptor for a single table column.
 pub(crate) struct Column {
     pub align: Align,
-    /// Floor on column width -- never shrink below this.
+    /// Floor on column width: never shrink below this.
     pub min_width: Option<usize>,
     /// Hard cap on column width before terminal shrinking.
     pub max_width: Option<usize>,
@@ -107,7 +107,7 @@ pub(crate) fn format_table(
         })
         .collect();
 
-    // Step 3: fit to terminal -- shrink or grow flexible columns
+    // Step 3: fit to terminal: shrink or grow flexible columns
     let gap = 2usize;
     let total_gaps = ncols.saturating_sub(1) * gap;
     let total: usize = indent.len() + col_widths.iter().sum::<usize>() + total_gaps;

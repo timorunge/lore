@@ -14,7 +14,7 @@ pub(crate) use wrap::truncate_body;
 pub use wrap::visible_width;
 pub use wrap::write_wrapped;
 
-/// Sealed helper for [`plural`] -- implemented for common integer types.
+/// Sealed helper for [`plural`]: implemented for common integer types.
 #[allow(clippy::wrong_self_convention)]
 pub trait IsOne {
     fn is_one(self) -> bool;

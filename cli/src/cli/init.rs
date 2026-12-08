@@ -337,7 +337,7 @@ fn consolidate_dirs(dir_counts: HashMap<PathBuf, ExtCounts>) -> HashMap<PathBuf,
 }
 
 /// Small directories (< MIN_DOCS_PER_DIR files) merge into their parent.
-/// Never rolls up to root -- root-level documents are standalone files.
+/// Never rolls up to root: root-level documents are standalone files.
 fn roll_up_small_dirs(dir_counts: HashMap<PathBuf, ExtCounts>) -> HashMap<PathBuf, ExtCounts> {
     let mut rolled_up: HashMap<PathBuf, ExtCounts> = HashMap::new();
     for (dir, ext_counts) in dir_counts {
@@ -630,7 +630,7 @@ mod tests {
 
     #[test]
     fn init_config_path_cases() {
-        // Case 1: root-level path -- no base_dir key written.
+        // Case 1: root-level path: no base_dir key written.
         let dir = tempdir().unwrap();
         let root_config = dir.path().join("lore.yaml");
         super::init(Some(root_config.clone())).unwrap();
@@ -640,7 +640,7 @@ mod tests {
             "config at project root should not contain 'base_dir:', got:\n{content}"
         );
 
-        // Case 2: nested path with non-existent parent -- dir is created and file exists.
+        // Case 2: nested path with non-existent parent: dir is created and file exists.
         let dir2 = tempdir().unwrap();
         let nested = dir2.path().join("nested").join("lore.yaml");
         assert!(

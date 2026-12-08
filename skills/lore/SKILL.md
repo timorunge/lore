@@ -16,7 +16,7 @@ embeddings.
 
 ## Decision tree
 
-```
+```text
 What does the user need?
 +- Set up a new knowledge base
 |  `- Follow "New knowledge base workflow" below
@@ -34,7 +34,7 @@ What does the user need?
 
 ## New knowledge base workflow
 
-```
+```text
 Task Progress:
 - [ ] Step 1: Initialize config
 - [ ] Step 2: Review and customize lore.yaml
@@ -71,7 +71,7 @@ store:
 Ten source types are available:
 
 | Key | What it ingests |
-|-----|-----------------|
+| ----- | ----------------- |
 | `path` | Local files or directories |
 | `url` | HTTP/HTTPS URLs |
 | `git` | Git repositories |
@@ -133,7 +133,7 @@ For HTTP transport, multi-KB setups, tool reference, and resource URIs:
 
 <!-- BEGIN GENERATED: cli-commands -->
 | Command | Description |
-|---------|-------------|
+| --- | --- |
 | `lore init` | Scaffold a lore.yaml config by scanning the current directory |
 | `lore ingest` | Build or incrementally update the knowledge base |
 | `lore search <query>` | Full-text search across indexed documents |
@@ -157,13 +157,13 @@ For HTTP transport, multi-KB setups, tool reference, and resource URIs:
 
 ### Key flags
 
-- `--config <path>` or `LORE_CONFIG` -- config file location (repeatable for multi-KB federation)
-- `--json` -- JSON output on all query commands
-- `--full` -- show a document as continuous text without chunk separators (`lore read`)
-- `--pager <CMD>` / `--no-pager` -- pipe output through an external pager (`lore read`)
-- `--limit N`, `--offset N` -- pagination
+- `--config <path>` or `LORE_CONFIG`: config file location (repeatable for multi-KB federation)
+- `--json`: JSON output on all query commands
+- `--full`: show a document as continuous text without chunk separators (`lore read`)
+- `--pager <CMD>` / `--no-pager`: pipe output through an external pager (`lore read`)
+- `--limit N`, `--offset N`: pagination
 - `--topic`, `--author`, `--source`, `--lang`, `--origin`, `--kind`,
-  `--format` -- search and list filters
+  `--format`: search and list filters
 
 ### Ingest modes
 
@@ -211,38 +211,40 @@ case-insensitive, then substring.
 
 ## Troubleshooting
 
-**Config parse errors** -- lore validates strictly
+**Config parse errors**: lore validates strictly
 (`deny_unknown_fields`). Typos produce suggestions:
 
-```
+```text
 unknown source type; did you mean 'sitemap'?
 Expected one of: path, url, git, sitemap, feed, s3, youtube, maildir, exec, mcp
 ```
 
 **Empty search results:**
-1. `lore info` -- verify documents are indexed
-2. `lore topics` -- check topic names match your filter
-3. Try without filters first
-4. `lore docs` -- verify expected documents were ingested
 
-**Ingest skipping files** -- incremental ingest skips unchanged
+1. `lore info`: verify documents are indexed
+2. `lore topics`: check topic names match your filter
+3. Try without filters first
+4. `lore docs`: verify expected documents were ingested
+
+**Ingest skipping files**: incremental ingest skips unchanged
 documents. Run `lore maintain check` to verify store consistency.
 Use `lore ingest --force` to re-process all, or
 `lore ingest --recreate` to rebuild from scratch.
 
 **MCP server not responding:**
+
 - Test `lore serve` standalone first
 - Verify `LORE_CONFIG` points to a valid config with an existing store
 - For HTTP transport, check the port is not in use
 
 ## Reference files
 
-- [docs/configuration.md](../../docs/configuration.md) -- full
+- [docs/configuration.md](../../docs/configuration.md): full
   lore.yaml reference: all source types, processing, store, fetch, LLM,
   env vars
-- [docs/mcp-integration.md](../../docs/mcp-integration.md) -- MCP
+- [docs/mcp-integration.md](../../docs/mcp-integration.md): MCP
   transports, client configs, all six tools with parameters, resources,
   agent workflow
-- [examples/README.md](../../examples/README.md) -- runnable examples
+- [examples/README.md](../../examples/README.md): runnable examples
   and config templates: project docs, Gutenberg, LLM, YouTube, sitemap,
   multi-format, authenticated endpoints, S3

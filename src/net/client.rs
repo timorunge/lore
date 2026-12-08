@@ -189,7 +189,7 @@ impl Fetcher {
                 .min(RETRY_BACKOFF_MAX_SECS);
             warn!(url, retry_after = wait, attempt, "rate limited, retrying");
 
-            // Release the permit before sleeping -- don't hold a slot while backed off.
+            // Release the permit before sleeping: don't hold a slot while backed off.
             drop(permit);
             tokio::time::sleep(Duration::from_secs_f64(wait)).await;
             backoff_secs = (backoff_secs * 2.0).min(RETRY_BACKOFF_MAX_SECS);
@@ -500,7 +500,7 @@ impl Fetcher {
     /// Build a `Fetcher` without SSRF protection, suitable for tests that
     /// talk to a local mock server on 127.0.0.1.
     ///
-    // SAFETY: no `SafeResolver` -- acceptable because `#[cfg(test)]` is a
+    // SAFETY: no `SafeResolver`: acceptable because `#[cfg(test)]` is a
     // compile-time gate that cannot be active in release builds.
     #[cfg(test)]
     #[doc(hidden)]
@@ -662,7 +662,7 @@ mod tests {
         }
     }
 
-    /// A non-rate-limit response (e.g. 404) should be returned immediately
+    /// A non-rate-limit response (for example 404) should be returned immediately
     /// without any retries.
     #[tokio::test]
     async fn non_rate_limit_response_returned_immediately() {

@@ -4,7 +4,7 @@ description = "A local knowledge base you can search from the terminal or serve 
 og_image = "https://raw.githubusercontent.com/timorunge/lore/main/docs/assets/social-preview.png"
 owner = "Timo Runge"
 owner_url = "https://timorunge.com/"
-footer = "MIT licensed. No cookies, no tracking."
+footer = "No cookies, no tracking."
 repo = "https://github.com/timorunge/lore"
 branch = "main"
 

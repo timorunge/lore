@@ -182,7 +182,7 @@ pub enum Command {
         /// Filter by document kind (document, code, data, email)
         #[arg(long)]
         kind: Option<String>,
-        /// Filter by file format (md, pdf, rs, json, etc.)
+        /// Filter by file format (md, pdf, rs, json)
         #[arg(long)]
         format: Option<String>,
         /// Maximum results per source document
@@ -234,7 +234,7 @@ pub enum Command {
         /// Filter by document kind (document, code, data, email)
         #[arg(long)]
         kind: Option<String>,
-        /// Filter by file format (e.g. md, pdf, rs)
+        /// Filter by file format (for example md, pdf, rs)
         #[arg(long)]
         format: Option<String>,
         /// Sort order: name, chunks, words (default: name)
@@ -286,7 +286,7 @@ pub enum Command {
         /// Filter by document kind (document, code, data, email)
         #[arg(long)]
         kind: Option<String>,
-        /// Filter by file format (md, pdf, rs, json, etc.)
+        /// Filter by file format (md, pdf, rs, json)
         #[arg(long)]
         format: Option<String>,
         /// Sort order: source, topic, title, author, chunks, words, quality (default: source)
@@ -325,7 +325,7 @@ pub enum Command {
         /// Show the full document as continuous text without chunk separators
         #[arg(long)]
         full: bool,
-        /// Pipe output through an external pager (e.g. "less -R", "bat")
+        /// Pipe output through an external pager (for example "less -R", "bat")
         #[arg(long, value_name = "CMD")]
         pager: Option<String>,
         /// Disable the pager even when LORE_PAGER or PAGER is set
@@ -408,7 +408,7 @@ pub enum Command {
         /// Output JSON instead of text (NDJSON: one JSON object per line)
         #[arg(long)]
         json: bool,
-        /// Pipe output through an external pager (e.g. "less -R", "bat")
+        /// Pipe output through an external pager (for example "less -R", "bat")
         #[arg(long, value_name = "CMD")]
         pager: Option<String>,
         /// Disable the pager even when LORE_PAGER or PAGER is set

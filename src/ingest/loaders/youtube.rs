@@ -141,7 +141,7 @@ async fn ytdlp_write_sub(
     )
     .await;
 
-    // yt-dlp exits non-zero when unavailable -- handled upstream.
+    // yt-dlp exits non-zero when unavailable: handled upstream.
     // If the command succeeded but no subtitle file was written, that's fine.
     if let Err(e) = &result {
         let msg = format!("{e}");
@@ -199,7 +199,7 @@ fn first_subtitle_lang(obj: &Value) -> Option<String> {
 /// Returns `(language_code, is_asr)`.
 fn select_subtitle_lang(info: &Value, preferred_lang: &str) -> Option<(String, bool)> {
     // Use references to the JSON maps directly to avoid allocating intermediate
-    // Vec<String> -- we only need to iterate and clone at most one key.
+    // Vec<String>: we only need to iterate and clone at most one key.
     let manual = info["subtitles"].as_object();
     let auto = info["automatic_captions"].as_object();
 
@@ -209,7 +209,7 @@ fn select_subtitle_lang(info: &Value, preferred_lang: &str) -> Option<(String, b
 
     let pref = preferred_lang.to_lowercase();
 
-    // Strip "-orig" suffix for matching (yt-dlp uses e.g. "en-orig" for original auto captions)
+    // Strip "-orig" suffix for matching (yt-dlp uses for example "en-orig" for original auto captions)
     let normalize = |k: &str| k.to_lowercase().replace("-orig", "");
 
     if let Some(k) = manual.and_then(|m| m.keys().find(|k| normalize(k) == pref)) {
@@ -318,7 +318,7 @@ pub(crate) fn parse_youtube_url(url: &str) -> Result<YoutubeTarget> {
 /// - **timedtext**: `<text start="..." dur="...">content</text>`
 /// - **srv3** (yt-dlp default): `<p t="..." d="..."><s>word</s> ...</p>`
 ///
-/// Both use the same outer structure -- we collect text from `<text>` and `<p>`
+/// Both use the same outer structure: we collect text from `<text>` and `<p>`
 /// elements (including nested `<s>` spans). HTML tags are stripped, entities
 /// decoded, and segments joined with paragraph breaks every ~`TRANSCRIPT_PARAGRAPH_BREAK_CHARS` chars.
 fn parse_transcript_xml(xml: &str) -> String {
@@ -361,7 +361,7 @@ fn parse_transcript_xml(xml: &str) -> String {
                 let name = e.name();
                 let tag = name.as_ref();
                 if (tag == "text" || tag == "p") && depth == 0 {
-                    // Self-closing empty caption -- skip
+                    // Self-closing empty caption: skip
                 }
             }
             Ok(Event::Text(e)) if depth > 0 => {
@@ -409,9 +409,9 @@ fn parse_transcript_xml(xml: &str) -> String {
     result
 }
 
-/// Strip HTML tags from a string (e.g. `<b>bold</b>` -> `bold`).
+/// Strip HTML tags from a string (for example `<b>bold</b>` -> `bold`).
 ///
-/// Edge case: a literal `<` character that is not part of a tag (e.g. in
+/// Edge case: a literal `<` character that is not part of a tag (for example in
 /// math expressions like `a < b`) will be incorrectly treated as the start
 /// of a tag and suppress the following text until the next `>`. This is
 /// acceptable for subtitle content, where bare `<` is rare.

@@ -76,13 +76,13 @@ pub struct SearchArgs {
     pub topic: Option<String>,
     /// Filter results by author.
     pub author: Option<String>,
-    /// Filter results by language code (e.g. "en", "de").
+    /// Filter results by language code (for example "en", "de").
     pub lang: Option<String>,
-    /// Filter by source origin (e.g. "local", "url", "git", "s3").
+    /// Filter by source origin (for example "local", "url", "git", "s3").
     pub origin: Option<String>,
-    /// Filter by document kind (e.g. "document", "code", "data").
+    /// Filter by document kind (for example "document", "code", "data").
     pub kind: Option<String>,
-    /// Filter by file format (e.g. "md", "pdf", "rs", "json").
+    /// Filter by file format (for example "md", "pdf", "rs", "json").
     pub format: Option<String>,
     /// Maximum results per source document for diversity. When set,
     /// over-fetches and filters to ensure diverse sources in results.
@@ -117,11 +117,11 @@ pub struct DocsArgs {
     pub author: Option<String>,
     /// Filter by language code.
     pub lang: Option<String>,
-    /// Filter by source origin (e.g. "local", "url", "git", "s3").
+    /// Filter by source origin (for example "local", "url", "git", "s3").
     pub origin: Option<String>,
-    /// Filter by document kind (e.g. "document", "code", "data").
+    /// Filter by document kind (for example "document", "code", "data").
     pub kind: Option<String>,
-    /// Filter by file format (e.g. "md", "pdf", "rs", "json").
+    /// Filter by file format (for example "md", "pdf", "rs", "json").
     pub format: Option<String>,
     /// Sort order: source (default), topic, title, author, chunks, words.
     pub sort: Option<DocSort>,
@@ -152,13 +152,13 @@ pub struct TopicsArgs {
     pub author: Option<String>,
     /// Filter by source path (substring match, case-sensitive).
     pub source: Option<String>,
-    /// Filter by language code (e.g. "en", "de").
+    /// Filter by language code (for example "en", "de").
     pub lang: Option<String>,
-    /// Filter by source origin (e.g. "local", "url", "git", "s3").
+    /// Filter by source origin (for example "local", "url", "git", "s3").
     pub origin: Option<String>,
-    /// Filter by document kind (e.g. "document", "code", "data").
+    /// Filter by document kind (for example "document", "code", "data").
     pub kind: Option<String>,
-    /// Filter by file format (e.g. "md", "pdf", "rs", "json").
+    /// Filter by file format (for example "md", "pdf", "rs", "json").
     pub format: Option<String>,
     /// Sort order: name (default), chunks, words.
     pub sort: Option<TopicSort>,

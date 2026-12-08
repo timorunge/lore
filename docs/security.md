@@ -2,13 +2,13 @@
 
 How lore handles untrusted input and what it does not protect against.
 
-## Reporting Vulnerabilities
+## Reporting vulnerabilities
 
 Report security vulnerabilities through
 [GitHub Security Advisories](https://github.com/timorunge/lore/security/advisories/new).
 Do not open a public issue for security reports.
 
-## Threat Model
+## Threat model
 
 lore ingests content from untrusted sources: local files, HTTP URLs, git
 repositories, XML sitemaps, RSS feeds, S3 objects, YouTube videos, Maildir
@@ -50,12 +50,12 @@ of safe schemes (`https`, `http`, `ssh`, `git`). Git refs are validated
 to prevent shell injection through crafted ref names.
 
 **Config path traversal.** The `LORE_CACHE_DIR` environment variable
-rejects paths containing `..` components and falls back to the default
+rejects paths containing `..` components. lore then uses the default
 cache location.
 
 **MCP error leakage.** Server errors are logged with full details
-(`tracing::error!`) but clients receive only a generic "Internal error --
-check server logs." message. This prevents leaking file paths, stack
+(`tracing::error!`) but clients receive only a generic
+`Internal error. Check the server logs.` message. This prevents leaking file paths, stack
 traces, or internal state to MCP clients.
 
 **Predictable temp files.** Atomic file writes use `tempfile::NamedTempFile`
@@ -76,12 +76,12 @@ configurable as `processing.extraction_timeout_secs`) to contain hangs, but
 this is mitigation, not prevention. Plain text files bypass kreuzberg and
 these protections.
 
-**Denial of service via CPU.** Processing a very large number of documents,
+**Denial of service via CPU.** Processing a large number of documents,
 or documents that produce pathologically large text output, may consume
 significant CPU and memory. The `processing.max_file_mb` limit and archive
 extraction caps provide partial mitigation.
 
-For very large archives, consider downloading and unpacking with native OS
+For large archives, consider downloading and unpacking with native OS
 tools (curl, tar, unzip) and pointing lore at the extracted directory instead
 of having lore fetch and extract directly.
 
@@ -98,17 +98,17 @@ but this is not a security boundary.
 
 Security-relevant dependencies:
 
-- `reqwest` -- HTTP client with TLS (rustls or native-tls)
-- `kreuzberg` -- document extraction (wraps pdfium, calamine, etc.)
-- `tantivy` -- full-text search engine (local, no network)
-- `rmcp` -- MCP server framework (stdio and streamable HTTP transports)
-- `axum` -- HTTP server (used by the streamable HTTP transport)
-- `tempfile` -- secure temporary file creation
-- `texting_robots` -- robots.txt parsing
+- `reqwest`: HTTP client with TLS (rustls or native-tls)
+- `kreuzberg`: document extraction (for example wraps pdfium, calamine)
+- `tantivy`: full-text search engine (local, no network)
+- `rmcp`: MCP server framework (stdio and streamable HTTP transports)
+- `axum`: HTTP server (used by the streamable HTTP transport)
+- `tempfile`: secure temporary file creation
+- `texting_robots`: robots.txt parsing
 
 All dependencies are tracked in `Cargo.lock`.
 
-## Data Responsibility
+## Data responsibility
 
 lore is a tool that processes and indexes content you point it at. You are
 responsible for:
@@ -133,7 +133,7 @@ responsible for:
 
 - **Indexed content exposure.** Content in the store is served to any MCP
   client that connects to `lore serve`. When using the HTTP transport, the
-  server is network-accessible -- bind to `127.0.0.1` (the default) to
+  server is network-accessible. Bind to `127.0.0.1` (the default) to
   restrict access to localhost, or use a reverse proxy with authentication
   for remote access. Ensure that the content in your knowledge base is
   appropriate for the agents and users that will query it.

@@ -516,7 +516,7 @@ pub async fn run(opts: ServeOptions<'_>) -> Result<()> {
 
     // Stop watch loops before the runtime is torn down. Otherwise an ingest
     // cycle in flight has its `spawn_blocking` walks cancelled during shutdown
-    // and every source is reported as a failure -- pure exit noise.
+    // and every source is reported as a failure: pure exit noise.
     #[cfg(feature = "ingest")]
     {
         shutting_down.store(true, std::sync::atomic::Ordering::Release);

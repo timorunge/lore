@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lint-conventions.sh -- enforce code conventions defined in AGENTS.md
+# lint-conventions.sh: enforce code conventions defined in AGENTS.md
 #
 # Checks:
 #   1.  No .unwrap() in production code (tests and const/static allowed)
@@ -14,7 +14,7 @@
 #  10.  No println!/eprintln! in library code
 #  11.  Import groups separated by blank lines
 #  12.  `deny_unknown_fields` on config Deserialize structs
-#  13.  Architecture boundary -- forbidden cross-module imports
+#  13.  Architecture boundary: forbidden cross-module imports
 #  14.  No section-divider comment banners
 #  15.  ASCII only in comments and markdown
 #
@@ -686,7 +686,7 @@ if [ "$deny_found" -eq 0 ]; then
     green "  OK -- all config Deserialize structs have deny_unknown_fields"
 fi
 
-# Check 13: Architecture boundary -- forbidden cross-module imports
+# Check 13: Architecture boundary: forbidden cross-module imports
 #
 # Each rule: "module_dir:forbidden_import_module ..."
 # Root-level files (lib.rs, types.rs, query.rs, etc.) have no restrictions.

@@ -5,7 +5,7 @@ description: >-
 
 sources:
   # Daily feed of new and updated ebooks (regenerated nightly).
-  # Links point to HTML catalog pages -- kreuzberg extracts the text.
+  # Links point to HTML catalog pages: kreuzberg extracts the text.
   - feed: https://www.gutenberg.org/cache/epub/feeds/today.rss
     topic: Recent
 

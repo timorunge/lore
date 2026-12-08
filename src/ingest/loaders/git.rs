@@ -13,12 +13,12 @@ fn git_command(args: &[&str], cwd: &Path) -> tokio::process::Command {
     let mut cmd = tokio::process::Command::new("git");
     cmd.args(args)
         .current_dir(cwd)
-        // Disable interactive credential prompts -- stdout/stderr are
+        // Disable interactive credential prompts: stdout/stderr are
         // captured so the user would never see them. Without this, git
         // hangs waiting for input that can never arrive.
         .env("GIT_TERMINAL_PROMPT", "0")
         // Prevent user/system gitconfig from causing unexpected behaviour
-        // (e.g. custom credential helpers, hooks, or aliases).
+        // (for example custom credential helpers, hooks, or aliases).
         .env("GIT_CONFIG_NOSYSTEM", "1")
         // Suppress any credential-helper GUI that ignores TERMINAL_PROMPT.
         // /nonexistent is intentional: it names a program that cannot be

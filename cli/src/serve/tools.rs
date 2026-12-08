@@ -9,7 +9,7 @@ use lore::query::{DocsArgs, ReadArgs, SearchArgs, TopicArgs, TopicsArgs};
 
 use crate::serve::LoreServer;
 
-const INTERNAL_ERROR: &str = "Internal error -- check server logs.";
+const INTERNAL_ERROR: &str = "Internal error. Check the server logs.";
 
 #[tool_router(vis = "pub(super)")]
 impl LoreServer {

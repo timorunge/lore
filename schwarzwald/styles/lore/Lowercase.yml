@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s': the name is always lowercase, lore"
+level: error
+ignorecase: false
+# Any capitalized form of the name in prose. Code identifiers sit in backtick spans, which vale skips.
+tokens:
+  - '\b(?:Lore|LORE)\b'

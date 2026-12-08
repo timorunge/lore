@@ -22,7 +22,7 @@ pub struct StoreConfig {
     /// Enable phrase query support (default: false).
     /// When false, uses `WithFreqs` instead of `WithFreqsAndPositions`,
     /// reducing index size ~18% and speeding up indexing. Exact phrase
-    /// queries (`"like this"`) won't work; BM25 ranking is unaffected.
+    /// queries (`"like this"`) do not work, and BM25 ranking is unaffected.
     /// Only takes effect on `--recreate` or first-time store creation.
     pub phrase_search: bool,
     /// Stemming and stop-word language (default: english).

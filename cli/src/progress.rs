@@ -17,33 +17,33 @@ fn style(template: &str) -> ProgressStyle {
     ProgressStyle::with_template(template).expect("hardcoded template is valid")
 }
 
-/// Source line: waiting state -- blinking purple dot `[. ] [  ]`
+/// Source line: waiting state, a blinking purple dot `[. ] [  ]`
 pub(crate) fn source_waiting() -> ProgressStyle {
     let p = terminal::stderr_painter();
     let tick0 = format!("[{} ]", p.purple("."));
     style("{prefix}{spinner} {msg}").tick_strings(&[&tick0, "[  ]", &tick0])
 }
 
-/// Source line: active state -- animated spinner `[- ] [\ ] [| ] [/ ]`
+/// Source line: active state, an animated spinner `[- ] [\ ] [| ] [/ ]`
 pub(crate) fn source_active() -> ProgressStyle {
     let p = terminal::stderr_painter();
     let ticks = ["-", "\\", "|", "/"].map(|c| format!("[{} ]", p.blue(c)));
     style("{prefix}{spinner} {msg}").tick_strings(&[&ticks[0], &ticks[1], &ticks[2], &ticks[3]])
 }
 
-/// Source line: done state -- `[+ ]` (green)
+/// Source line: done state, `[+ ]` (green)
 pub(crate) fn source_done() -> ProgressStyle {
     let marker = format!("[{} ]", terminal::stderr_painter().green("+"));
     style(&format!("{{prefix}}{marker} {{msg}}"))
 }
 
-/// Source line: error state -- `[x ]` (red)
+/// Source line: error state, `[x ]` (red)
 pub(crate) fn source_error() -> ProgressStyle {
     let marker = format!("[{} ]", terminal::stderr_painter().red("x"));
     style(&format!("{{prefix}}{marker} {{msg}}"))
 }
 
-/// Header status line -- plain message that updates in place.
+/// Header status line: plain message that updates in place.
 pub(crate) fn status_line() -> ProgressStyle {
     style("{msg}")
 }
@@ -481,7 +481,7 @@ fn compact_counter(pos: u64, len: u64) -> String {
 /// Truncate a source label to fit `max_width` visible columns.
 ///
 /// Labels have the structure `[i/n] <path> (<type>)`. When truncation is
-/// needed the path is shortened from the left -- the end of the path (the
+/// needed the path is shortened from the left: the end of the path (the
 /// actual source name) is more informative than the common prefix.
 fn truncate_label(label: &str, max_width: usize) -> String {
     let w = lore::fmt::visible_width(label);

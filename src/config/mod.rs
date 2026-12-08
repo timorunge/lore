@@ -621,7 +621,7 @@ processing:
         std::fs::create_dir_all(&data_dir).unwrap();
         std::fs::write(data_dir.join("test.md"), b"hello").unwrap();
 
-        // base_dir: .. -- sources resolve from parent of config dir
+        // base_dir: ..: sources resolve from parent of config dir
         let config_path = subdir.join("config.yaml");
         std::fs::write(
             &config_path,
@@ -644,7 +644,7 @@ processing:
             panic!("expected Local source");
         }
 
-        // root omitted -- sources resolve from config dir (the default)
+        // root omitted: sources resolve from config dir (the default)
         std::fs::write(
             &config_path,
             "sources:\n  - path: ./data\n    glob: '**/*.md'\n",

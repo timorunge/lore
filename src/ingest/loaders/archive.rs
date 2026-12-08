@@ -8,7 +8,7 @@ use crate::cache;
 /// Known archive file extensions (single-part).
 pub const ARCHIVE_EXTENSIONS: &[&str] = &["zip", "tar", "tgz", "gz", "bz2", "xz", "zst", "zstd"];
 
-/// Compound suffixes for archive detection (e.g. `.tar.gz`).
+/// Compound suffixes for archive detection (for example `.tar.gz`).
 pub const COMPOUND_SUFFIXES: &[&str] = &[
     ".tar.gz",
     ".tar.bz2",
@@ -46,7 +46,7 @@ enum TarCompression {
     Zstd,
 }
 
-/// Strip MIME type parameters (e.g. "text/html;charset=utf-8" -> "text/html").
+/// Strip MIME type parameters (for example "text/html;charset=utf-8" -> "text/html").
 fn base_mime(ct: &str) -> &str {
     ct.split(';').next().unwrap_or(ct).trim()
 }
@@ -273,7 +273,7 @@ fn collect_files_iterative(base: &Path, files: &mut Vec<PathBuf>) {
                 continue;
             }
 
-            // Skip symlinks entirely -- they could point outside the extract dir
+            // Skip symlinks entirely: they could point outside the extract dir
             if ft.is_symlink() {
                 warn!(path = %path.display(), "skipping symlink in extracted archive");
                 continue;

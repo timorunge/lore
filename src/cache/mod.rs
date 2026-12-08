@@ -106,7 +106,7 @@ fn cache_root() -> Result<PathBuf> {
                 "LORE_CACHE_DIR must be an absolute path, got: {}",
                 p.display()
             );
-            // Reject paths that are too shallow (e.g. "/", "/etc") to prevent
+            // Reject paths that are too shallow (for example "/", "/etc") to prevent
             // accidental cache operations on sensitive system directories.
             anyhow::ensure!(
                 depth >= 3,
@@ -178,11 +178,11 @@ fn clear_cache_at(root: &Path, scope: CacheScope) -> Result<(usize, u64)> {
     // hash of the directory path at write time. By canonicalizing first we
     // ensure that:
     //  - The checks and the deletion happen on the same resolved path.
-    //  - A symlink whose target path differs from the marker path (i.e. the
+    //  - A symlink whose target path differs from the marker path (that is the
     //    symlink was redirected after the marker was written) is rejected.
     let canonical = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
 
-    // Safety: refuse to remove paths with <= 2 components (e.g. "/" or "/home")
+    // Safety: refuse to remove paths with <= 2 components (for example "/" or "/home")
     anyhow::ensure!(
         canonical.components().count() > 2,
         "refusing to clear cache at suspiciously short path: {}",

@@ -76,7 +76,7 @@ jobs:
       - name: Clippy (default features)
         run: cargo clippy --workspace --all-targets -- -D warnings
       # xtask is excluded because it depends on lore/lore-cli with llm,mcp,s3
-      # enabled (deliberately -- it generates docs from the full CLI surface),
+      # enabled (deliberately: it generates docs from the full CLI surface),
       # and Cargo unifies features across a workspace. Without --exclude this
       # step enables `ingest` anyway and lints nothing featureless.
       - name: Clippy (no default features)

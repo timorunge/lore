@@ -71,7 +71,7 @@ use tantivy::{Index, TantivyDocument};
 use crate::store::tokenizer::LoreTokenizer;
 use crate::types::IndexLanguage;
 
-/// Tokenizer name registered on the index -- referenced in `build_schema()`.
+/// Tokenizer name registered on the index: referenced in `build_schema()`.
 pub(super) const TOKENIZER_NAME: &str = "lore_stem";
 
 /// Current revision of the tokenizer pipeline. Bump whenever the terms
@@ -205,11 +205,11 @@ fn strip_field_prefix(mut token: &str) -> &str {
 
 /// Sanitize user queries before passing them to Tantivy's QueryParser.
 ///
-/// Strips field prefixes (`body:`, `source:`, etc.) to prevent field injection
+/// Strips field prefixes (`body:`, `source:`) to prevent field injection
 /// and range brackets (`[`, `]`) to prevent range query injection.
 ///
 /// Preserves phrase quotes (`"`), wildcards (`*`, `?`), boost (`^`), fuzzy
-/// (`~`), and boolean operators (AND, OR, NOT) -- these are useful Tantivy
+/// (`~`), and boolean operators (AND, OR, NOT): these are useful Tantivy
 /// features that are safe when the QueryParser is locked to the search field
 /// set.
 pub(crate) fn sanitize_query(q: &str) -> String {
@@ -266,7 +266,7 @@ pub(super) fn register_tokenizer(index: &Index, language: IndexLanguage) {
     use tantivy::tokenizer::{LowerCaser, RemoveLongFilter, Stemmer, StopWordFilter, TextAnalyzer};
 
     let Some(lang) = language.to_tantivy() else {
-        // IndexLanguage::None -- whitespace + lowercase only.
+        // IndexLanguage::None: whitespace + lowercase only.
         index.tokenizers().register(
             TOKENIZER_NAME,
             TextAnalyzer::builder(LoreTokenizer::default())

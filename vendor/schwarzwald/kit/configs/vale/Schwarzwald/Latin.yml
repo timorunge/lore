@@ -1,0 +1,7 @@
+# No Latin abbreviations: "for example", "that is", or write the list out.
+extends: existence
+message: "Write '%s' as 'for example', 'that is' or a full list"
+level: error
+ignorecase: true
+nonword: true
+tokens: ['\be\.g\.', '\bi\.e\.', '\betc\.']

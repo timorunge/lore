@@ -57,7 +57,7 @@ lore search "attributes"
 Ten classic novels fetched directly from Project Gutenberg as plain-text
 downloads, plus a daily RSS feed of recently added or updated ebooks.
 Uses pipeline transforms to strip Gutenberg boilerplate and extract the
-book title as the topic. Works out of the box -- no local files needed.
+book title as the topic. Works out of the box, no local files needed.
 
 ```bash
 cd examples/gutenberg
@@ -96,7 +96,7 @@ lore search "neural network"
 
 Demonstrates the `exec` source type by running a Python script that emits
 JSONL documents to stdout. The sample dataset is a small kraken-themed
-knowledge base -- a nod to the sea monster that guards all lore beneath
+knowledge base, a nod to the sea monster that guards all lore beneath
 the deep. No external dependencies or credentials needed.
 
 ```bash
@@ -124,7 +124,7 @@ lore search "attention mechanism"
 
 ---
 
-## Config Templates
+## Config templates
 
 The configs below require credentials, local files, or non-default
 feature flags and cannot run out of the box. Use them as starting
@@ -135,7 +135,7 @@ templates.
 **Source types:** `path`
 **Features:** `llm`
 
-Local markdown articles enriched by a local Ollama instance.
+Local Markdown articles enriched by a local Ollama instance.
 Demonstrates LLM-powered topic detection, chunk quality scoring,
 and keyword/summary generation.
 

@@ -3,13 +3,13 @@
 #![warn(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 //! Knowledge base library: ingest, index, search, and serve documents over MCP.
 
-/// Infallible `write!` to a `String` -- panics on `Err` (which `String` never returns).
+/// Infallible `write!` to a `String`: panics on `Err` (which `String` never returns).
 #[macro_export]
 macro_rules! w {
     ($dst:expr, $($arg:tt)*) => { write!($dst, $($arg)*).unwrap() };
 }
 
-/// Infallible `writeln!` to a `String` -- panics on `Err` (which `String` never returns).
+/// Infallible `writeln!` to a `String`: panics on `Err` (which `String` never returns).
 #[macro_export]
 macro_rules! wln {
     ($dst:expr, $($arg:tt)*) => { writeln!($dst, $($arg)*).unwrap() };

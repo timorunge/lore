@@ -1,0 +1,15 @@
+# Contractions: write every word out ("do not", "you are"). "Let's Encrypt" is a name and passes.
+extends: existence
+message: "Write '%s' out in full"
+level: error
+ignorecase: true
+tokens:
+  - "\\w+n't"
+  - "\\w+'re"
+  - "\\w+'ll"
+  - "\\w+'ve"
+  - "\\w+'d"
+  - "I'm"
+  - "let's \\w+"
+exceptions:
+  - "Let's Encrypt"

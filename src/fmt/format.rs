@@ -12,7 +12,7 @@ pub fn mb_to_bytes(mb: usize) -> u64 {
 /// Format a byte count as a human-readable string.
 pub fn format_bytes(bytes: u64) -> String {
     // Thresholds tightened: values whose ratio rounds to 1024.0 at one decimal
-    // place (e.g. 1_048_525 / 1024 = 1023.95...) are promoted to the next unit.
+    // place (for example 1_048_525 / 1024 = 1023.95...) are promoted to the next unit.
     if bytes < 1024 {
         format!("{bytes} B")
     } else if bytes < 1_048_525 {
@@ -27,7 +27,7 @@ pub fn format_bytes(bytes: u64) -> String {
 /// Format a large count with K/M/B suffixes.
 pub fn format_count(n: u64) -> String {
     // Thresholds tightened: values whose ratio rounds to 1000.0 at one decimal
-    // place (e.g. 999_950 / 1_000 = 999.95...) are promoted to the next unit.
+    // place (for example 999_950 / 1_000 = 999.95...) are promoted to the next unit.
     if n < 1_000 {
         format!("{n}")
     } else if n < 999_950 {

@@ -159,7 +159,7 @@ impl Store {
     /// Smart merge strategy:
     /// - Finds the largest segment and merges only the smaller ones together,
     ///   avoiding a costly full rewrite when a dominant segment already exists.
-    /// - Falls back to full merge when no single segment dominates (e.g. after
+    /// - Falls back to full merge when no single segment dominates (for example after
     ///   `--recreate` with many similarly-sized segments).
     /// - Uses `NoMergePolicy` to prevent background threads from consuming
     ///   segments during explicit merges.
@@ -179,7 +179,7 @@ impl Store {
     ///
     /// Returns an error if listing segments, merging, or committing fails.
     pub fn optimize(&self, on_progress: impl Fn(usize)) -> Result<()> {
-        // Phase 1: smart merge -- collapse small segments while skipping the
+        // Phase 1: smart merge: collapse small segments while skipping the
         // dominant one to avoid a full rewrite when most data is already in a
         // single large segment.
         for _ in 0..MAX_ROUNDS {
@@ -218,7 +218,7 @@ impl Store {
             on_progress(self.segment_count());
         }
 
-        // Phase 2: unconditional final merge -- the smart path above exits with
+        // Phase 2: unconditional final merge: the smart path above exits with
         // 2 segments (1 dominant + 1 merged tail) and never converges further.
         // Force a single full merge to guarantee exactly 1 segment.
         {

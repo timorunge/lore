@@ -1,15 +1,15 @@
-# MCP Server Integration
+# MCP server integration
 
 lore serves knowledge bases to LLM agents over the
 [Model Context Protocol](https://modelcontextprotocol.io/).
 Agents search and retrieve content through six read-only tools without
 needing to know anything about the underlying document formats, extraction
-tools, or index implementation -- they just consume knowledge.
+tools, or index implementation. They consume knowledge.
 
 ## End-to-end walkthrough
 
 This walkthrough connects lore to an MCP-capable AI assistant in under
-5 minutes. It uses lore's own documentation as the knowledge base -- a
+5 minutes. It uses lore's own documentation as the knowledge base, a
 self-referential demo.
 
 ### 1. Build the knowledge base
@@ -27,7 +27,7 @@ Add the following to your MCP client config. The exact location depends
 on the client:
 
 | Client | Config file |
-|--------|-------------|
+| -------- | ------------- |
 | **Claude Code** | `.claude/settings.local.json` or `.mcp.json` in the project root |
 | **Claude Desktop** | `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) |
 | **Cursor** | `.cursor/mcp.json` in the project root |
@@ -56,7 +56,7 @@ setup help.
 
 Replace `/path/to/.lore/lore.yaml` with the absolute path to your
 config file. Use an absolute path because MCP clients launch the server
-as a subprocess whose working directory is unpredictable -- a relative
+as a subprocess whose working directory is unpredictable, and a relative
 path will resolve against the wrong directory. See [Setup](#setup) for
 alternative configuration approaches, HTTP transport, and
 multi-knowledge-base setups.
@@ -72,7 +72,7 @@ to six `lore_*` tools. Try asking:
 
 The agent will call `lore_info` to understand the knowledge base, then
 `lore_search` or `lore_read_topic` to retrieve content. No prompt
-stuffing -- the agent pulls what it needs on demand.
+stuffing: the agent pulls what it needs on demand.
 
 ## Setup
 
@@ -81,12 +81,12 @@ stuffing -- the agent pulls what it needs on demand.
 lore supports two transport modes:
 
 | Transport | Command | Protocol |
-|-----------|---------|----------|
+| ----------- | --------- | ---------- |
 | **stdio** (default) | `lore serve` | JSON-RPC over stdin/stdout |
 | **Streamable HTTP** | `lore serve --transport http` | HTTP + SSE on `/mcp` |
 
 The server automatically detects store changes made by an external
-`lore ingest` process and reloads its caches within seconds -- no restart
+`lore ingest` process and reloads its caches within seconds, no restart
 or special flags needed. This means you can run `lore serve` in one
 terminal and `lore ingest` in another, and the server picks up the new
 data automatically.
@@ -142,10 +142,10 @@ clients can connect to.
 
 <!-- BEGIN GENERATED: flags-serve-http -->
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--host` | `127.0.0.1` | Bind address for HTTP transport (default: 127.0.0.1) |
 | `--port` | `8080` | Port for HTTP transport (default: 8080) |
-| `--expose` |  | Allow binding to a non-loopback address (required when --host is not localhost) |
+| `--expose` | - | Allow binding to a non-loopback address (required when --host is not localhost) |
 <!-- END GENERATED: flags-serve-http -->
 
 ```bash
@@ -161,7 +161,7 @@ your network. Use `--token` to require Bearer token authentication.
 ### Multiple knowledge bases
 
 Pass multiple `-c` flags to serve several knowledge bases through a
-single MCP server. lore federates them at query time -- agents see one
+single MCP server. lore federates them at query time, and agents see one
 unified set of tools with merged results.
 
 **Stdio:**
@@ -203,7 +203,7 @@ Or set `LORE_CONFIG` with colon-separated paths:
 lore serve --transport http -c project.yaml -c api-ref.yaml
 ```
 
-**Separate instances** -- if you prefer agents to see each knowledge base
+**Separate instances**: if you prefer agents to see each knowledge base
 as an independent MCP server, configure separate entries instead:
 
 ```json
@@ -243,18 +243,18 @@ case-insensitive, then substring.
 
 <!-- BEGIN GENERATED: params-lore_list_topics -->
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
-| `topic` | any | -- | Filter by topic name (fuzzy: exact, case-insensitive, then substring). |
-| `author` | any | -- | Filter by author (fuzzy: exact, case-insensitive, then substring). |
-| `source` | any | -- | Filter by source path (substring match, case-sensitive). |
-| `lang` | any | -- | Filter by language code (e.g. "en", "de"). |
-| `origin` | any | -- | Filter by source origin (e.g. "local", "url", "git", "s3"). |
-| `kind` | any | -- | Filter by document kind (e.g. "document", "code", "data"). |
-| `format` | any | -- | Filter by file format (e.g. "md", "pdf", "rs", "json"). |
-| `sort` | string | -- | Sort order for topic listings. |
-| `reverse` | any | -- | Reverse the sort order. |
+| `topic` | any | - | Filter by topic name (fuzzy: exact, case-insensitive, then substring). |
+| `author` | any | - | Filter by author (fuzzy: exact, case-insensitive, then substring). |
+| `source` | any | - | Filter by source path (substring match, case-sensitive). |
+| `lang` | any | - | Filter by language code (for example "en", "de"). |
+| `origin` | any | - | Filter by source origin (for example "local", "url", "git", "s3"). |
+| `kind` | any | - | Filter by document kind (for example "document", "code", "data"). |
+| `format` | any | - | Filter by file format (for example "md", "pdf", "rs", "json"). |
+| `sort` | string | - | Sort order for topic listings. |
+| `reverse` | any | - | Reverse the sort order. |
 <!-- END GENERATED: params-lore_list_topics -->
 
 ### lore_search
@@ -266,21 +266,20 @@ case-insensitive, then substring.
 
 <!-- BEGIN GENERATED: params-lore_search -->
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `query` | string | required | Free-text search query. Supports English stemming. |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
-| `source` | any | -- | Filter by source path (substring match, case-sensitive). |
-| `topic` | any | -- | Filter results to a specific topic name. |
-| `author` | any | -- | Filter results by author. |
-| `lang` | any | -- | Filter results by language code (e.g. "en", "de"). |
-| `origin` | any | -- | Filter by source origin (e.g. "local", "url", "git", "s3"). |
-| `kind` | any | -- | Filter by document kind (e.g. "document", "code", "data"). |
-| `format` | any | -- | Filter by file format (e.g. "md", "pdf", "rs", "json"). |
-| `max_per_source` | any | -- | Maximum results per source document for diversity. When set,
-over-fetches and filters to ensure diverse sources in results. |
-| `sort` | string | -- | Sort order for search results. |
-| `reverse` | any | -- | Reverse the sort order. |
+| `source` | any | - | Filter by source path (substring match, case-sensitive). |
+| `topic` | any | - | Filter results to a specific topic name. |
+| `author` | any | - | Filter results by author. |
+| `lang` | any | - | Filter results by language code (for example "en", "de"). |
+| `origin` | any | - | Filter by source origin (for example "local", "url", "git", "s3"). |
+| `kind` | any | - | Filter by document kind (for example "document", "code", "data"). |
+| `format` | any | - | Filter by file format (for example "md", "pdf", "rs", "json"). |
+| `max_per_source` | any | - | Maximum results per source document for diversity. When set, over-fetches and filters to ensure diverse sources in results. |
+| `sort` | string | - | Sort order for search results. |
+| `reverse` | any | - | Reverse the sort order. |
 <!-- END GENERATED: params-lore_search -->
 
 ### lore_read_topic
@@ -290,7 +289,7 @@ coverage.
 
 <!-- BEGIN GENERATED: params-lore_read_topic -->
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `topic` | string | required | Topic name. Resolves via exact match, case-insensitive match, then substring. |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
@@ -303,19 +302,19 @@ for lore_read_doc.
 
 <!-- BEGIN GENERATED: params-lore_list_docs -->
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
-| `source` | any | -- | Filter by source path (substring match, case-sensitive). |
-| `topic` | any | -- | Filter by topic name. |
-| `title` | any | -- | Filter by title (substring match). |
-| `author` | any | -- | Filter by author. |
-| `lang` | any | -- | Filter by language code. |
-| `origin` | any | -- | Filter by source origin (e.g. "local", "url", "git", "s3"). |
-| `kind` | any | -- | Filter by document kind (e.g. "document", "code", "data"). |
-| `format` | any | -- | Filter by file format (e.g. "md", "pdf", "rs", "json"). |
-| `sort` | string | -- | Sort order for document listings. |
-| `reverse` | any | -- | Reverse the sort order. |
+| `source` | any | - | Filter by source path (substring match, case-sensitive). |
+| `topic` | any | - | Filter by topic name. |
+| `title` | any | - | Filter by title (substring match). |
+| `author` | any | - | Filter by author. |
+| `lang` | any | - | Filter by language code. |
+| `origin` | any | - | Filter by source origin (for example "local", "url", "git", "s3"). |
+| `kind` | any | - | Filter by document kind (for example "document", "code", "data"). |
+| `format` | any | - | Filter by file format (for example "md", "pdf", "rs", "json"). |
+| `sort` | string | - | Sort order for document listings. |
+| `reverse` | any | - | Reverse the sort order. |
 <!-- END GENERATED: params-lore_list_docs -->
 
 ### lore_read_doc
@@ -324,7 +323,7 @@ Read a document's chunks sequentially. Accepts partial paths for convenience.
 
 <!-- BEGIN GENERATED: params-lore_read_doc -->
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `source` | string | required | Full path, partial path, or basename of the document. |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
@@ -338,7 +337,7 @@ Clients that call `list_resources` discover the full knowledge base
 without needing to call a tool first.
 
 | URI pattern | Name | Description | MIME type |
-|-------------|------|-------------|-----------|
+| ------------- | ------ | ------------- | ----------- |
 | `lore://info` | Knowledge Base Info | Document count, topics, languages | `text/plain` |
 | `lore://topics/{name}` | Topic: {name} | Doc and chunk counts | `text/markdown` |
 | `lore://docs/{source}` | Document title or filename | Topic and chunk count | `text/markdown` |
@@ -352,17 +351,17 @@ The server also advertises two **resource templates** via
 directly:
 
 | URI template | Description |
-|--------------|-------------|
+| -------------- | ------------- |
 | `lore://topics/{name}` | First 500 chunks for a topic |
 | `lore://docs/{path}` | First 500 chunks for a document |
 
 **URI examples:**
 
-- `lore://topics/authentication` -- reads all chunks in the
+- `lore://topics/authentication`: reads all chunks in the
   `authentication` topic. Topic name resolution follows the same
   fuzzy-match rules as `lore_read_topic` (exact > case-insensitive >
   substring).
-- `lore://docs//docs/api.md` -- reads chunks for the document whose
+- `lore://docs//docs/api.md`: reads chunks for the document whose
   source path is `/docs/api.md`. Use the full source path as reported by
   `lore_list_docs`; partial paths are also accepted (suffix > basename >
   stem).

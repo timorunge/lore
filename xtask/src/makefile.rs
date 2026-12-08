@@ -47,7 +47,7 @@ fn parse_targets(makefile: &str) -> Vec<Target> {
 fn render_table(targets: &[Target]) -> String {
     let mut out = String::new();
     out.push_str("| Target | What it does |\n");
-    out.push_str("|--------|--------------|\n");
+    out.push_str("| --- | --- |\n");
     for t in targets {
         out.push_str(&format!("| `make {}` | {} |\n", t.name, t.description));
     }
@@ -57,7 +57,7 @@ fn render_table(targets: &[Target]) -> String {
 fn render_list(targets: &[Target]) -> String {
     let mut out = String::new();
     for t in targets {
-        out.push_str(&format!("- `make {}` -- {}\n", t.name, t.description));
+        out.push_str(&format!("- `make {}`: {}\n", t.name, t.description));
     }
     out
 }

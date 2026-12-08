@@ -145,7 +145,7 @@ async fn download_to_cache(
 ) -> Result<(PathBuf, Option<String>)> {
     let (dest, meta_path) = s3_cache_paths(bucket, key)?;
 
-    // Fast path: body already on disk with matching ETag -- skip GetObject entirely.
+    // Fast path: body already on disk with matching ETag: skip GetObject entirely.
     let (cached_etag, cached_content_type) = read_s3meta(&meta_path);
     if dest.exists()
         && let Some(expected) = etag
@@ -370,7 +370,7 @@ async fn download_and_read(
 /// Extracted to allow unit testing without a live AWS connection.
 ///
 /// `existing_etags` must be keyed by `source_id` (blake3 of the full S3
-/// source string, e.g. `blake3_hex("s3://bucket/key")[..32]`), matching the
+/// source string, for example `blake3_hex("s3://bucket/key")[..32]`), matching the
 /// format written by `download_and_read` into `DocMeta.source_id`.
 fn filter_unchanged(
     objects: Vec<S3Object>,

@@ -297,7 +297,7 @@ fn apply_highlights(
 }
 
 /// Apply bold yellow ANSI highlighting to matched byte ranges.
-/// Non-highlighted text uses the optional `base` style (e.g. blue for titles).
+/// Non-highlighted text uses the optional `base` style (for example blue for titles).
 fn apply_ansi_highlights(
     text: &str,
     highlights: &[(usize, usize)],

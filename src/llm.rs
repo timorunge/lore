@@ -59,7 +59,7 @@ struct OpenAiRequest<'a> {
 pub struct LlmClient {
     /// LLM configuration (provider selection, model names, prompt overrides).
     config: LlmConfig,
-    /// HTTP client for LLM API calls. No SSRF protection -- LLM endpoints
+    /// HTTP client for LLM API calls. No SSRF protection: LLM endpoints
     /// come from trusted operator config, not from fetched content.
     http: reqwest::Client,
     /// Lazily initialised AWS Bedrock runtime client.
@@ -76,7 +76,7 @@ impl LlmClient {
     ///
     /// # Errors
     ///
-    /// Returns an error if the HTTP client cannot be built (e.g. invalid TLS configuration).
+    /// Returns an error if the HTTP client cannot be built (for example invalid TLS configuration).
     pub fn new(config: &LlmConfig) -> Result<Self> {
         let http = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(config.timeout_secs))
@@ -543,13 +543,13 @@ fn extract_openai_text(body: &serde_json::Value) -> Option<String> {
 /// Returns `true` when `err` looks like an authentication/authorisation failure.
 ///
 /// Matches HTTP 401/403 status codes embedded in the error message by
-/// [`check_llm_response`] (e.g. `"Anthropic API returned 401 Unauthorized: ..."`)
+/// [`check_llm_response`] (for example `"Anthropic API returned 401 Unauthorized: ..."`)
 /// and missing API-key errors raised before the HTTP call
-/// (e.g. `"ANTHROPIC_API_KEY not set"`).
+/// (for example `"ANTHROPIC_API_KEY not set"`).
 fn is_auth_error(err: &anyhow::Error) -> bool {
     let msg = format!("{err:#}");
     // Match HTTP 401/403 only as whole status codes, not as substrings of
-    // larger numbers (e.g. port 4013).  Accepted prefixes come from:
+    // larger numbers (for example port 4013).  Accepted prefixes come from:
     //   - check_llm_response: "... returned 401 Unauthorized: ..."  -> " 401"
     //   - reqwest status display: "status: 401"
     //   - some error formatters: "HTTP 401"

@@ -18,7 +18,7 @@ pub fn inject_all(repo_root: &Path) -> Result<()> {
 fn render_search_fields() -> String {
     let mut out = String::new();
     out.push_str("| Field | Boost | Purpose |\n");
-    out.push_str("|-------|-------|---------|\n");
+    out.push_str("| --- | --- | --- |\n");
 
     for f in lore::store::SEARCH_FIELDS {
         out.push_str(&format!(

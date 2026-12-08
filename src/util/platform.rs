@@ -183,11 +183,11 @@ pub fn write_to_real_stderr(msg: &str) {
         // below prevents `File` from closing the fd we don't own.
         let mut f = unsafe { std::fs::File::from_raw_fd(state.saved_fd) };
         f.write_all(msg.as_bytes()).ok();
-        // Don't let File close the fd -- it's owned by the suppress state.
+        // Don't let File close the fd: it's owned by the suppress state.
         std::mem::forget(f);
         return;
     }
-    // Not suppressed -- write normally.
+    // Not suppressed: write normally.
     eprint!("{msg}");
 }
 

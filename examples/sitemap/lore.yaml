@@ -4,7 +4,7 @@ description: >-
   automatically and indexes their content.
 
 sources:
-  # htmx documentation -- small, public, well-structured
+  # htmx documentation: small, public, well-structured
   - sitemap: https://htmx.org/sitemap.xml
     include: "/docs/"
     topic: htmx

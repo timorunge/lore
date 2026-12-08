@@ -56,11 +56,7 @@ fn render_variants_table(json: &serde_json::Value, col1: &str, col2: &str) -> Re
 
     let mut out = String::new();
     out.push_str(&format!("| {col1} | {col2} |\n"));
-    out.push_str(&format!(
-        "|{}|{}|\n",
-        "-".repeat(col1.len() + 2),
-        "-".repeat(col2.len() + 2)
-    ));
+    out.push_str("| --- | --- |\n");
 
     for variant in variants {
         let name = variant
@@ -156,7 +152,7 @@ const SOURCE_TYPES: &[SourceType] = &[
 fn render_source_types_table() -> Result<String> {
     let mut out = String::new();
     out.push_str("| Type | Key | Description |\n");
-    out.push_str("|------|-----|-------------|\n");
+    out.push_str("| --- | --- | --- |\n");
     for st in SOURCE_TYPES {
         let desc = (st.desc_fn)()?;
         out.push_str(&format!("| {} | `{}` | {} |\n", st.label, st.key, desc));
@@ -167,7 +163,7 @@ fn render_source_types_table() -> Result<String> {
 fn render_source_discovery_table() -> Result<String> {
     let mut out = String::new();
     out.push_str("| Source type | Discovery |\n");
-    out.push_str("|-------------|-----------|\n");
+    out.push_str("| --- | --- |\n");
     for st in SOURCE_TYPES {
         out.push_str(&format!("| {} | {} |\n", st.label, st.discovery));
     }
@@ -196,7 +192,7 @@ fn render_cache_scope_table() -> Result<String> {
 }
 
 fn render_extract_mode_2col() -> Result<String> {
-    render_enum_table::<lore::config::ExtractMode>("Mode", "Behaviour")
+    render_enum_table::<lore::config::ExtractMode>("Mode", "Behavior")
 }
 
 fn render_extract_mode_3col() -> Result<String> {
@@ -209,7 +205,7 @@ fn render_extract_mode_3col() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Mode | Text files | Binary files |\n");
-    out.push_str("|------|------------|--------------|\n");
+    out.push_str("| --- | --- | --- |\n");
 
     for variant in variants {
         let name = variant
@@ -272,7 +268,7 @@ fn render_transform_types_table() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Type | Fields | Effect |\n");
-    out.push_str("|------|--------|--------|\n");
+    out.push_str("| --- | --- | --- |\n");
 
     for variant in variants {
         let props = variant.get("properties").and_then(|p| p.as_object());
@@ -326,7 +322,7 @@ fn render_cache_subdirs_table() -> Result<String> {
 
     let mut out = String::new();
     out.push_str("| Directory | Contents |\n");
-    out.push_str("|-----------|----------|\n");
+    out.push_str("| --- | --- |\n");
 
     for variant in variants {
         let name = variant
