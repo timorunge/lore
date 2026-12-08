@@ -1,0 +1,55 @@
+# The user docs, one entry each. `cargo xtask generate-docs` builds the index in
+# docs/README.md from it (title and summary come from each doc's H1 and first paragraph),
+# and fails when a doc in docs/ is missing here, a path here does not exist, or the
+# `site = true` set differs from the pages in schwarzwald/config/subpage.toml.
+# Groups, in index order: Start, Use, Look up, Understand, Contribute.
+
+[[doc]]
+path = "docs/getting-started.md"
+group = "Start"
+site = true
+
+[[doc]]
+path = "docs/cli.md"
+group = "Use"
+site = true
+
+[[doc]]
+path = "docs/mcp.md"
+group = "Use"
+site = true
+
+[[doc]]
+path = "docs/research.md"
+group = "Use"
+
+[[doc]]
+path = "docs/configuration.md"
+group = "Look up"
+site = true
+
+[[doc]]
+path = "docs/formats.md"
+group = "Look up"
+site = true
+
+[[doc]]
+path = "docs/security.md"
+group = "Look up"
+site = true
+
+[[doc]]
+path = "docs/why.md"
+group = "Understand"
+
+[[doc]]
+path = "docs/architecture.md"
+group = "Understand"
+
+[[doc]]
+path = "docs/performance.md"
+group = "Understand"
+
+[[doc]]
+path = "docs/contributing.md"
+group = "Contribute"

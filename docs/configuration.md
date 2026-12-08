@@ -1,6 +1,7 @@
 # Configuration reference
 
-How to configure lore with a YAML file, and what every setting does.
+How to configure lore with a YAML file, and what every setting and source type
+does.
 
 ## How configuration works
 
@@ -347,6 +348,32 @@ processing:
         - References
 ```
 
+**Presets compared with inline overrides**
+
+Define a named preset once when several sources need the same treatment,
+and reference it by name from each source. For a one-off tweak on a single
+source, set `processing` directly on that source instead. Inline settings
+take precedence over the global `processing` block and do not affect other
+sources:
+
+```yaml
+sources:
+  - path: vendor/rfcs/
+    processing:
+      max_chunk_chars: 2000
+      pipeline:
+        - type: strip_lines
+          first: 10
+```
+
+Presets and inline overrides can both include a `pipeline` key. The
+pipeline in an inline override replaces the preset's pipeline entirely.
+lore does not merge pipeline steps.
+
+To try a profile, change the `processing` field on a source and run
+`lore preview` against its path. Preview does not write to the store, so
+iterating costs nothing (see [CLI reference](./cli.md#preview)).
+
 ### Extraction modes
 
 The `extract` field controls how metadata (for example title, author, date) is
@@ -399,6 +426,17 @@ processing:
       field: author
     - type: extract_builtin
 ```
+
+What each step is for:
+
+- `strip_lines` removes boilerplate headers or footers, for example in
+  vendor documents.
+- `replace_text` removes or substitutes text matching a regex, for example
+  a `(?m)^CONFIDENTIAL.*$` banner.
+- `extract_builtin` runs lore's built-in metadata heuristics after earlier
+  transforms have cleaned up the text.
+- `extract_metadata` stores the first capture group of `pattern` as the
+  metadata field named in `field`.
 
 **Pipeline execution order**
 
@@ -1005,6 +1043,24 @@ text). Optional fields: `title`, `author`, `lang`, `created_at`, `tags`,
 {"source": "notes/2026-01-15", "content": "Project kickoff...", "title": "Kickoff", "lang": "en"}
 ```
 
+A minimal exporter script that prints one JSON object per line:
+
+```python
+#!/usr/bin/env python3
+import json
+
+docs = [
+    {"source": "kb/getting-started", "content": "To get started...", "title": "Getting Started"},
+    {"source": "kb/faq",             "content": "Frequently asked...", "title": "FAQ"},
+]
+for doc in docs:
+    print(json.dumps(doc))
+```
+
+Reference it from the config with `exec: python3 scripts/export-kb.py`.
+Use `exec` when your data lives in a database, an API, or a format lore
+does not support natively.
+
 **Raw mode**: the entire stdout is used as document content. The document
 `source` identity defaults to the command string, or set `source_key` for a
 stable key. When using multiple commands in raw mode, omit `source_key` so
@@ -1227,4 +1283,4 @@ Clear the cache with `lore maintain clean` (or a specific scope: `http`,
 `repos`, `archives`, `tmp`).
 
 See also: [CLI Reference](./cli.md), [Supported Formats](./formats.md),
-[MCP Integration](./mcp-integration.md).
+[MCP](./mcp.md).

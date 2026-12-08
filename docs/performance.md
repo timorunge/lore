@@ -1,7 +1,9 @@
 # Performance tuning
 
-This document explains how lore's ingest pipeline works internally and how to
-tune it for large datasets. The guidance is based on stress-testing with the
+How lore's ingest pipeline spends its time and which settings to tune for
+large datasets.
+
+The guidance here is based on stress-testing with the
 Project Gutenberg archive (76,606 plain-text books, ~30 GB), a deliberately
 extreme workload that pushes every part of the pipeline to its limits.
 

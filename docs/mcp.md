@@ -1,7 +1,9 @@
-# MCP server integration
+# MCP
 
-lore serves knowledge bases to LLM agents over the
-[Model Context Protocol](https://modelcontextprotocol.io/).
+How to serve a lore knowledge base to LLM agents over the [Model Context
+Protocol](https://modelcontextprotocol.io/), with the full tool and resource
+reference.
+
 Agents search and retrieve content through six read-only tools without
 needing to know anything about the underlying document formats, extraction
 tools, or index implementation. They consume knowledge.

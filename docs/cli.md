@@ -1,6 +1,7 @@
 # CLI reference
 
-A practical guide to using lore from the command line.
+Every lore command and flag, with examples for building, searching, serving,
+and maintaining a knowledge base from the terminal.
 
 ## Usage
 
@@ -300,7 +301,7 @@ The server exposes six read-only tools to MCP-compatible LLM agents.
 It automatically detects store changes from external `lore ingest`
 processes and reloads without restarting. Use `--watch` only if you
 want the server to monitor source files and re-ingest on its own.
-See [MCP Integration](./mcp-integration.md) for the full tool reference
+See [MCP](./mcp.md) for the full tool reference
 and client setup instructions.
 
 <!-- BEGIN GENERATED: flags-serve -->
@@ -584,6 +585,60 @@ lore maintain clean tmp       # temporary files
 | `tmp` | Temporary files (cleaned up automatically). |
 <!-- END GENERATED: enum-cache-scope -->
 
+## Multiple knowledge bases
+
+Each config file describes one knowledge base. For separate domains (say,
+internal project docs and a vendor documentation archive), keep them in
+separate directories, each with its own `.lore/` directory:
+
+```text
+~/work/
+  my-project/
+    .lore/
+      lore.yaml
+      store/
+    docs/
+    src/
+
+  vendor-kb/
+    .lore/
+      lore.yaml
+      store/
+```
+
+Put sources in the same config when they belong to the same conceptual
+domain and you want a single search to span them. Split them into separate
+configs when the domains are distinct. That keeps each index focused
+(better relevance) and avoids pulling irrelevant content into the agent's
+context window. Separate configs also let different teams update their
+knowledge bases on independent schedules.
+
+To search or serve several knowledge bases together, pass `--config` more
+than once, or set `LORE_CONFIG` to colon-separated paths. `~` expansion
+works in both:
+
+```bash
+lore search "auth" -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
+lore serve -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
+LORE_CONFIG=~/work/my-project/.lore/lore.yaml:~/work/vendor-kb/.lore/lore.yaml lore serve
+```
+
+Read commands (`search`, `topics`, `docs`, `read`, `info`) merge results
+across all knowledge bases. Write commands (`ingest`, `watch`, `enrich`,
+`maintain`) run per knowledge base with labeled output. Update each one on
+its own, or all at once:
+
+```bash
+lore -c ~/work/my-project/.lore/lore.yaml ingest
+lore -c ~/work/vendor-kb/.lore/lore.yaml ingest
+lore ingest -c ~/work/my-project/.lore/lore.yaml -c ~/work/vendor-kb/.lore/lore.yaml
+```
+
+Run `lore ingest` manually, through cron, or in CI, or use
+[`lore watch`](#watch) to re-ingest whenever local files change. For MCP
+client setup with several knowledge bases, see
+[MCP](./mcp.md#multiple-knowledge-bases).
+
 ## Global options
 
 <!-- BEGIN GENERATED: flags-global -->
@@ -611,5 +666,5 @@ Progress bars are automatically disabled when stderr is not a terminal.
 Use `RUST_LOG` to control log verbosity (for example `RUST_LOG=debug`).
 
 See also: [Configuration Reference](./configuration.md),
-[MCP Integration](./mcp-integration.md),
+[MCP](./mcp.md),
 [Supported Formats](./formats.md).

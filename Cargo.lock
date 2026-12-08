@@ -7173,7 +7173,9 @@ dependencies = [
  "lore",
  "lore-cli",
  "schemars",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

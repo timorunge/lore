@@ -14,15 +14,36 @@ out = "index.html"
 title = "lore"
 cut = "## Configuration"
 
+# The docs pages below are the ones marked `site = true` in docs/registry.toml (generate-docs checks it).
+[[pages]]
+source = "docs/getting-started.md"
+out = "getting-started.html"
+title = "Start"
+
 [[pages]]
 source = "docs/cli.md"
 out = "cli.html"
 title = "CLI"
 
 [[pages]]
-source = "docs/mcp-integration.md"
+source = "docs/mcp.md"
 out = "mcp.html"
 title = "MCP"
+
+[[pages]]
+source = "docs/configuration.md"
+out = "configuration.html"
+title = "Config"
+
+[[pages]]
+source = "docs/formats.md"
+out = "formats.html"
+title = "Formats"
+
+[[pages]]
+source = "docs/security.md"
+out = "security.html"
+title = "Security"
 
 # The timorunge.com header palette; link text clears AA on both.
 [colors.light]

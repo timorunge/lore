@@ -6,7 +6,7 @@ export RUSTFLAGS ?= -W dead_code -W unused_imports -W unused_variables -W unused
 
 .DEFAULT_GOAL := help
 
-.PHONY: build install update fmt fmt-fix lint-conventions lint test-quick test dist-check fuzz doc generate-docs check-docs lint-docs site site-check check ci-local setup clean help
+.PHONY: build install update fmt fmt-fix lint-conventions lint test-quick test dist-check fuzz doc generate check-generated check-static generate-docs check-docs lint-docs site site-check check ci-local setup clean help
 
 # Prerequisites:
 #   ocr feature: cmake must be installed (used by kreuzberg-tesseract)
@@ -94,19 +94,26 @@ fuzz:
 doc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace $(FEATURES)
 
-## generate-docs: Regenerate doc tables from code annotations
-generate-docs:
+## generate: Regenerate doc tables and the docs index from code and docs/registry.toml
+generate:
 	cargo run --package xtask -- generate-docs
 
-## check-docs: Verify doc tables are up to date
-check-docs: generate-docs
+## check-generated: Verify generated docs are up to date (registry, links, site pages)
+check-generated: generate
 	@git diff --exit-code -- docs/ skills/ \
-		|| { echo "Doc tables are stale. Run: cargo xtask generate-docs"; exit 1; }
+		|| { echo "Generated docs are stale. Run: make generate"; exit 1; }
+
+## check-static: The gates that build nothing (formatting, conventions, prose, site drift)
+check-static: fmt lint-conventions lint-docs site-check
+
+# Old names, kept for one release.
+generate-docs: generate
+check-docs: check-generated
 
 ## lint-docs: Prose and Markdown lints shared with the other products (vale, typos, markdownlint, dash stand-ins, docs accessibility)
 lint-docs:
 	vale sync >/dev/null
-	vale README.md CHANGELOG.md AGENTS.md docs .github skills examples
+	vale README.md CHANGELOG.md AGENTS.md CONTRIBUTING.md SECURITY.md docs .github skills examples
 	typos
 	git ls-files '*.md' ':!vendor' | xargs npx -y markdownlint-cli2@0.24.2
 	python3 vendor/schwarzwald/kit/lint/dash-standins.py
@@ -120,8 +127,8 @@ site:
 site-check:
 	python3 vendor/schwarzwald/kit/tools/subpage.py --check
 
-## check: Run all quality gates (fmt lint-conventions lint doc test check-docs lint-docs site-check deny)
-check: fmt lint-conventions lint doc test check-docs lint-docs site-check
+## check: Run all quality gates (check-static lint doc test check-generated deny)
+check: check-static lint doc test check-generated
 	@# fuzz/ has its own lockfile, so a dependency bump there can break it
 	@# without touching the main build.
 	RUSTFLAGS="--cfg fuzzing" cargo check --manifest-path fuzz/Cargo.toml --locked

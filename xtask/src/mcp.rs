@@ -39,7 +39,7 @@ const MCP_TOOLS: &[McpTool] = &[
 pub fn inject_all(repo_root: &Path) -> Result<()> {
     println!("mcp:");
 
-    let mcp_md = repo_root.join("docs/mcp-integration.md");
+    let mcp_md = repo_root.join("docs/mcp.md");
     let cli_md = repo_root.join("docs/cli.md");
 
     let tools_table = render_tools_list();

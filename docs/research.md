@@ -1,7 +1,7 @@
-# Research guide
+# Research
 
-How to use lore as a local search engine for academic papers, research
-notes, and course materials.
+How to use lore as a local search engine for academic papers, research notes,
+and course materials.
 
 ## The problem
 
@@ -232,7 +232,7 @@ Then ask your assistant:
 - "Find contradictions between papers on topic X"
 - "What's the consensus on Y across my research corpus?"
 
-See [MCP Integration](mcp-integration.md) for full setup instructions.
+See [MCP](mcp.md) for full setup instructions.
 
 ## Comparison with alternatives
 

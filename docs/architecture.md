@@ -1,6 +1,7 @@
 # Architecture
 
-How lore is structured internally, and how the pieces connect.
+How lore is put together internally: the modules, the ingest pipeline stages,
+and how the pieces connect.
 
 ## Module structure
 

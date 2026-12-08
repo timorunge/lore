@@ -22,12 +22,13 @@ For architecture see [docs/architecture.md](./docs/architecture.md).
 - `make dist-check`: Build the profile that actually SHIPS (fat-LTO release, slow)
 - `make fuzz`: Run all fuzz targets for 60 seconds each (requires cargo-fuzz and nightly)
 - `make doc`: Build docs (fails on warnings)
-- `make generate-docs`: Regenerate doc tables from code annotations
-- `make check-docs`: Verify doc tables are up to date
+- `make generate`: Regenerate doc tables and the docs index from code and docs/registry.toml
+- `make check-generated`: Verify generated docs are up to date (registry, links, site pages)
+- `make check-static`: The gates that build nothing (formatting, conventions, prose, site drift)
 - `make lint-docs`: Prose and Markdown lints shared with the other products (vale, typos, markdownlint, dash stand-ins, docs accessibility)
 - `make site`: Build the timorunge.com/lore section from the docs into target/site/lore (not deployed)
 - `make site-check`: Drift check for the site: published docs exist, cut heading there, links and anchors resolve
-- `make check`: Run all quality gates (fmt lint-conventions lint doc test check-docs lint-docs site-check deny)
+- `make check`: Run all quality gates (check-static lint doc test check-generated deny)
 - `make ci-local`: Run CI workflow locally via act (ubuntu matrix only)
 - `make setup`: Install git hooks (run once after cloning)
 - `make clean`: Remove build artifacts
@@ -330,7 +331,9 @@ handle may be a noop or a real bar depending on context):
 
 Conventional Commits: `<type>: <subject>`
 
-Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`
+Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `build`, `ci`
+(`build` and `ci` are what Dependabot and the workflows use). The `commit-msg` hook
+(`make setup`) enforces the subject rules below.
 
 Rules: imperative present tense, no capital first letter, no period, max 72
 chars. Use commit body for context when the change is non-obvious.

@@ -1,7 +1,7 @@
 # Contributing
 
 How to set up a development environment, run the quality gates, and submit
-changes.
+changes to lore.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ cargo run -- --help
 ```
 
 `make setup` installs a pre-commit hook that runs `make fmt`,
-`make lint-conventions`, `make lint`, `make check-docs`, and the featureless
+`make lint-conventions`, `make lint`, `make check-generated`, and the featureless
 test leg (`cargo test --workspace --exclude xtask --no-default-features`)
 before every commit. Run it once after cloning. The hook stops short of the
 full test matrix (that runs in CI), but it does run the featureless leg:
@@ -95,8 +95,10 @@ make check
 
 This runs formatting (`fmt`), convention linting (`lint-conventions`),
 clippy (`lint`, across all feature combinations), rustdoc warnings (`doc`),
-tests (`test`), and doc table verification (`check-docs`) in sequence. It
-is the recommended way to validate changes before committing.
+tests (`test`), and doc table verification (`check-generated`) in sequence. It
+is the recommended way to validate changes before committing. For a fast
+pass that builds nothing (`fmt`, `lint-conventions`, `lint-docs`,
+`site-check`), run `make check-static`.
 
 Individual targets are also available:
 
@@ -115,12 +117,13 @@ Individual targets are also available:
 | `make dist-check` | Build the profile that actually SHIPS (fat-LTO release, slow) |
 | `make fuzz` | Run all fuzz targets for 60 seconds each (requires cargo-fuzz and nightly) |
 | `make doc` | Build docs (fails on warnings) |
-| `make generate-docs` | Regenerate doc tables from code annotations |
-| `make check-docs` | Verify doc tables are up to date |
+| `make generate` | Regenerate doc tables and the docs index from code and docs/registry.toml |
+| `make check-generated` | Verify generated docs are up to date (registry, links, site pages) |
+| `make check-static` | The gates that build nothing (formatting, conventions, prose, site drift) |
 | `make lint-docs` | Prose and Markdown lints shared with the other products (vale, typos, markdownlint, dash stand-ins, docs accessibility) |
 | `make site` | Build the timorunge.com/lore section from the docs into target/site/lore (not deployed) |
 | `make site-check` | Drift check for the site: published docs exist, cut heading there, links and anchors resolve |
-| `make check` | Run all quality gates (fmt lint-conventions lint doc test check-docs lint-docs site-check deny) |
+| `make check` | Run all quality gates (check-static lint doc test check-generated deny) |
 | `make ci-local` | Run CI workflow locally via act (ubuntu matrix only) |
 | `make setup` | Install git hooks (run once after cloning) |
 | `make clean` | Remove build artifacts |
@@ -472,8 +475,8 @@ Many tables in the documentation are auto-generated from code to prevent
 drift. The system lives in `xtask/src/` and is invoked via:
 
 ```bash
-make generate-docs  # regenerate all tables
-make check-docs     # verify tables are up to date (CI gate)
+make generate         # regenerate all tables
+make check-generated  # verify tables are up to date (CI gate)
 ```
 
 ### How it works
@@ -508,7 +511,7 @@ produces "up-to-date" for all files (idempotent).
    one and register it in `main.rs`)
 2. Add `<!-- BEGIN/END GENERATED: marker-id -->` markers in the target doc
    file with the current hand-written content between them
-3. Run `make generate-docs`. The content is replaced with the generated
+3. Run `make generate`. The content is replaced with the generated
    version
 4. Run again to verify idempotency ("up-to-date")
 

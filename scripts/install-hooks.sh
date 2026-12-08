@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
-ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
-echo "Pre-commit hook installed."
+set -euo pipefail
+for hook in pre-commit commit-msg; do
+  ln -sf "../../scripts/$hook" ".git/hooks/$hook"
+  chmod +x "scripts/$hook"
+done
+echo "Git hooks installed: pre-commit, commit-msg."

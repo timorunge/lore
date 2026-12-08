@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Enforces the commit subject rule in AGENTS.md: `<type>: <subject>`, a known type,
+# lowercase first letter, no trailing period, at most 72 characters.
+set -euo pipefail
+subject=$(grep -v '^#' "$1" | head -n1)
+case "$subject" in Merge\ * | Revert\ * | fixup!\ * | squash!\ *) exit 0 ;; esac
+fail() {
+  echo "commit-msg: $1" >&2
+  echo "  got: $subject" >&2
+  echo "  want: <type>: <subject>, type one of feat fix refactor docs test chore build ci" >&2
+  exit 1
+}
+[[ "$subject" =~ ^(feat|fix|refactor|docs|test|chore|build|ci)(\([a-z0-9-]+\))?!?:\ [a-z0-9\`] ]] || fail "not a Conventional Commit with a lowercase subject"
+[[ "$subject" != *. ]] || fail "subject ends with a period"
+((${#subject} <= 72)) || fail "subject is ${#subject} characters, max 72"

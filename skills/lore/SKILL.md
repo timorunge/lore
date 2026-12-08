@@ -23,7 +23,7 @@ What does the user need?
 +- Write or modify lore.yaml config
 |  `- Read docs/configuration.md
 +- Wire up MCP for an agent
-|  `- Read docs/mcp-integration.md
+|  `- Read docs/mcp.md
 +- Search or query an existing store
 |  `- See "CLI search" below
 +- Troubleshoot
@@ -127,7 +127,7 @@ Stdio (for MCP clients that launch subprocesses):
 ```
 
 For HTTP transport, multi-KB setups, tool reference, and resource URIs:
-[docs/mcp-integration.md](../../docs/mcp-integration.md)
+[docs/mcp.md](../../docs/mcp.md)
 
 ## CLI commands
 
@@ -242,7 +242,7 @@ Use `lore ingest --force` to re-process all, or
 - [docs/configuration.md](../../docs/configuration.md): full
   lore.yaml reference: all source types, processing, store, fetch, LLM,
   env vars
-- [docs/mcp-integration.md](../../docs/mcp-integration.md): MCP
+- [docs/mcp.md](../../docs/mcp.md): MCP
   transports, client configs, all six tools with parameters, resources,
   agent workflow
 - [examples/README.md](../../examples/README.md): runnable examples

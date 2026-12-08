@@ -1,5 +1,6 @@
 mod cli;
 mod config;
+mod docs;
 mod enums;
 mod features;
 mod formats;
@@ -45,6 +46,7 @@ fn generate_docs() -> Result<()> {
     formats::inject_all(&repo_root)?;
     makefile::inject_all(&repo_root)?;
     store::inject_all(&repo_root)?;
+    docs::inject_all(&repo_root)?;
 
     println!("generate-docs: done");
     Ok(())

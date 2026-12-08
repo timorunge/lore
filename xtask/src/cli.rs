@@ -49,8 +49,8 @@ pub fn inject_all(repo_root: &Path) -> Result<()> {
     let commands_table = build_command_summary_table(&app);
     inject::inject(&skill_md, &[("cli-commands", commands_table.as_str())])?;
 
-    // HTTP serve flags subset for mcp-integration.md
-    let mcp_md = repo_root.join("docs/mcp-integration.md");
+    // HTTP serve flags subset for mcp.md
+    let mcp_md = repo_root.join("docs/mcp.md");
     let serve_cmd = app.find_subcommand("serve").expect("serve subcommand");
     let http_flags_table = render_filtered_flags(serve_cmd, &["host", "port", "expose"]);
     inject::inject(&mcp_md, &[("flags-serve-http", &http_flags_table)])?;

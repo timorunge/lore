@@ -205,7 +205,7 @@ lore serve -c project.yaml -c vendor.yaml
 skills. Type `/lore` for interactive help with setup, config authoring,
 and troubleshooting.
 
-See [MCP Integration](docs/mcp-integration.md) for transport options,
+See [MCP](docs/mcp.md) for transport options,
 multi-KB setups, and the full tool reference.
 
 ## Configuration
@@ -354,16 +354,18 @@ Pass multiple `-c` flags for federated search across knowledge bases. See
 
 | | |
 | --- | --- |
-| [Hands-on Guide](docs/hands-on-guide.md) | Step-by-step from install to serving |
+| [Getting started](docs/getting-started.md) | Step-by-step from install to serving |
 | [CLI Reference](docs/cli.md) | All commands and flags, including search, topics, docs, read |
 | [Configuration](docs/configuration.md) | Config file format, source types, env vars |
 | [Supported Formats](docs/formats.md) | Document formats and metadata extraction |
-| [MCP Integration](docs/mcp-integration.md) | Server setup, tool reference, multi-KB configs |
+| [MCP](docs/mcp.md) | Server setup, tool reference, multi-KB configs |
 | [Architecture](docs/architecture.md) | Ingest pipeline, store design, key decisions |
-| [Design Philosophy](docs/design-philosophy.md) | Why BM25, why single binary, two interfaces (CLI and MCP) |
+| [Why lore](docs/why.md) | Why BM25, why single binary, two interfaces (CLI and MCP) |
+| [Research](docs/research.md) | Local search over papers, notes, and course materials |
 | [Performance](docs/performance.md) | Benchmarks, tuning tips, index size guidance |
 | [Security](docs/security.md) | Threat model, SSRF protection, input limits |
 | [Contributing](docs/contributing.md) | Dev setup, quality gates, extending lore |
+| [Security policy](SECURITY.md) | How to report a vulnerability |
 | [Examples](examples/) | Runnable configs for common use cases |
 
 ## Data responsibility

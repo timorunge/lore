@@ -1,5 +1,8 @@
 # Supported document formats
 
+Which file formats lore can extract text and metadata from, and what each one
+needs.
+
 lore uses [kreuzberg](https://github.com/kreuzberg-dev/kreuzberg) for document
 extraction, removing the need to install format-specific tools or know which
 parser handles which file type. Content is automatically detected by file

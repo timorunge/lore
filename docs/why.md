@@ -1,6 +1,7 @@
-# Design philosophy
+# Why lore
 
-Why lore is built the way it is.
+Why lore is built the way it is: BM25 search, a single binary, and two
+interfaces (CLI and MCP).
 
 ## The core idea
 
@@ -184,4 +185,4 @@ dependency surface minimal for the common case: a local knowledge base with BM25
 
 See also: [Architecture](./architecture.md),
 [Configuration](./configuration.md),
-[MCP Integration](./mcp-integration.md).
+[MCP](./mcp.md).

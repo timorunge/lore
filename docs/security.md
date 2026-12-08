@@ -1,12 +1,10 @@
 # Security
 
-How lore handles untrusted input and what it does not protect against.
+How lore handles untrusted input, what it protects against, and what it leaves
+to you.
 
-## Reporting vulnerabilities
-
-Report security vulnerabilities through
-[GitHub Security Advisories](https://github.com/timorunge/lore/security/advisories/new).
-Do not open a public issue for security reports.
+To report a vulnerability, see the
+[security policy](../SECURITY.md).
 
 ## Threat model
 
