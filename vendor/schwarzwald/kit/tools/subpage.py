@@ -19,6 +19,7 @@ pages is optional:
     source = "README.md"
     out = "index.html"
     title = "app"
+    # footer = true                      # list this page in the footer, not the header
     cut = "## For developers"            # publish only what stands above this heading
 
     [shots]                              # screenshots, light and dark of each
@@ -406,12 +407,13 @@ def shots_html(cfg):
 
 def page(cfg, colors, out, title, body):
     scheme = lambda c: ";".join(f"--{k}:{c[k]}" for k in COLOR_KEYS)  # noqa: E731
-    nav = "".join(
-        f'<a href="{p["out"]}"{" aria-current=page" if p["out"] == out else ""}>{html.escape(p["title"])}</a>'
-        for p in cfg["pages"]
-    )
+    # The header holds the product's pages; a page with footer = true (privacy, support: the
+    # App Store needs their URLs, readers rarely do) and the repository link sit in the footer.
+    link = lambda p: f'<a href="{p["out"]}"{" aria-current=page" if p["out"] == out else ""}>{html.escape(p["title"])}</a>'  # noqa: E731
+    nav = "".join(link(p) for p in cfg["pages"] if not p.get("footer"))
+    more = "".join(link(p) for p in cfg["pages"] if p.get("footer"))
     if cfg.get("repo"):
-        nav += f'<a href="{cfg["repo"]}">GitHub</a>'
+        more += f'<a href="{cfg["repo"]}">GitHub</a>'
     meta = ""
     if cfg.get("description"):
         meta += f'<meta name="description" content="{html.escape(cfg["description"])}">\n'
@@ -442,7 +444,7 @@ def page(cfg, colors, out, title, body):
 <main id="main">
 {body}
 </main>
-<footer><p>{" ".join(foot)}</p></footer>
+<footer>{f'<nav aria-label="More">{more}</nav>' if more else ""}<p>{" ".join(foot)}</p></footer>
 </body>
 </html>
 """
@@ -476,7 +478,7 @@ td,th{border-bottom:1px solid var(--line);padding:.25rem .75rem .25rem 0;text-al
 .shots figure{margin:0}
 .shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:1.25rem}
 .shots figcaption{color:var(--ink2);font-size:.9rem;margin-top:.5rem}
-footer{border-top:1px solid var(--line);margin-top:3rem;color:var(--ink2);font-size:.9rem}
+footer{border-top:1px solid var(--line);margin-top:3rem;color:var(--ink2);font-size:.9rem}\nfooter nav{display:flex;gap:1rem;padding-top:1rem}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 """
 

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "schwarzwald": "55652fa46344c19353b67514d0ae1726fd0b0398",
-  "dirty": false,
-  "date": "2026-12-08T23:04:59Z",
+  "schwarzwald": "090313d3228683ca7c6f5ddce5531b9d0761c00a",
+  "dirty": true,
+  "date": "2026-12-09T00:02:12Z",
   "items": [
     "lint-run",
     "rules",
@@ -18,7 +18,7 @@
     "tools"
   ],
   "files": {
-    "README.md": "32e68f658a3d731b1d791076f6d817c0a91b7d764a5e5c879d16c7013cded594",
+    "README.md": "0840e58db05c36c39824ce4dc0fb834e14da4e6dc1281ff0820a59c8ea86b438",
     "check.py": "f2010c9104de3029c23dbee64dc417efbd1ec27ddcbe9f158f118263657c6947",
     "configs/cliff-base.toml": "af6d61d5605368953ec077c37cd66b6670cd54ae8dbfb7681a2e33c2cf71d4cf",
     "configs/clippy-base.toml": "e2d4a22a5fbdab27da1188a8a664eefc40134d12f1d56cbe4af0a45936c2b77a",
@@ -267,7 +267,7 @@
     "tools/disk-floor.py": "e1e002a249c3f5327d4eea64d7e7da33ab55152663022c0e598b67b30e112088",
     "tools/disk-floor.sh": "215c7067a8739c25b5e54d762310ac119d3957493d7bdf35c17fb09221c39338",
     "tools/release-date.sh": "0e827d24fc63c6bacdd8d9db90c94ba4e77f6ce447c3e6076db7a02e25c386dd",
-    "tools/subpage.py": "4b97885223d29eefffb6ed27305d2b1b661488b0e48dac0097df6012ec96d679"
+    "tools/subpage.py": "b26a172e90b672eaac0d5142f90887d6da71ebacb77922ca31b4f67753776f7a"
   },
   "exec": [
     "check.py",
