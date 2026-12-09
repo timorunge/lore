@@ -86,7 +86,7 @@ DEFAULTS: dict[str, dict] = {
         ],
         "min_files": 1,
     },
-    "frame": {"html": "", "site": "vendor/schwarzwald/kit/site", "x_max": 0},
+    "frame": {"html": "", "site": "vendor/schwarzwald/kit/site", "x_max": 0, "script_hashes": []},
     "refs": {"patterns": [], "not_id": []},
     # own-shas: a file of `allow` may name a build commit that a `record` file stores under `key`
     # (a path ending in `#NAME` reads only the generated block NAME). Nothing else is allowed.
@@ -167,7 +167,7 @@ PIN = re.compile(r"\d+\.\d+\.\d+")
 # The lists that switch a lint off for a path. A branch that adds to one judges itself by rules
 # it wrote, so the message gate compares them with the base.
 WIDENING = [("scope", "exclude"), ("lines", "exclude"), ("personal", "exempt"), ("scripts", "exempt"),
-            ("a11y", "known"), ("run", "shell_exclude"), ("run", "shellcheck_exclude")]
+            ("a11y", "known"), ("run", "shell_exclude"), ("frame", "script_hashes"), ("run", "shellcheck_exclude")]
 
 
 def merged(got: dict) -> dict[str, dict]:

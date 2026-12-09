@@ -1,0 +1,3 @@
+body{color:var(--fg);background:var(--bg)}
+[data-kind=landing] .frame{max-width:calc(1200px + 48px)}
+@media (max-width:999px){.frame{display:block;max-width:calc(760px + 48px)}}

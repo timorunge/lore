@@ -62,6 +62,10 @@ site = "vendor/schwarzwald/kit/site"
 # How many <section class="x-..."> escapes the site may hold. A ratchet: more fails, fewer fails
 # until it is lowered to the new count.
 x_max = 0
+# Inline scripts a landing page may carry besides the kit's two (a carousel's controls), each as
+# the base64 sha256 of its exact text. They join the policy's script-src, so the meta policy is
+# csp.txt plus these. The default stays empty: the policy then is csp.txt alone.
+script_hashes = []
 
 [refs]
 # Extra patterns the product refuses, and English words its id patterns must skip.

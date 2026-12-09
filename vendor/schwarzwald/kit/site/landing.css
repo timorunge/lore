@@ -2,8 +2,6 @@
    sections, in the product's x.css under x- classes, and may use these helpers for them. It
    must not own the bar, the footer, the type scale or the tokens: those are the frame's on
    every page. Every value is a token of site/tokens/<theme>.css. */
-/* The landing is wider than a text page, and still one column. */
-.frame:has(>main>.pitch){max-width:calc(1120px + 2*var(--space-6))}
 .pitch{padding:var(--space-8) 0 0}
 .pitch h1{max-width:20ch;font-size:var(--text-display);line-height:var(--leading-display);
 letter-spacing:-.02em}

@@ -40,6 +40,7 @@ color:var(--muted);font-size:var(--text-base);font-weight:600;text-decoration:no
 .top a:hover{color:var(--fg)}
 .top a[aria-current]{color:var(--fg);text-decoration:underline 2px var(--accent);
 text-underline-offset:6px}
+.top .brand .logo{display:inline-block;height:1.25em;width:auto;margin-right:var(--space-2);vertical-align:-.2em}
 .top .brand{margin-right:auto;color:var(--fg);font-family:var(--serif);font-size:var(--text-lg)}
 .top svg{flex:none;fill:currentColor}
 /* The source link is its icon alone, labelled by aria-label; its tap target is 44 px. */
@@ -90,6 +91,9 @@ font-weight:600;border-left-color:var(--accent)}
 .frame>.rail{display:none}
 .menus{display:flex;margin:0 0 var(--space-4) calc(-1*var(--space-2))}
 .frame>main{padding-top:var(--space-4)}}
+/* A landing is wider than a text page and still one column: after every width cap above, at any
+   viewport. The extra type selector outweighs the caps' :not(:has()) selectors. */
+body[data-kind=landing] .frame{max-width:calc(1200px + 2*var(--space-6))}
 
 /* The folded lists: native details, so they open without script. Each summary is 44 px tall
    to tap, and its list opens as a panel over the page: nothing moves. A closed details has

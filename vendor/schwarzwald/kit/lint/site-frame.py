@@ -14,8 +14,15 @@ site`). A page fails on:
   4. A script that is not site/theme.js (once, in the head) or site/outline.js (once, ending the
      body), by its sha256, or a page without both. `<html data-theme>` names one of the themes.
   5. A Content-Security-Policy meta that differs from site/csp.txt.
+  6. The head's stylesheets: separate links in frame order (fonts, tokens, frame.css, landing.css
+     on a landing only, x.css) or one bundled stylesheet that holds frame.css (and landing.css on
+     a landing) in that order.
+  7. The brand's optional logo: one img.logo[alt=""] or svg.logo[aria-hidden] before the name,
+     which must stay as text.
 A landing page's main is the product's own: only the header, footer, policy, inline styles
-and the script hash are read there, and its x- classes are not counted.
+and the script hash are read there, and its x- classes are not counted. A landing may also carry
+inline scripts inside main that hash to `[frame] script_hashes`; the meta policy then is csp.txt
+with those hashes added to script-src, and a declared hash no page uses fails.
 The part's own stylesheets fail on a colour literal in frame.css or landing.css, or a var()
 naming a custom property the token files (site/tokens/*.css) do not define.
 
@@ -44,7 +51,7 @@ HL = {f"hl-{r}" for r in ("keyword", "string", "constant", "entity", "tag", "par
 FOOT = {"foot", "brandcol", "license", "version", "edit", "cols", "col", "legal"}
 PICKER = {"theme", "dots", "sw", "vh"}
 PROSE = {"note", "tip", "caution", "danger", "label", "code", "shot", "zoom", "diagram", "wrap"}
-BASE = ({"skip", "top", "bar", "brand", "menu", "docsmenu", "pop", "find", "gh", "on", "frame", "lead", "kicker"}
+BASE = ({"skip", "top", "bar", "brand", "menu", "docsmenu", "pop", "find", "gh", "on", "frame", "lead", "kicker", "logo"}
         | FOOT | PICKER | PROSE | HL)
 CLASSES = {
     "doc": BASE | {"docnav", "menus", "outline", "rail", "pager", "prev", "next"},
@@ -54,7 +61,7 @@ CLASSES = {
     "sub": BASE,
 }
 # Classes that name one frame element: at most one per page.
-SINGLE = {"skip", "top", "bar", "brand", "gh", "frame", "legal", "foot", "brandcol", "license", "version",
+SINGLE = {"skip", "top", "bar", "brand", "logo", "gh", "frame", "legal", "foot", "brandcol", "license", "version",
           "edit", "cols", "theme", "find", "docnav", "menus", "docsmenu", "rail",
           "pager", "pitch", "inst", "groups"}
 SCRIPTS = ("theme", "outline")
@@ -133,6 +140,20 @@ def outline_hash(body: str) -> str:
     return base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
 
 
+def with_hashes(policy: str, extra: list[str]) -> str:
+    """The policy with each product script hash added to script-src. No extra, no change."""
+    add = " ".join(f"'sha256-{h}'" for h in extra)
+    return "; ".join(d + " " + add if d.startswith("script-src ") and extra else d for d in policy.split("; "))
+
+
+def hash_problems(extra: list[str]) -> list[str]:
+    """A declared hash is base64 of a sha256 and nothing else: the value lands in the policy, so a
+    stray quote or semicolon would add a directive."""
+    return [f"[frame] script_hashes: {h!r} is not the base64 sha256 of a script" for h in extra
+            if not re.fullmatch(r"[A-Za-z0-9+/]{43}=", h)] + \
+        [f"[frame] script_hashes: {h!r} is listed twice" for h in sorted(set(extra)) if extra.count(h) > 1]
+
+
 def expected(site: Path) -> tuple[dict[str, str], str]:
     """({script: hash}, policy). The source part's csp.txt holds `{theme}` and `{outline}`, the
     built one the hashes."""
@@ -165,7 +186,24 @@ def css_problems(site: Path) -> list[str]:
                 if re.search(r"\d", re.sub(r"var\([^()]*\)", "", m.group(1)))]
         out += [f"{name}: var(--{v}) is not a token" for v in sorted(set(VAR.findall(text)) - known)]
         out += panel_problems(name, text)
+        if name == "frame.css":
+            out += landing_width_problems(name, text)
     return out
+
+
+def landing_width_problems(name: str, text: str) -> list[str]:
+    """A landing is wider than the 760 px doc column: frame.css holds one `[data-kind=landing]
+    .frame` max-width rule, after every `.frame` cap, so no media block below it wins back 760 px."""
+    flat = text.replace(" ", "")
+    if not re.search(r"\.frame[^{}]*\{[^{}]*max-width", flat):
+        return []  # a stub with no column at all
+    at = flat.find("[data-kind=landing].frame{")
+    caps = [m.start() for m in re.finditer(r"\.frame[^{}]*\{[^{}]*max-width:calc\(760px", flat)]
+    if at < 0 or "max-width:calc(1" not in flat[at:flat.find("}", at)]:
+        return [f"{name}: no [data-kind=landing] .frame rule giving the landing a column wider than 760px"]
+    if caps and max(caps) > at:
+        return [f"{name}: a .frame cap at 760px comes after the landing rule and wins at that viewport"]
+    return []
 
 
 def panel_problems(name: str, text: str) -> list[str]:
@@ -193,8 +231,13 @@ def one(nodes: list[Node]) -> Node | None:
     return nodes[0] if len(nodes) == 1 else None
 
 
-def page_problems(html: str, sha: dict[str, str], policy: str) -> tuple[list[str], int]:
-    """(problems, x- sections) for one page."""
+def page_problems(html: str, sha: dict[str, str], policy: str, extra: list[str] | None = None,
+                  used: set[str] | None = None, site: Path | None = None,
+                  root: Path | None = None) -> tuple[list[str], int]:
+    """(problems, x- sections) for one page. `extra` are the declared product script hashes, and
+    `used` collects the ones a page carries. `site` and `root` let a bundled stylesheet be read."""
+    extra = extra or []
+    policy = with_hashes(policy, extra)
     t = Tree()
     t.feed(html)
     out: list[str] = []
@@ -250,15 +293,23 @@ def page_problems(html: str, sha: dict[str, str], policy: str) -> tuple[list[str
             out.append(f"a script[type=application/ld+json] is not JSON: {e}")
     scripts = [s for s in t.root.find("script") if s not in data]
     for s in scripts:
+        h = outline_hash(s.text)
         if "src" in s.attrs:
             out.append("a script with src: only the inline frame scripts run")
-        elif outline_hash(s.text) not in sha.values():
-            out.append("an inline script that is not site/theme.js or site/outline.js")
+        elif h in sha.values():
+            continue
+        elif h not in extra:
+            out.append("an inline script that is not site/theme.js, site/outline.js or a [frame] script_hashes entry")
+        elif kind != "landing" or not any(a.tag == "main" for a in ancestors(s)):
+            out.append("a product script outside a landing's main: only a landing carries one")
+        elif used is not None:
+            used.add(h)
     head = one(t.root.find("head"))
     if not head or [outline_hash(s.text) for s in head.find("script") if s not in data] != [sha["theme"]]:
         out.append("the head does not hold site/theme.js, once")
     if [outline_hash(s.text) for s in children(body) if s.tag == "script" and s not in data] != [sha["outline"]]:
         out.append("the body does not end with site/outline.js, once")
+    out += stylesheet_problems(head, kind, site, root)
     shape = [str(k) for k in children(body) if k.tag != "script"]
     if shape != ["a.skip", "header.top", "div.frame"]:
         out.append(f"body holds {shape}, need a.skip, header.top, div.frame (then the script)")
@@ -272,6 +323,7 @@ def page_problems(html: str, sha: dict[str, str], policy: str) -> tuple[list[str
     elif not children(bar) or not children(bar)[0].is_("a", "brand"):
         out.append("nav.bar does not start with a.brand")
     else:
+        out += brand_problems(children(bar)[0])
         # The bar: the brand, the menu (the product name; the docs list and the bar links fold
         # into it), plain links, search and the icon-only source link. No button.
         rest = children(bar)[1:]
@@ -344,6 +396,88 @@ def page_problems(html: str, sha: dict[str, str], policy: str) -> tuple[list[str
     return out, x
 
 
+def ancestors(n: Node):
+    while n.parent is not None:
+        n = n.parent
+        yield n
+
+
+def brand_problems(brand: Node) -> list[str]:
+    """a.brand is the name as text, with at most one logo before it: an img.logo with an empty alt
+    or a svg.logo that is aria-hidden, since the name beside it already says it."""
+    inner = [k for k in brand.walk() if k is not brand]
+    if not inner:
+        return [] if brand.text.strip() else ["a.brand holds no name text"]
+    first = children(brand)[0]
+    if len(children(brand)) != 1 or "logo" not in first.classes or first.tag not in {"img", "svg"} or (
+            first.tag == "img" and inner != [first]):
+        return ["a.brand holds the name and at most one img.logo or svg.logo before it, nothing else"]
+    out = []
+    if not brand.text.strip():
+        out.append("a.brand holds a logo but no name text: the link would have no name")
+    if first.tag == "img" and (first.attrs.get("alt") != "" or not first.attrs.get("src")):
+        out.append('the brand img.logo needs src and alt="": the name beside it already says it')
+    if first.tag == "svg" and first.attrs.get("aria-hidden") != "true":
+        out.append('the brand svg.logo needs aria-hidden="true": the name beside it already says it')
+    return out
+
+
+def stylesheet_problems(head: Node | None, kind: str, site: Path | None, root: Path | None) -> list[str]:
+    """Either separate links in frame order (fonts.css, tokens/<theme>.css, frame.css, landing.css
+    on a landing only, then the product's x.css) or one bundle of them: a single link whose file
+    holds frame.css, then landing.css when the landing uses it, minus comments, white space and
+    each block's last semicolon."""
+    links = [k.attrs.get("href", "") for k in (head.find("link") if head else [])
+             if k.attrs.get("rel", "").lower() == "stylesheet"]
+    names = [h.split("?")[0].split("#")[0] for h in links]
+    rank = [sheet_rank(n) for n in names]
+    if 2 not in rank:
+        return bundle_problems(names, kind, site, root)
+    out = []
+    if rank != sorted(rank):
+        out.append("the stylesheet links are not in frame order: fonts.css, tokens, frame.css, landing.css, x.css")
+    if kind != "landing" and 3 in rank:
+        out.append("landing.css is linked on a page that is not a landing")
+    if rank.count(2) > 1:
+        out.append("frame.css is linked twice")
+    return out
+
+
+def sheet_rank(href: str) -> int:
+    """0 fonts, 1 a token file, 2 frame.css, 3 landing.css, 4 anything else (the product's own)."""
+    if href.endswith("/fonts.css"):
+        return 0
+    if "/tokens/" in href:
+        return 1
+    return {"frame.css": 2, "landing.css": 3}.get(href.rsplit("/", 1)[-1], 4)
+
+
+def bundle_problems(names: list[str], kind: str, site: Path | None, root: Path | None) -> list[str]:
+    if len(names) != 1:
+        return [f"{len(names)} stylesheet links and none is site/frame.css: link the kit's in frame order or one bundle"]
+    if site is None or root is None:
+        return []
+    f = root / names[0].lstrip("/")
+    if not f.is_file():
+        return [f"the bundled stylesheet {names[0]} is not in the built site"]
+
+    def flat(t: str) -> str:
+        # A minifier drops comments, white space and the last `;` of a block, and nothing else.
+        return re.sub(r"\s+", "", COMMENT.sub("", t)).replace(";}", "}")
+
+    bundle, at, out = flat(f.read_text(encoding="utf-8", errors="replace")), -1, []
+    for part in ("frame.css", *(("landing.css",) if kind == "landing" else ())):
+        i = bundle.find(flat((site / part).read_text(encoding="utf-8")))
+        if i < 0 and part == "frame.css":
+            out.append(f"the bundled stylesheet {names[0]} does not hold {part}")
+        elif i < 0:
+            continue  # landing.css is optional helpers
+        elif i < at:
+            out.append(f"the bundled stylesheet {names[0]} holds {part} out of frame order")
+        at = max(at, i)
+    return out
+
+
 def footer_problems(footer: Node | None) -> list[str]:
     """The footer of contract/frame.md: a brand column, then the link columns, Legal last with
     Privacy and Support."""
@@ -409,16 +543,21 @@ def main(argv: list[str]) -> int:
     if not (site / "outline.js").exists():
         return config.report(RULE, [f"{c['site']}: no site part (sync.py add site-frame)"], "no site part", "")
     sha, policy = expected(site)
+    extra = [str(h) for h in c["script_hashes"]]
+    bad = hash_problems(extra)
+    used: set[str] = set()
     pages = sorted(html.rglob("*.html"))
     if not pages:
         return config.report(RULE, [f"{c['html']}: no page, the census is broken"], "census", "")
-    bad = [f"{c['site']}/{p}" for p in css_problems(site)]
+    bad += [f"{c['site']}/{p}" for p in css_problems(site)]
     xs = 0
     for p in pages:
-        probs, x = page_problems(p.read_text(encoding="utf-8", errors="replace"), sha, policy)
+        probs, x = page_problems(p.read_text(encoding="utf-8", errors="replace"), sha, policy, extra, used, site, html)
         xs += x
         # [frame] html may sit outside the repo (a site built in a sibling checkout).
         bad += [f"{c['html'].rstrip('/')}/{p.relative_to(html).as_posix()}: {q}" for q in probs]
+    bad += [f"[frame] script_hashes: {h} is carried by no landing page: drop it, the policy admits it for nothing"
+            for h in extra if h not in used]
     if xs > int(c["x_max"]):
         bad.append(f"{xs} x- sections, [frame] x_max allows {c['x_max']}: move them into the frame")
     elif xs < int(c["x_max"]):

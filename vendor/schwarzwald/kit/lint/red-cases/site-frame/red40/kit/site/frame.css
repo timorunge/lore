@@ -1,0 +1,2 @@
+body{color:var(--fg);background:var(--bg)}
+.frame{max-width:calc(760px + 48px)}
