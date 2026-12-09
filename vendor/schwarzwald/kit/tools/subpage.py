@@ -15,9 +15,9 @@ pages is optional:
     contact = "app@example.com"          # the one public address; any other on its domain is drift
     owner = "Jane Doe"                   # a footer link to owner_url
     owner_url = "https://example.com/"
-    license = "MIT"                      # footer; license_url defaults to the repo's LICENSE
+    license = "MIT"                      # footer; license_url defaults to the repo's LICENSE, else no link
     version = "v1.2.0"                   # or version_from = "Cargo.toml" (its first version = "...")
-    changelog = "https://..."            # the version link; defaults to the repo's releases
+    changelog = "https://..."            # the version link; defaults to the repo's releases, else none
     install = "brew install app"         # the landing's install line, under the pitch
     nav_group = "Docs"                   # the docs list group of a page without group
     diagrams = "docs/diagrams"           # <stem>-<n>.svg: the n-th mermaid block of <stem>.md
@@ -30,8 +30,10 @@ pages is optional:
     [legal]                              # Privacy, Terms, Imprint, Support. Default: a page of
     privacy = "privacy.html"             # that title, mailto:contact for Support, else
     terms = "https://example.com/legal/terms/"   # owner_url + legal/<name>/ (support/)
+    prefix = "app"                       # link text "app Privacy", for a site with several products
 
-    [[pages]]                            # the first page is index.html, the landing
+    [[pages]]                            # the first page is index.html, the landing; any other
+                                         # out (cli.html) is written as cli/index.html, linked cli/
     source = "README.md"
     out = "index.html"
     title = "app"
@@ -103,9 +105,29 @@ def load(path: Path) -> dict:
                 raise Drift(f"{path}: a page lacks {k!r}")
     if pages[0]["out"] != "index.html":
         raise Drift(f"{path}: the first page must write index.html")
+    for p in pages[1:]:
+        p["out"] = clean(p["out"])
+        if p.get("parent"):
+            p["parent"] = clean(p["parent"])
     if cfg.get("theme", "kandel") not in frame.THEMES:
         raise Drift(f"{path}: theme {cfg['theme']!r} is not one of {', '.join(frame.THEMES)}")
     return cfg
+
+
+def clean(target: str) -> str:
+    """A site-relative page as its clean URL: cli.html and cli/index.html are served as cli/."""
+    if not target or re.match(r"^(https?:|mailto:|#|/)", target):
+        return target
+    path, sep, frag = target.partition("#")
+    if path == "index.html" or not path.endswith(".html"):
+        return target
+    path = path[:-len("index.html")] if path.endswith("/index.html") else path[:-len(".html")] + "/"
+    return path + sep + frag
+
+
+def file_of(out: str) -> str:
+    """The file a page URL is written to: cli/ as cli/index.html."""
+    return out + "index.html" if out.endswith("/") else out
 
 
 def kind_of(i: int, p: dict) -> str:
@@ -149,7 +171,7 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
             groups.append((p["group"], []))
         groups[-1][1].append(p)
     subs = [(p["title"], p["out"]) for i, p in enumerate(pages) if kind_of(i, p) == "sub"]
-    bar = [tuple(b) for b in cfg["bar"]] if "bar" in cfg else ([("Docs", docs[0]["out"])] if docs else []) + subs
+    bar = [(n, clean(t)) for n, t in cfg["bar"]] if "bar" in cfg else ([("Docs", docs[0]["out"])] if docs else []) + subs
     foot = cfg["footer"] if isinstance(cfg.get("footer"), dict) else {}
     blurb = foot.get("blurb") or cfg.get("description") or cfg["name"]
     if isinstance(cfg.get("footer"), str):
@@ -163,11 +185,13 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
             target = f"mailto:{cfg['contact']}"
         if not target and cfg.get("owner_url"):
             target = cfg["owner_url"].rstrip("/") + ("/support/" if n == "Support" else f"/legal/{n.lower()}/")
+        if not target and n == "Terms":
+            continue
         if not target:
             raise Drift(f"[legal] {n.lower()}: no link (set it, or owner_url)")
-        legal[n] = target
+        legal[n] = clean(target)
     if "columns" in foot:
-        columns = [(c["label"], [tuple(x) for x in c.get("links", [])]) for c in foot["columns"]]
+        columns = [(c["label"], [(n, clean(t)) for n, t in c.get("links", [])]) for c in foot["columns"]]
     else:
         product = list(bar) + [(p["title"], p["out"]) for p in pages[1:]
                                if p.get("footer") and p["title"] not in frame.LEGAL]
@@ -180,7 +204,8 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
             columns.append(("Contact", more))
     if len(columns) > 4:
         raise Drift("[footer] columns: up to four before Legal")
-    lic_url = cfg.get("license_url") or (f"{repo}/blob/{branch}/LICENSE" if repo else legal["Terms"])
+    # No licence or changelog to point at: the frame leaves that link out, never a stand-in.
+    lic_url = cfg.get("license_url") or (f"{repo}/blob/{branch}/LICENSE" if repo else "")
     ver = version(cfg, root)
     changelog = cfg.get("changelog") or (f"{repo}/releases" if repo else "")
     site_dir = kit / "site"
@@ -197,8 +222,9 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
         "base": cfg.get("base", f"/{cfg['name']}/"),
         "bar": bar, "docs": docs, "doc_outs": [p["out"] for p in docs], "groups": groups,
         "blurb": blurb, "columns": columns, "legal": legal,
-        "license": (cfg.get("license", "License"), lic_url),
-        "version": (f"{ver}, changelog" if ver else "Changelog", changelog or lic_url),
+        "license": (cfg.get("license", "License"), lic_url) if lic_url else None,
+        "version": (f"{ver}, changelog" if ver else "Changelog", changelog) if changelog else None,
+        "legal_prefix": legal_cfg.get("prefix", ""),
         "csp": meta_policy, "extra_css": ["x.css"] if cfg.get("x_css") else [],
         "theme_js": (site_dir / "theme.js").read_text(), "outline_js": (site_dir / "outline.js").read_text(),
         "lint": lint, "kit": kit, "shas": shas,
@@ -430,7 +456,8 @@ def search_page(site: dict, entries: list[dict]) -> str:
         by.setdefault(e.get("g") or "More", []).append(e)
     for g, es in by.items():
         gid = "g-" + slug(g)
-        li = "".join(f'<li><a href="{html.escape(e["href"])}">{html.escape(e["t"])}</a>'
+        li = "".join(f'<li data-x="{html.escape(" ".join([e["t"], e["line"]] + [h[1] for h in e["h"]]))}">'
+                     f'<a href="{html.escape(e["href"])}">{html.escape(e["t"])}</a>'
                      f'<span>{html.escape(e["line"])}</span></li>' for e in es)
         sections.append(f'<section aria-labelledby="{gid}"><h2 id="{gid}">{html.escape(g)}</h2><ul>{li}</ul></section>')
     body = (f'<h1>Search</h1><p class="lead">Every page of {html.escape(site["name"])}. Type in the bar to search '
@@ -510,10 +537,13 @@ def build(cfg, root, shots, out, kit, convert=True):
         if kind == "landing":
             body = landing(body, cfg)
         full = cfg["name"] if dst == "index.html" else f"{title} · {cfg['name']}"
-        (out / dst).parent.mkdir(parents=True, exist_ok=True)
-        (out / dst).write_text(frame.page(site, p, kind, full, body, up))
-        first = re.search(r"<p>(.*?)</p>", body, re.S)
+        (out / file_of(dst)).parent.mkdir(parents=True, exist_ok=True)
+        (out / file_of(dst)).write_text(frame.page(site, p, kind, full, body, up))
+        # A landing's summary is its pitch, not whatever paragraph follows it (an install line).
+        first = re.search(r'<p class="lead">(.*?)</p>' if kind == "landing" else r"<p>(.*?)</p>", body, re.S)
         line = re.sub(r"\s+", " ", plain(first.group(1))).strip() if first else ""
+        if kind == "landing" and cfg.get("description"):
+            line = cfg["description"]
         entries.append({
             "t": title, "u": site["base"] + ("" if dst == "index.html" else dst),
             **({"g": p["group"]} if kind == "doc" else {}),

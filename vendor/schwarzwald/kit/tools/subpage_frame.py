@@ -99,8 +99,6 @@ def picker() -> str:
 
 
 def footer(site: dict, edit: str, up: str) -> str:
-    lic_t, lic_h = site["license"]
-    ver_t, ver_h = site["version"]
     edit_a = ""
     if edit:
         label = "Edit this page" if "/edit/" in edit else "View page source"
@@ -108,10 +106,12 @@ def footer(site: dict, edit: str, up: str) -> str:
     cols = "".join(
         f'<div class="col"><h2>{E(label)}</h2>' + "".join(f'<a href="{href(t, up)}">{E(n)}</a>' for n, t in links) + "</div>\n"
         for label, links in site["columns"])
-    legal = "".join(f'<a href="{href(site["legal"][n], up)}">{n}</a>\n' for n in LEGAL)
+    pre = E(site["legal_prefix"] + " ") if site.get("legal_prefix") else ""
+    legal = "".join(f'<a href="{href(site["legal"][n], up)}">{pre}{n}</a>\n' for n in LEGAL if site["legal"].get(n))
+    meta = "".join(f'<a class="{c}" href="{href(site[k][1], up)}">{E(site[k][0])}</a>\n'
+                   for c, k in (("license", "license"), ("version", "version")) if site.get(k))
     return (f'<footer><div class="foot">\n<div class="brandcol">\n<a href="{href("", up)}">{E(site["name"])}</a>\n'
-            f'<p>{E(site["blurb"])}</p>\n<a class="license" href="{href(lic_h, up)}">{E(lic_t)}</a>\n'
-            f'<a class="version" href="{href(ver_h, up)}">{E(ver_t)}</a>\n{edit_a}{picker()}\n</div>\n'
+            f'<p>{E(site["blurb"])}</p>\n{meta}{edit_a}{picker()}\n</div>\n'
             f'<nav class="cols" aria-label="Footer">\n{cols}<div class="col legal"><h2>Legal</h2>\n{legal}</div>\n'
             "</nav>\n</div></footer>\n")
 

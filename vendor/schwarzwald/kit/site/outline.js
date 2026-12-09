@@ -189,3 +189,31 @@
     if (!box.contains(e.target)) pop.hidden = true;
   });
 })();
+
+// The search page opened as search/?q=words (the bar's form without script, or a shared link)
+// shows only the pages whose title, summary or headings hold every word.
+(function () {
+  var groups = document.querySelector(".groups");
+  var q = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
+  if (!groups || !q) return;
+  q = decodeURIComponent(q.replace(/\+/g, " "));
+  var input = document.querySelector("search.find input");
+  if (input) input.value = q;
+  var terms = q.toLowerCase().split(/\s+/).filter(Boolean), any = false;
+  Array.prototype.forEach.call(groups.querySelectorAll("section"), function (s) {
+    var shown = 0;
+    Array.prototype.forEach.call(s.querySelectorAll("li"), function (li) {
+      var t = (li.getAttribute("data-x") || li.textContent).toLowerCase();
+      var ok = terms.every(function (w) { return t.indexOf(w) >= 0; });
+      li.hidden = !ok;
+      if (ok) shown++;
+    });
+    s.hidden = !shown;
+    if (shown) any = true;
+  });
+  if (!any) {
+    var p = document.createElement("p");
+    p.textContent = "No match";
+    groups.appendChild(p);
+  }
+})();

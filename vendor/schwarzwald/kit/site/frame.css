@@ -206,6 +206,8 @@ figure.shot label{display:block;cursor:zoom-in}
 figure.shot img{display:block;border:var(--border);border-radius:var(--radius)}
 figure.shot figcaption,figure figcaption{margin-top:var(--space-2);font-size:var(--text-xs);
 color:var(--muted)}
+/* A figure or a row of shots ends its block: the next paragraph keeps a gap. */
+:is(figure,.shots)+p{margin-top:var(--space-6)}
 .zoom{position:absolute;opacity:0;pointer-events:none}
 .zoom:focus-visible+label{outline:2px solid var(--active);outline-offset:2px}
 .zoom:checked+label{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
@@ -234,6 +236,7 @@ border-radius:var(--radius);background:var(--bg);color:var(--fg);font:var(--text
 .groups li{line-height:var(--leading-tight)}
 .groups li+li{margin-top:var(--space-5)}
 .groups li a{font-weight:600}
+.groups [hidden]{display:none}
 .groups li span{display:block;margin-top:var(--space-1);color:var(--muted);
 font-size:var(--text-sm)}
 @media (min-width:641px){

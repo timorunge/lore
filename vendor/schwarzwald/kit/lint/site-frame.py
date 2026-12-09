@@ -4,7 +4,7 @@
 Reads the built site (`[frame] html`, a folder of .html) against the kit's site part (`[frame]
 site`). A page fails on:
   1. Frame structure missing or extra: the skip link, bar, frame, main and footer (brand column,
-     link columns, Legal last with Privacy, Terms, Imprint and Support), and per page kind (`<body data-kind>`:
+     link columns, Legal last with Privacy, Imprint and Support, Terms optional), and per page kind (`<body data-kind>`:
      doc, list, plain, sub, landing) the docs list, menus, outline rail and pager, each where the
      contract puts it and only once.
   2. A class the contract does not list for that kind. The escape is `<section class="x-...">`
@@ -62,6 +62,8 @@ INLINE = {"a", "code", "em", "strong", "abbr", "kbd", "br", "span"}
 SCHEMES = {"(prefers-color-scheme:dark)", "(prefers-color-scheme:light)"}
 THEMES = ("kandel", "elz", "hochburg", "schauinsland")
 LEGAL = ("Privacy", "Terms", "Imprint", "Support")
+# Terms is optional like the licence: a quiet site before launch offers nothing to agree to.
+OPTIONAL_LEGAL = {"Terms"}
 STYLESHEETS = ("frame.css", "landing.css")
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 HEX = re.compile(r"(?<![\w&-])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b", re.I)
@@ -370,8 +372,11 @@ def footer_problems(footer: Node | None) -> list[str]:
         return ["nav.cols holds something other than div.col, each led by an h2"]
     if "legal" not in cols[-1].classes:
         return ["the last footer column is not div.col.legal"]
-    names = {a.text.strip() for a in cols[-1].find("a")}
-    out = [f"the Legal column has no {n} link" for n in LEGAL if n not in names]
+    # A site hosting several products' policies may name the product first ("app Privacy").
+    names = {re.sub(r"^\S+ (?=(?:" + "|".join(LEGAL) + r")$)", "", a.text.strip()) for a in cols[-1].find("a")}
+    out = [f"the Legal column has no {n} link" for n in LEGAL if n not in names and n not in OPTIONAL_LEGAL]
+    # An optional link is left out, never renamed: each link reads as one of the four.
+    out += [f"the Legal link {n!r} is none of {', '.join(LEGAL)}" for n in sorted(names - set(LEGAL))]
     # Support is a page or a mailto: link, the product's choice, but always a real target.
     return out + [f"the Legal link {a.text.strip()!r} has no href" for a in cols[-1].find("a")
                   if not a.attrs.get("href", "").strip() or a.attrs["href"].strip() == "#"]
