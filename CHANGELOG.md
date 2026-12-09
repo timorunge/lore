@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Exec sources run in `base_dir` (the config file's directory by default),
+  and a relative exec `dir` resolves from it, as documented, not from the
+  directory lore starts in. To run a command elsewhere, set `dir` to an
+  absolute path
+- `lore maintain clean --help` lists the `logs` scope
 - Windows debug and test builds build without the `LNK4098: defaultlib
   'MSVCRTD' conflicts` warning: the bundled tesseract/leptonica build now uses the
   release C runtime, matching Rust

@@ -283,7 +283,7 @@ case-insensitive, then substring.
 <!-- BEGIN GENERATED: params-lore_search -->
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `query` | string | required | Free-text search query. Supports English stemming. |
+| `query` | string | required | Free-text search query, stemmed in the store's language. |
 | `limit` | integer | required | Maximum number of items to return (minimum 1, maximum 500). |
 | `offset` | integer | required | Number of items to skip before returning results. |
 | `source` | any | - | Filter by source path (substring match, case-sensitive). |

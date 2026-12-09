@@ -45,7 +45,7 @@ impl LoreServer {
         }
     }
 
-    /// Full-text BM25 search with English stemming
+    /// Full-text BM25 search, stemmed in the store's language
     /// ("install" matches "installed", "installer").
     ///
     /// `total` reflects index-level matches; source filter and `max_per_source`

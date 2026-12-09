@@ -478,7 +478,7 @@ pub enum MaintainAction {
     /// Clear cached downloads, git repos, or temporary files
     #[cfg(feature = "ingest")]
     Clean {
-        /// What to clear: all, http, repos, archives, or tmp (default: all)
+        /// What to clear: all, http, repos, archives, tmp, or logs (default: all)
         #[arg(default_value = "all", hide_default_value = true)]
         scope: CacheScope,
     },

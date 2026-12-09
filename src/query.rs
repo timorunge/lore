@@ -66,7 +66,7 @@ impl<'de> serde::Deserialize<'de> for Pagination {
 /// Arguments for a full-text search query with optional filters and pagination.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct SearchArgs {
-    /// Free-text search query. Supports English stemming.
+    /// Free-text search query, stemmed in the store's language.
     pub query: String,
     #[serde(flatten)]
     pub pagination: Pagination,

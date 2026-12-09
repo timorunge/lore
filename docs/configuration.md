@@ -817,15 +817,15 @@ scores:
 `base_dir` sets where local `path` sources resolve from. It is itself
 relative to the config file's directory, and defaults to `.`:
 
-| Value | Local source paths resolve from |
+| Value | Local source paths and exec commands resolve from |
 | --- | --- |
 | *(omitted)* | The config file's directory |
 | `..` | Its parent, the project root when the config is in `.lore/` |
 | `/absolute/path` | That directory |
 
-`base_dir` affects local `path` sources only. `store.path` always resolves
-from the config file's directory. Exec commands run in the directory you
-start lore from, and a relative exec `dir` resolves from there too.
+`base_dir` affects local `path` sources and exec sources: commands run in
+`base_dir`, and a relative exec `dir` resolves from it. `store.path` always
+resolves from the config file's directory.
 
 Local paths, `maildir` paths, `store.path`, `base_dir`, and exec `dir`
 expand `~` to your home directory and `$VAR` or `${VAR}` to environment

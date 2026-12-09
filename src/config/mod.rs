@@ -123,6 +123,22 @@ impl IngestConfig {
                     }
                 }
             }
+            if let SourceConfig::Exec(s) = source {
+                // Commands run in base_dir unless `dir` says otherwise; a relative `dir` is
+                // relative to base_dir, like local source paths, never to the shell's cwd.
+                let dir = s.dir.as_deref().map_or_else(|| ".".to_owned(), expand_path);
+                let path = Path::new(&dir);
+                let resolved = if path.is_relative() {
+                    root_path.join(path)
+                } else {
+                    path.to_owned()
+                };
+                s.dir = Some(
+                    util::normalize_path(&resolved)
+                        .to_string_lossy()
+                        .into_owned(),
+                );
+            }
             if let Some(map) = source.headers_mut() {
                 for val in map.values_mut() {
                     *val = replace_env_vars(val, false, Some("LORE_"), None).into_owned();
@@ -607,6 +623,35 @@ processing:
             Validate::validate(&cfg).is_err(),
             "StoreConfig with writer_heap_mb=0 should fail Validate::validate"
         );
+    }
+
+    #[test]
+    fn exec_dir_resolves_against_base_dir() {
+        let tmp = tempfile::tempdir().unwrap();
+        let config_path = tmp.path().join("lore.yaml");
+        let cases = [
+            ("sources:\n  - exec: ['true']\n", tmp.path().to_path_buf()),
+            (
+                "sources:\n  - exec: ['true']\n    dir: scripts\n",
+                tmp.path().join("scripts"),
+            ),
+            (
+                "base_dir: sub\nsources:\n  - exec: ['true']\n",
+                tmp.path().join("sub"),
+            ),
+        ];
+        for (yaml, want) in cases {
+            std::fs::write(&config_path, yaml).unwrap();
+            let cfg = IngestConfig::from_yaml(&config_path).unwrap();
+            let SourceConfig::Exec(s) = &cfg.sources[0] else {
+                panic!("expected Exec source");
+            };
+            assert_eq!(
+                s.dir.as_deref().map(PathBuf::from),
+                Some(util::normalize_path(&want)),
+                "{yaml}"
+            );
+        }
     }
 
     #[test]

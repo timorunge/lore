@@ -31,7 +31,7 @@ The knowledge base is organized as: topics > documents > chunks.
 
 ## How to search effectively
 - Start with lore_info for an overview of topics, document count, and languages.
-- Full-text BM25 search with English stemming: \"install\" matches \"installed\", \"installer\".
+- Full-text BM25 search, stemmed in the store's language (English by default): \"install\" matches \"installed\", \"installer\".
 - Use lore_search for exploratory queries; lore_read_topic for systematic topic coverage (paginate with offset for large topics).
 - Narrow results with: topic, author, lang, source, origin, kind, format, max_per_source.
 - Sort with: sort (score/source/topic for search; name/chunks/words for topics; source/topic/title/author/chunks/words/quality for docs), reverse.
