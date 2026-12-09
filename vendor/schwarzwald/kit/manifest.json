@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "schwarzwald": "26a29b03c0659c1f276a84c29df7daced84b859a",
-  "dirty": true,
-  "date": "2026-12-09T03:44:53Z",
+  "schwarzwald": "3c1e06894f9dd315965bf54c8acfb76272148516",
+  "dirty": false,
+  "date": "2026-12-09T03:52:25Z",
   "items": [
     "lint-run",
     "rules",
@@ -20,7 +20,7 @@
     "tools"
   ],
   "files": {
-    "README.md": "c19d9bf3bf3cb6493dc09566b526397eb55d734e603c5f79a490e95662b76ae7",
+    "README.md": "b09b3a5663d87de911d175f02ff4c0905125b8064b9c8cd5df5e0690474d1d74",
     "check.py": "f2010c9104de3029c23dbee64dc417efbd1ec27ddcbe9f158f118263657c6947",
     "configs/cliff-base.toml": "af6d61d5605368953ec077c37cd66b6670cd54ae8dbfb7681a2e33c2cf71d4cf",
     "configs/clippy-base.toml": "e2d4a22a5fbdab27da1188a8a664eefc40134d12f1d56cbe4af0a45936c2b77a",
@@ -700,7 +700,7 @@
     "rules/deny.toml": "23d5b06ab976d0ac310af02689174f72bdd4c9d0337a4ed4428e35fb07ca9a6b",
     "rules/rules.md": "7a42e73333fd46a7873fe680d4adbe7d3e660f46aba0db7fc45d354afd5618ee",
     "site/csp.txt": "c70e164e45b268647d4a93fe1059c5244c75c440d4fcb585b2e792c019116e87",
-    "site/frame.css": "a21ef8ef3feaecbf3bf09f0822a7de5ea31e061339bbbdbec551b97b9063af96",
+    "site/frame.css": "0f1ea04d00d25784e983536dc95796119d3d70f903c1419b7832864938a7498d",
     "site/landing.css": "77ac14aec8e706063d51f73f02334e015b22bed101ee69e33df4b42dd4604e7e",
     "site/outline.js": "1f31be39ebb05ca223981b8a4735dcc4d0fffb7a8a06bffe0e6556b484fa4b32",
     "site/outline.sha256": "468b45abccc1f3429dbaa887804f2f08659c1721d03aba0786f5c6e4a33b9b76",

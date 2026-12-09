@@ -156,7 +156,8 @@ main td:first-child{font-weight:600}
 main td[data-label]:not(:first-child)::before{content:attr(data-label) ": ";font-weight:600}}
 main img,main svg{max-width:100%;height:auto}
 /* Themed images: one img per theme, data-theme on each; the one matching <html> shows. */
-img[data-theme]{display:none}
+/* :root lifts the hiding rule over a component's own img{display:block} (.shots img). */
+:root img[data-theme]{display:none}
 :root[data-theme=kandel] img[data-theme=kandel],:root[data-theme=elz] img[data-theme=elz],
 :root[data-theme=hochburg] img[data-theme=hochburg],
 :root[data-theme=schauinsland] img[data-theme=schauinsland]{display:block}
