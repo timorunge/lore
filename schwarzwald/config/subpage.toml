@@ -21,7 +21,7 @@ columns = [
 
 [legal]
 privacy = "https://timorunge.com/legal/privacy/"
-terms = "https://github.com/timorunge/lore/blob/main/LICENSE"
+terms = "https://timorunge.com/legal/terms/"
 imprint = "https://timorunge.com/legal/imprint/"
 support = "https://github.com/timorunge/lore/issues"
 
