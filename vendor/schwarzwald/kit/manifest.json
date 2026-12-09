@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "schwarzwald": "aed49c8bfadd1ce81a90e7008506af3a3de354ff",
+  "schwarzwald": "eee98bb23d93ce868a77c137e8ba1fcb3001d9a0",
   "dirty": false,
-  "date": "2026-12-09T11:32:53Z",
+  "date": "2026-12-09T12:38:14Z",
   "items": [
     "lint-run",
     "rules",
@@ -23,7 +23,7 @@
     "tools"
   ],
   "files": {
-    "README.md": "5ee8b186e3c9fa2def25bd5b46731366059b66f599ecd9027f841cd8674cd68f",
+    "README.md": "2940f9ba59757afcd1c3e666410a032931b39bbf44e967bd3c46d61bcc9f9f4d",
     "check.py": "f2010c9104de3029c23dbee64dc417efbd1ec27ddcbe9f158f118263657c6947",
     "configs/cliff-base.toml": "af6d61d5605368953ec077c37cd66b6670cd54ae8dbfb7681a2e33c2cf71d4cf",
     "configs/clippy-base.toml": "e2d4a22a5fbdab27da1188a8a664eefc40134d12f1d56cbe4af0a45936c2b77a",
@@ -952,7 +952,7 @@
     "lint/shortcut-switch.py": "40b4c9ce172d5c4fe4ff07d35fa9bcc638f7a61bd4cf138e16c9386470ddcfe2",
     "lint/site-frame.py": "3efa4bea3a4323309791381a63d8e9b07b7d2a486fac0a0c1321e7ea9d519c22",
     "rules/deny.toml": "23d5b06ab976d0ac310af02689174f72bdd4c9d0337a4ed4428e35fb07ca9a6b",
-    "rules/rules.md": "7a42e73333fd46a7873fe680d4adbe7d3e660f46aba0db7fc45d354afd5618ee",
+    "rules/rules.md": "01ddae28044ee575c7fe3a5253f04044cd03b11d4ecd4a874922e12e33ac697f",
     "site/csp.txt": "c70e164e45b268647d4a93fe1059c5244c75c440d4fcb585b2e792c019116e87",
     "site/frame.css": "57ff575ec0590d5cb9e9c8c736c15d0cf8791cfbf170552f1310c99ffa077c94",
     "site/landing.css": "5e143f515f5c296febeca85a6a8a151be25d0b2ddace78d1fdf75ba77a81975a",

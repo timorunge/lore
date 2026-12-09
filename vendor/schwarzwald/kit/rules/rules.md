@@ -77,6 +77,14 @@ belong.
   stack onto main, gates it and lands what is green. It may gate small
   file-disjoint stacks together, and it decides whether a red is the stack, a
   known flake or main.
+- Agents settle work on the board. A report gets its verdict from an agent that
+  did not write it (`thread verdict`: accept closes the row, send-back returns
+  it with a concrete reason), after checking the evidence against the row's
+  acceptance standard: its check lines, the diff on main, the shots. Whoever
+  holds a row closes it once it carries an accept verdict. Only what needs a
+  person goes to the owner: steps on a physical device, product or taste
+  decisions, a judge that names the owner. Keep that share small and batch it
+  into one short ask per project.
 - At most six pieces of feature work at once, plus the runner. Above load 60 the
   cap is four. Above 100 nothing new starts until running work finishes.
 - Clones: `<repo>/.wt/<label>`, one per piece of work, made by `clone.sh` (a
@@ -88,7 +96,14 @@ belong.
   into it, and only its runner builds: a new test binary path pays the macOS
   first-run scan, and one target per clone costs the disk.
 - Scratch (logs, probes, notes) goes in the session's scratch directory, never
-  `/tmp` and never in a clone's tracked tree.
+  `/tmp` and never in a clone's tracked tree. Scratch is disposable: idle
+  entries go to the Trash after 7 days (the kit's scratch prune, the one place
+  the Trash is used), so no prompt, rule or row points into it.
+- What must outlive a session goes to git or the board, never to scratch:
+  prompts, skills and rules live in the kit's `internal/harness/` and are linked
+  into the harness home by the kit; a handover is the note on the
+  role's resume-state row, updated at each checkpoint; a question for the owner
+  is an ask on its row. No handover or owner-list files.
 - Before anything destructive: `git bundle create --all` into
   `~/Backups/<project>-backups/<what>-<yyyymmdd-hhmm>/`.
 - Removing: `tools/bin.sh PATH`, never `rm -rf` and never `~/.Trash`, which
