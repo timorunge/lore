@@ -1,0 +1,311 @@
+/* The shared site frame: bar, docs list, text, "On this page" rail and footer on one grid, so
+   the text never moves between pages. Every value is a token of site/tokens/<theme>.css; a
+   product adds content and a theme, never a rule here. contract/frame.md is the DOM it styles.
+   Below 1280 px the docs list folds into the bar's Docs menu, below 1000 px the rail folds
+   into an "On this page" menu above the text. */
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+/* An anchor lands below the sticky bar, not under it. */
+[id]{scroll-margin-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:var(--text-md)/var(--leading) var(--sans)}
+a{color:var(--accent-ink);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+main:focus{outline:none}
+.skip{position:absolute;left:var(--space-2);top:-100px;padding:var(--space-2) var(--space-3);
+background:var(--bg);border:var(--border);border-radius:var(--radius);z-index:50}
+.skip:focus{top:var(--space-2)}
+
+/* Type: one scale. Titles are serif at every level, labels are mono caps. */
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:var(--leading-tight);
+letter-spacing:-.01em;overflow-wrap:break-word}
+h1{font-size:clamp(2rem,3.2vw,2.5rem);margin:0 0 var(--space-4);text-wrap:balance}
+h2{font-size:var(--text-xl);margin:var(--space-16) 0 var(--space-3)}
+h3{font-size:var(--text-lg);margin:var(--space-8) 0 var(--space-2)}
+p,ul,ol,pre,table,blockquote{margin:0 0 var(--space-4)}
+.lead{font-size:var(--text-lg);color:var(--muted);margin:0 0 var(--space-8)}
+.kicker,.outline h2,.docnav h2,.groups h2{display:flex;align-items:center;gap:var(--space-3);
+margin:0 0 var(--space-3);font:400 var(--text-2xs)/var(--leading-tight) var(--mono);
+text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.outline h2::after,.docnav h2::after{content:"";flex:1;border-top:var(--border)}
+
+/* The bar: a hairline under it on every page, on top while the page scrolls. Links are quiet,
+   the current section is the text colour over an accent underline. */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:var(--border);
+container:bar/inline-size}
+.bar{position:relative;max-width:1312px;margin:0 auto;height:56px;padding:0 var(--space-6);
+display:flex;align-items:center;gap:var(--space-5)}
+.top a{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;
+color:var(--muted);font-size:var(--text-base);font-weight:600;text-decoration:none}
+.top a:hover{color:var(--fg)}
+.top a[aria-current]{color:var(--fg);text-decoration:underline 2px var(--accent);
+text-underline-offset:6px}
+.top .brand{margin-right:auto;color:var(--fg);font-family:var(--serif);font-size:var(--text-lg)}
+.top svg{flex:none;fill:currentColor}
+/* The source link is its icon alone, labelled by aria-label; its tap target is 44 px. */
+.top .gh{justify-content:center;min-width:44px}
+
+/* The frame. */
+.frame{max-width:1312px;margin:0 auto;padding:0 var(--space-6);display:grid;
+grid-template-columns:168px minmax(0,1fr) 208px;gap:0 var(--space-8);align-items:start}
+.frame>main{grid-column:2;min-width:0;padding:var(--space-8) 0 0}
+.frame>.docnav{grid-column:1;grid-row:1}
+.frame>.rail{grid-column:3;grid-row:1}
+.frame>footer{grid-column:2}
+.docnav,.rail{position:sticky;top:72px;margin-top:var(--space-8);
+max-height:calc(100vh - 88px);overflow:auto}
+.docnav ol,.outline ol,.pop ol{list-style:none;margin:0;padding:0}
+.docnav h3,.pop h3{margin:var(--space-3) 0 var(--space-1);padding:0 var(--space-3);
+font:600 var(--text-xs)/var(--leading-tight) var(--sans);color:var(--muted)}
+.docnav h3:first-of-type,.pop h3:first-child{margin-top:0}
+/* The group holding the current page: its label in the text colour (the generator sets .on). */
+.docnav h3.on{color:var(--fg)}
+/* The side rail and the outline rail mark their place the same way: a hairline down the left,
+   the current entry in the text colour over an accent edge. */
+.docnav a,.rail a{display:block;padding:4px var(--space-3);border-left:2px solid var(--line);
+color:var(--muted);font-size:var(--text-sm);text-decoration:none;overflow-wrap:anywhere}
+.docnav a:hover,.rail a:hover{color:var(--fg)}
+/* A third level: a nested list under its parent entry, indented, never folded. */
+.docnav ol ol a,.pop ol ol a{padding-left:var(--space-6)}
+.docnav a[aria-current],.rail a.on,.rail a[aria-current=location]{color:var(--fg);
+font-weight:600;border-left-color:var(--accent)}
+.menus,.top .docsmenu{display:none}
+/* A page with no rail beside it (the landing, a list, a legal page) is one centred column. */
+.frame:not(:has(>.docnav,>.rail)){display:block;max-width:calc(760px + 2*var(--space-6))}
+@media (max-width:1279px){
+.frame{grid-template-columns:minmax(0,1fr) 208px}
+.frame>main,.frame>footer{grid-column:1}
+.frame>.rail{grid-column:2}
+.frame>.docnav{display:none}
+.frame:not(:has(>.rail)){display:block;max-width:calc(760px + 2*var(--space-6))}
+.top .docsmenu{display:block}
+[data-kind=doc] .top .brand,[data-kind=doc] .bar>a:not(.gh){display:none}}
+/* On a phone every page folds its bar links into the menu: the bar is the menu (the product
+   name, so it shows once), search and the source link. */
+@media (max-width:640px){
+.top .docsmenu{display:block}
+.top .brand,.bar>a:not(.gh){display:none}}
+@media (max-width:999px){
+.frame{display:block;max-width:calc(760px + 2*var(--space-6))}
+.frame>.rail{display:none}
+.menus{display:flex;margin:0 0 var(--space-4) calc(-1*var(--space-2))}
+.frame>main{padding-top:var(--space-4)}}
+
+/* The folded lists: native details, so they open without script. Each summary is 44 px tall
+   to tap, and its list opens as a panel over the page: nothing moves. A closed details has
+   no box for its list at all, or the list would scroll sideways unseen. */
+.menu{position:relative}
+.menu>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-2);
+border-radius:var(--radius);color:var(--muted);cursor:pointer;list-style:none;
+font:400 var(--text-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary::after{content:"";width:6px;height:6px;margin-left:var(--space-2);
+border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.menu[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.menu>summary:hover,.menu[open]>summary{color:var(--fg)}
+.menu:not([open])>.pop{display:none}
+.menus{position:relative}
+.menus>.menu,.top .docsmenu{position:static}
+.top .docsmenu>summary{padding:0;color:var(--fg);font:600 var(--text-lg)/1 var(--serif);
+text-transform:none;letter-spacing:0}
+/* Every panel stays inside the viewport: never wider than it less a gutter each side. */
+.pop{position:absolute;left:0;top:calc(100% + var(--space-1));z-index:20;
+width:min(320px,100%);max-width:calc(100vw - 2*var(--space-6));max-height:60vh;overflow:auto;padding:var(--space-2);
+background:var(--bg);border:var(--border);border-radius:var(--radius);font-size:var(--text-sm)}
+.top .docsmenu{margin-right:auto}
+.top .docsmenu .pop{left:var(--space-6);top:calc(100% - var(--space-1));
+width:min(320px,calc(100% - 2*var(--space-6)))}
+.pop a,.top .pop a{display:block;min-height:0;padding:6px var(--space-3);
+border-radius:var(--radius);color:var(--fg);font-size:var(--text-sm);font-weight:400;
+text-decoration:none;overflow-wrap:anywhere}
+.pop a:hover,.pop a[aria-current]{text-decoration:underline 2px var(--accent);
+text-underline-offset:4px}
+.pop a[aria-current]{font-weight:600}
+
+/* Text. */
+blockquote{padding:0 var(--space-4);border-left:2px solid var(--line);color:var(--muted)}
+hr{border:0;border-top:var(--border);margin:var(--space-8) 0}
+pre,code,kbd{font-family:var(--mono);font-size:var(--text-sm)}
+pre{border:var(--border);border-radius:var(--radius);padding:var(--space-3) var(--space-4);
+overflow-x:auto;max-width:100%;white-space:pre;font-variant-ligatures:none}
+:not(pre)>code{padding:0 var(--space-1);border:var(--border);border-radius:var(--radius);
+overflow-wrap:anywhere}
+.hl-keyword{color:var(--hl-keyword)}
+.hl-string{color:var(--hl-string)}
+.hl-constant{color:var(--hl-constant)}
+.hl-entity{color:var(--hl-entity)}
+.hl-tag{color:var(--hl-tag)}
+.hl-param{color:var(--hl-param)}
+.hl-comment{color:var(--hl-comment);font-style:italic}
+/* A wide table scrolls inside its own box, never the page. */
+main table{display:block;width:max-content;max-width:100%;overflow-x:auto;
+border-collapse:collapse;font-size:var(--text-sm)}
+main th,main td{padding:6px var(--space-3);vertical-align:top;text-align:left}
+main th{font-weight:600;border-bottom:2px solid var(--line)}
+main td{border-bottom:var(--border)}
+main td code,main th code{overflow-wrap:normal;white-space:nowrap}
+/* A long token in a cell breaks rather than widening the table past its box. */
+main td code.wrap,main td pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){
+main table{width:auto}
+main thead{display:none}
+main tbody,main tr,main td{display:block}
+main tr+tr{margin-top:var(--space-4)}
+main td{border:0;padding:0 0 2px}
+main td:first-child{font-weight:600}
+main td[data-label]:not(:first-child)::before{content:attr(data-label) ": ";font-weight:600}}
+main img,main svg{max-width:100%;height:auto}
+/* Themed images: one img per theme, data-theme on each; the one matching <html> shows. */
+img[data-theme]{display:none}
+:root[data-theme=kandel] img[data-theme=kandel],:root[data-theme=elz] img[data-theme=elz],
+:root[data-theme=hochburg] img[data-theme=hochburg],
+:root[data-theme=schauinsland] img[data-theme=schauinsland]{display:block}
+
+/* Callouts: aside.note|tip|caution|danger, a left edge in its colour, no fill. */
+aside.note,aside.tip,aside.caution,aside.danger{margin:0 0 var(--space-4);
+padding:var(--space-1) var(--space-4);border-left:2px solid var(--c)}
+aside.note{--c:var(--note)}aside.tip{--c:var(--tip)}
+aside.caution{--c:var(--caution)}aside.danger{--c:var(--danger)}
+aside .label{margin:0 0 var(--space-1);color:var(--c);
+font:600 var(--text-2xs)/var(--leading-tight) var(--mono);letter-spacing:.12em;
+text-transform:uppercase}
+aside>:last-child{margin-bottom:0}
+/* Code with a caption: the file name or what it runs, above the block. No window chrome. */
+figure.code{margin:0 0 var(--space-4)}
+figure.code figcaption{margin:0 0 var(--space-1);color:var(--muted);
+font:400 var(--text-xs)/var(--leading-tight) var(--mono)}
+figure.code pre{margin:0}
+pre i{font-style:normal;color:var(--muted);user-select:none}
+/* The copy button the script adds: quiet, top right, seen on hover or focus. */
+main pre{position:relative}
+pre .copy{position:absolute;top:var(--space-1);right:var(--space-1);min-height:28px;
+padding:0 var(--space-2);border:var(--border);border-radius:var(--radius);background:var(--bg);
+color:var(--muted);font:400 var(--text-2xs)/1 var(--mono);text-transform:uppercase;
+letter-spacing:.12em;cursor:pointer;opacity:0}
+pre:hover .copy,pre .copy:focus-visible{opacity:1}
+pre .copy:hover{color:var(--fg);border-color:var(--accent)}
+/* A diagram scrolls inside its own box; the generator sets width and viewBox. */
+.diagram{margin:0 0 var(--space-4);overflow-x:auto}
+.diagram svg{display:block;max-width:none;font:16px arial,sans-serif}
+/* The drawing takes the page's colours from the tokens (the build strips mermaid's own styling).
+   The font stays the one mermaid measured its labels in: a wider face clips them. */
+.diagram svg :is(rect,polygon,circle,ellipse){fill:var(--bg);stroke:var(--line);stroke-width:1.5px}
+.diagram svg path{fill:none;stroke:var(--muted);stroke-width:1.5px}
+.diagram svg line{stroke:var(--line)}
+.diagram svg marker :is(path,polygon){fill:var(--muted);stroke:none}
+.diagram svg :is(text,tspan){fill:var(--fg);stroke:none}
+/* Labels are HTML in a foreignObject, laid out as mermaid measured them: no text margins. */
+.diagram svg foreignObject{color:var(--fg);overflow:visible}
+.diagram svg foreignObject :is(div,span,p){margin:0;line-height:1.5;text-align:center}
+.diagram svg foreignObject div{width:100%}
+/* A themed image may be a picture whose source picks the dark variant; the img carries the theme. */
+picture:has(>img[data-theme]){display:contents}
+/* A screenshot that zooms with no script: the checkbox before it, its label the image. */
+figure.shot{margin:var(--space-6) 0}
+figure.shot label{display:block;cursor:zoom-in}
+figure.shot img{display:block;border:var(--border);border-radius:var(--radius)}
+figure.shot figcaption,figure figcaption{margin-top:var(--space-2);font-size:var(--text-xs);
+color:var(--muted)}
+.zoom{position:absolute;opacity:0;pointer-events:none}
+.zoom:focus-visible+label{outline:2px solid var(--active);outline-offset:2px}
+.zoom:checked+label{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+padding:var(--space-6);background:var(--bg);cursor:zoom-out}
+.zoom:checked+label img{max-width:100%;max-height:100%;width:auto;height:auto}
+
+/* Search in the bar: a quiet field; the hits open as a panel under it, over the page. */
+.find{position:relative}
+.find form{margin:0}
+.find input{width:160px;min-height:32px;padding:0 var(--space-2);border:var(--border);
+border-radius:var(--radius);background:var(--bg);color:var(--fg);font:var(--text-sm) var(--sans)}
+.find input:focus{border-color:var(--accent)}
+.find .hits{left:auto;right:0;width:min(360px,calc(100vw - 2*var(--space-6)))}
+.find .hits[hidden]{display:none}
+.find .hits a span{display:block;color:var(--muted);font-size:var(--text-xs)}
+.find .hits p{margin:var(--space-2) var(--space-3);color:var(--muted)}
+/* On a phone the hits hang from the bar, a gutter in from each edge, not from the narrow field
+   (which would push them off the left edge). */
+@media (max-width:640px){.find input{width:112px}
+.find{position:static}
+.find .hits{left:var(--space-6);right:var(--space-6);width:auto}}
+
+/* A list page: a group label, then each entry as its title and one muted line. */
+.groups section+section{margin-top:var(--space-8)}
+.groups ul{list-style:none;margin:0;padding:0}
+.groups li{line-height:var(--leading-tight)}
+.groups li+li{margin-top:var(--space-5)}
+.groups li a{font-weight:600}
+.groups li span{display:block;margin-top:var(--space-1);color:var(--muted);
+font-size:var(--text-sm)}
+@media (min-width:641px){
+.groups section{display:grid;grid-template-columns:136px minmax(0,1fr);gap:0 var(--space-6)}
+.groups h2{margin:0;align-self:start}}
+
+/* Previous and next at the end of a docs page: a bordered block each. */
+.pager{display:flex;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-16)}
+.pager a{display:flex;flex-direction:column;gap:var(--space-1);flex:0 1 48%;
+padding:var(--space-3) var(--space-4);border:var(--border);border-radius:var(--radius);
+color:var(--fg);text-decoration:none;font-weight:600}
+.pager a:hover{border-color:var(--accent)}
+.pager a span{font:400 var(--text-2xs)/var(--leading-tight) var(--mono);
+text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.pager .next{margin-left:auto;text-align:right}
+@media (max-width:640px){.pager{flex-direction:column}.pager a{flex:none}
+.pager .next{margin-left:0}}
+
+/* The footer: a brand column (name, one line, licence, version) and the link columns beside
+   it, each under a mono caps label, the legal one last. Quiet: muted links, no underline until
+   hover. The columns stay side by side and wrap under the brand together. */
+footer{margin:var(--space-16) 0 0;padding:var(--space-12) 0 var(--space-16);
+border-top:var(--border)}
+.foot{display:flex;flex-wrap:wrap;gap:var(--space-10);align-items:flex-start}
+/* The brand column: name and line on their own rows, then licence, version and the picker in
+   one row, so the picker's panel opens over the line above and never hides the version. */
+.brandcol{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);margin-right:auto;
+max-width:280px}
+.brandcol>a:first-child,.brandcol p{flex-basis:100%}
+.brandcol>a:first-child{color:var(--fg);font:600 var(--text-lg)/var(--leading-tight) var(--serif);
+text-decoration:none}
+.brandcol p{margin:var(--space-3) 0 var(--space-2);color:var(--muted);font-size:var(--text-sm)}
+.brandcol .license,.brandcol .version,.brandcol .edit{display:inline-flex;align-items:center;
+min-height:24px;color:var(--muted);font:400 var(--text-xs)/1 var(--mono);text-decoration:none}
+.brandcol .edit{order:2;flex-basis:100%}
+.cols{display:grid;grid-auto-flow:column;gap:var(--space-10)}
+.col{display:flex;flex-direction:column;gap:var(--space-3)}
+.col h2{margin:0 0 var(--space-1);font:400 var(--text-2xs)/var(--leading-tight) var(--mono);
+letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.col a,.brandcol a{display:inline-flex;align-items:center;min-height:24px;color:var(--muted);
+font-size:var(--text-sm);text-decoration:none}
+.legal a{font-size:var(--text-xs)}
+/* The theme picker: four dots in the brand column; its panel opens upward, over the page.
+   Hidden (the hidden attribute) until the script runs. */
+.theme{order:1}
+.theme[hidden]{display:none}
+.theme>summary{min-width:44px;padding:0;justify-content:flex-start}
+.theme>summary::after{display:none}
+.dots{display:grid;grid-template-columns:repeat(2,6px);gap:2px}
+.dots i{width:6px;height:6px;border-radius:50%}
+.dots i:nth-child(1){background:var(--sw-kandel)}.dots i:nth-child(2){background:var(--sw-elz)}
+.dots i:nth-child(3){background:var(--sw-hochburg)}
+.dots i:nth-child(4){background:var(--sw-schauinsland)}
+.theme .pop{top:auto;bottom:calc(100% + var(--space-1));left:auto;right:0;width:auto;display:flex;
+gap:var(--space-1);padding:var(--space-1)}
+.theme button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;
+border-radius:var(--radius);background:none;cursor:pointer}
+.theme .sw{width:20px;height:20px;border-radius:50%;border:var(--border);
+background:linear-gradient(135deg,var(--b) 50%,var(--c) 50%)}
+.theme [data-pick=kandel]{--c:var(--sw-kandel);--b:var(--sw-kandel-bg)}
+.theme [data-pick=elz]{--c:var(--sw-elz);--b:var(--sw-elz-bg)}
+.theme [data-pick=hochburg]{--c:var(--sw-hochburg);--b:var(--sw-hochburg-bg)}
+.theme [data-pick=schauinsland]{--c:var(--sw-schauinsland);--b:var(--sw-schauinsland-bg)}
+.theme [aria-pressed=true]{outline:2px solid var(--accent)}
+/* On a phone the picker sits near the left edge: its panel opens rightward from the brand
+   column, so it cannot run off the left. */
+@media (max-width:640px){.brandcol{position:relative}.theme{position:static}
+.theme .pop{left:0;right:auto}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+footer a:hover{color:var(--fg)}
+@media (max-width:640px){
+.cols{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;
+gap:var(--space-8) var(--space-6)}}
+@media (max-width:399px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media print{.top,.docnav,.rail,.menus,.pager{display:none!important}}

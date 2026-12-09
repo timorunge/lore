@@ -101,6 +101,11 @@ def run_case(rule: str, case: Path, product: Path | None) -> int:
             git(root, "rm", "-q", "--cached", "deep-stray.marker")
             (root / ".agents/skills/new-skill").mkdir(parents=True)
             deep.rename(root / ".agents/skills/new-skill/SKILL.md")
+        loose = root / "untracked-long.marker"  # marker: after the commit, an untracked 601-line file
+        if loose.exists():
+            git(root, "rm", "-q", "--cached", "untracked-long.marker")
+            loose.unlink()
+            (root / "loose.py").write_text("1\n" * 601, encoding="utf-8")
         if old.exists():
             old.unlink()
             os.utime(keep, (1, 1))

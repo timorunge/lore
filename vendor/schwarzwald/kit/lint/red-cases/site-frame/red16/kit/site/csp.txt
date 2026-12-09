@@ -1,0 +1,1 @@
+default-src 'none'; script-src 'sha256-{theme}' 'sha256-{outline}'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

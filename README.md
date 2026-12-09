@@ -8,11 +8,11 @@ A local knowledge base you can search from the terminal or serve to
 agents over MCP. Think `man` pages for your projects, for humans and
 agents alike.
 
-- **Local**: one binary and a store on your disk. No services, no
+- **Local**: One binary and a store on your disk. No services, no
   accounts, and no network needed to search.
-- **Two ways in**: search from the terminal, or serve the same
+- **Two ways in**: Search from the terminal, or serve the same
   knowledge base to agents over MCP.
-- **Many sources**: local files, websites, git repos, feeds, S3,
+- **Many sources**: Local files, websites, git repos, feeds, S3,
   YouTube, email, shell commands and upstream MCP servers, in 90+
   formats, all in one full-text index.
 

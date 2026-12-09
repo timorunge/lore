@@ -86,6 +86,7 @@ DEFAULTS: dict[str, dict] = {
         ],
         "min_files": 1,
     },
+    "frame": {"html": "", "site": "vendor/schwarzwald/kit/site", "x_max": 0},
     "refs": {"patterns": [], "not_id": []},
     # own-shas: a file of `allow` may name a build commit that a `record` file stores under `key`
     # (a path ending in `#NAME` reads only the generated block NAME). Nothing else is allowed.
@@ -117,6 +118,7 @@ DEFAULTS: dict[str, dict] = {
     "denylist": {"max_age_hours": 168, "mode": "warn", "history_ids": "",
                  "path": "~/.config/schwarzwald/personal-denylist"},
     "make": {"core": []},
+    "kit": {"source": "", "shadow_allowed": []},
     "deps": {"installer": "", "ci": "", "given": ["git", "bash", "python3"], "pins": {}},
     "commit": {
         "types": ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"],
@@ -329,9 +331,11 @@ def matches(path: str, globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(path, g.replace("**", "*")) for g in globs)
 
 
-def tracked(root: Path, exclude: list[str]) -> list[str]:
+def tracked(root: Path, exclude: list[str], untracked: bool = True) -> list[str]:
+    """The files git lists, and with untracked the files it would add (ignored ones never)."""
+    extra = ["--others", "--exclude-standard"] if untracked else []
     out = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", *extra],
         capture_output=True, text=True,
     )
     if out.returncode != 0:

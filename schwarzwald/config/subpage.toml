@@ -4,9 +4,26 @@ description = "A local knowledge base you can search from the terminal or serve 
 og_image = "https://raw.githubusercontent.com/timorunge/lore/main/docs/assets/social-preview.png"
 owner = "Timo Runge"
 owner_url = "https://timorunge.com/"
-footer = "No cookies, no tracking."
 repo = "https://github.com/timorunge/lore"
 branch = "main"
+theme = "kandel"
+base = "/lore/"
+license = "MIT"
+version_from = "Cargo.toml"
+install = "brew install timorunge/tap/lore-cli"
+
+[footer]
+blurb = "A local knowledge base you can search from the terminal or serve to agents over MCP. No cookies, no tracking."
+columns = [
+  {label = "Product", links = [["Overview", "index.html"], ["GitHub", "https://github.com/timorunge/lore"], ["Releases", "https://github.com/timorunge/lore/releases"]]},
+  {label = "Learn", links = [["Getting started", "getting-started.html"], ["Configuration", "configuration.html"], ["CLI", "cli.html"], ["MCP", "mcp.html"]]},
+]
+
+[legal]
+privacy = "https://timorunge.com/legal/privacy/"
+terms = "https://github.com/timorunge/lore/blob/main/LICENSE"
+imprint = "https://timorunge.com/legal/imprint/"
+support = "https://github.com/timorunge/lore/issues"
 
 [[pages]]
 source = "README.md"
@@ -19,47 +36,34 @@ cut = "## Configuration"
 source = "docs/getting-started.md"
 out = "getting-started.html"
 title = "Getting started"
+group = "Start"
 
 [[pages]]
 source = "docs/cli.md"
 out = "cli.html"
 title = "CLI"
+group = "Reference"
 
 [[pages]]
 source = "docs/mcp.md"
 out = "mcp.html"
 title = "MCP"
+group = "Reference"
 
 [[pages]]
 source = "docs/configuration.md"
 out = "configuration.html"
 title = "Configuration"
+group = "Start"
 
 [[pages]]
 source = "docs/formats.md"
 out = "formats.html"
 title = "Formats"
+group = "Reference"
 
 [[pages]]
 source = "docs/security.md"
 out = "security.html"
 title = "Security"
-
-# The timorunge.com header palette; link text clears AA on both.
-[colors.light]
-bg = "#ffffff"
-raised = "#f3f4f6"
-line = "#d9dce1"
-ink = "#171a1c"
-ink2 = "#4b5259"
-accent = "#5a5fa8"
-link = "#464b94"
-
-[colors.dark]
-bg = "#171a1c"
-raised = "#202427"
-line = "#34363a"
-ink = "#e3ecf6"
-ink2 = "#bbc4cd"
-accent = "#9ca1d4"
-link = "#aeb3e2"
+group = "Reference"

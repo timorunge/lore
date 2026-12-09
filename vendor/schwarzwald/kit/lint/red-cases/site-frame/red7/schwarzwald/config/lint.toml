@@ -1,0 +1,4 @@
+[frame]
+html = "out"
+site = "kit/site"
+x_max = 0

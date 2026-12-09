@@ -3,7 +3,7 @@
 
 lint.toml `[lines]`: `max_lines` (600), `max_width` (0 = off, else a cap on COMMENT lines, which
 a formatter never wraps), `globs` (the files counted) and `exclude` (vendored or generated
-paths). A file over the cap is split by responsibility, never trimmed for the count.
+paths). Untracked files never count. A file over the cap is split by responsibility, never trimmed for the count.
 
 `max_code_width` (0 = off) caps CODE lines, which a formatter leaves alone inside strings and
 macro bodies. A file's current excess is its allowance, kept in
@@ -72,7 +72,8 @@ def main(argv: list[str]) -> int:
     allowed = {}
     if width and (root / ALLOWED).exists():
         allowed = json.loads((root / ALLOWED).read_text(encoding="utf-8")).get("wide_allowed", {})
-    for rel in config.tracked(root, cfg["scope"]["exclude"] + s["exclude"]):
+    # Only what git tracks: a lane's scratch or a half-written file is not the repo's yet.
+    for rel in config.tracked(root, cfg["scope"]["exclude"] + s["exclude"], untracked=False):
         if not config.matches(rel, s["globs"]):
             continue
         try:

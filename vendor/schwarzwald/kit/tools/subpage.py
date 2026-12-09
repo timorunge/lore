@@ -1,78 +1,93 @@
 #!/usr/bin/env python3
-"""Build a product's small web section from its own markdown docs and screenshots.
+"""Build a product's web section in the shared site frame (contract/frame.md) from its markdown.
 
 Reads schwarzwald/config/subpage.toml of the product (or --config). Every key but name and
 pages is optional:
 
-    name = "app"                         # the folder written: target/site/<name>/
-    description = "One sentence."        # <meta name=description>
+    name = "app"                         # the brand; the folder written: target/site/<name>/
+    description = "One sentence."        # <meta name=description>, and the footer line by default
     og_image = "https://example.com/app/assets/preview.png"
-    owner = "Jane Doe"                   # footer: "<name> by <owner>"
-    owner_url = "https://example.com/"
-    contact = "app@example.com"          # the one public address; any other on its domain is drift
-    footer = "No cookies, no tracking."
-    repo = "https://github.com/owner/app"   # nav link; unpublished repo files link here
+    theme = "kandel"                     # the default theme: kandel | elz | hochburg | schauinsland
+    base = "/app/"                       # the URL path the site is served under (search hits)
+    repo = "https://github.com/owner/app"   # the bar's GitHub icon, edit links, unpublished files
     branch = "main"
     out = "target/site/app"
+    contact = "app@example.com"          # the one public address; any other on its domain is drift
+    owner = "Jane Doe"                   # a footer link to owner_url
+    owner_url = "https://example.com/"
+    license = "MIT"                      # footer; license_url defaults to the repo's LICENSE
+    version = "v1.2.0"                   # or version_from = "Cargo.toml" (its first version = "...")
+    changelog = "https://..."            # the version link; defaults to the repo's releases
+    install = "brew install app"         # the landing's install line, under the pitch
+    nav_group = "Docs"                   # the docs list group of a page without group
+    diagrams = "docs/diagrams"           # <stem>-<n>.svg: the n-th mermaid block of <stem>.md
+    bar = [["Docs", "start.html"]]       # bar links; default: Docs, then the sub pages
 
-    [[pages]]                            # the first page is index.html
+    [footer]
+    blurb = "One line."                  # default: description
+    columns = [{label = "Product", links = [["Docs", "start.html"]]}]   # up to four, before Legal
+
+    [legal]                              # Privacy, Terms, Imprint, Support. Default: a page of
+    privacy = "privacy.html"             # that title, mailto:contact for Support, else
+    terms = "https://example.com/legal/terms/"   # owner_url + legal/<name>/ (support/)
+
+    [[pages]]                            # the first page is index.html, the landing
     source = "README.md"
     out = "index.html"
     title = "app"
-    # footer = true                      # list this page in the footer, not the header
     cut = "## For developers"            # publish only what stands above this heading
+    # kind = "doc"                       # doc (default), plain or sub; footer = true means plain
+    # group = "Start"; parent = "cli.html"   # docs list group, and nesting (three levels)
 
     [shots]                              # screenshots, light and dark of each
     dir = "../design/shots"              # relative to the product root
     width = 600                          # webp via cwebp, else a shrunk png via sips, else a copy
     heading = "Screens"                  # "" for no heading
-    # The strip goes where the index page's markdown has a line <!-- shots -->, else at the end.
-    items = [["today", "Today: alt text and caption."]]   # <dir>/<path>-{light,dark}.png
+    items = [["today", "Today: alt text."]]   # <dir>/<path>-{light,dark}.png; placed at <!-- shots -->
+    [shots.themes]                       # a named group, placed where a page has <!-- shots:themes -->
+    heading = "Comes in four themes"
+    items = [["today-theme-{theme}", "Today."]]   # {theme}: one img[data-theme] per theme
 
-    [colors.light]                       # bg raised line ink ink2 accent link, hex
-    [colors.dark]
-    # or: theme = "elz" with tokens = "vendor/schwarzwald/kit/tokens/theme-tokens.json"
+    subpage.py [--config FILE] [--root DIR] [--shots DIR] [--out DIR] [--kit DIR] [--check]
 
-    subpage.py [--config FILE] [--root DIR] [--shots DIR] [--out DIR] [--check]
+The landing is the first page: its h1 and first paragraph become the pitch, a list of
+"**Name**: text" right under it the facts. Pages with footer = true are plain; the rest are
+doc pages with the docs list, outline, pager and menus. search/index.json and the search/
+page (list kind) are written beside them, with the kit's site part (--kit, default the kit
+holding this tool: site/ and fonts/) copied in and its scripts inlined under csp.txt.
 
---check builds in memory and fails (exit 1) on drift: a published doc or shot missing, a cut
-heading gone, a link to a file the site neither publishes nor can send to the repository, an
-anchor with no heading, a remote image, a second contact. Without --check it writes the folder.
-The output is self-contained: relative links, its own CSS, no scripts, no fonts, no
-third-party requests. Badge lines ("[![") are dropped. Standard library only.
+Every build runs lint/site-frame.py's checks over the pages it wrote. --check builds into a
+temporary folder and fails (exit 1) on drift: a frame problem on any page kind, a published doc
+or shot missing, a cut heading gone, a link to a file the site neither publishes nor can send to
+the repository, an anchor with no heading, a remote image, a second contact. Badge lines ("[![")
+are dropped. Standard library only.
 """
 
 from __future__ import annotations
 
 import argparse
 import html
+import importlib.util
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import tomllib
 
 sys.dont_write_bytecode = True
-COLOR_KEYS = ("bg", "raised", "line", "ink", "ink2", "accent", "link")
-TOKEN_KEYS = {
-    "bg": "surfaces.bg",
-    "raised": "surfaces.raised",
-    "line": "surfaces.line",
-    "ink": "ink.primary",
-    "ink2": "ink.secondary",
-    "accent": "accent",
-    "link": "accent-ink",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import subpage_frame as frame  # noqa: E402
+from subpage_md import SHOTS_SLOT, Renderer, plain, slug  # noqa: E402
+
+KIT = Path(__file__).resolve().parents[1]
 
 
 class Drift(Exception):
     pass
-
-
-# ---------- config ----------
 
 
 def load(path: Path) -> dict:
@@ -88,187 +103,116 @@ def load(path: Path) -> dict:
                 raise Drift(f"{path}: a page lacks {k!r}")
     if pages[0]["out"] != "index.html":
         raise Drift(f"{path}: the first page must write index.html")
+    if cfg.get("theme", "kandel") not in frame.THEMES:
+        raise Drift(f"{path}: theme {cfg['theme']!r} is not one of {', '.join(frame.THEMES)}")
     return cfg
 
 
-def palette(cfg: dict, root: Path) -> dict:
-    if "colors" in cfg:
-        out = cfg["colors"]
+def kind_of(i: int, p: dict) -> str:
+    if i == 0:
+        return "landing"
+    if p.get("kind"):
+        return p["kind"]
+    return "plain" if p.get("footer") or p["title"] in frame.LEGAL else "doc"
+
+
+def up_of(out: str) -> str:
+    return "../" * out.count("/")
+
+
+def version(cfg: dict, root: Path) -> str:
+    if cfg.get("version"):
+        return cfg["version"]
+    if cfg.get("version_from"):
+        f = root / cfg["version_from"]
+        m = re.search(r'^version\s*=\s*"([^"]+)"', f.read_text(), re.M) if f.is_file() else None
+        if not m:
+            raise Drift(f"version_from: no version = \"...\" in {cfg['version_from']}")
+        return "v" + m.group(1).lstrip("v")
+    return ""
+
+
+def site_of(cfg: dict, root: Path, kit: Path) -> dict:
+    """Everything the frame needs, from the config with its old keys (footer as a string)."""
+    pages = cfg["pages"]
+    repo, branch = cfg.get("repo"), cfg.get("branch", "main")
+    docs = []
+    for i, p in enumerate(pages):
+        if kind_of(i, p) == "doc":
+            p.setdefault("group", cfg.get("nav_group", "Docs"))
+            if repo:
+                p["edit"] = f"{repo}/edit/{branch}/{p['source']}"
+            docs.append(p)
+    groups: list[tuple[str, list[dict]]] = []
+    for p in docs:
+        if not groups or groups[-1][0] != p["group"]:
+            groups.append((p["group"], []))
+        groups[-1][1].append(p)
+    subs = [(p["title"], p["out"]) for i, p in enumerate(pages) if kind_of(i, p) == "sub"]
+    bar = [tuple(b) for b in cfg["bar"]] if "bar" in cfg else ([("Docs", docs[0]["out"])] if docs else []) + subs
+    foot = cfg["footer"] if isinstance(cfg.get("footer"), dict) else {}
+    blurb = foot.get("blurb") or cfg.get("description") or cfg["name"]
+    if isinstance(cfg.get("footer"), str):
+        blurb += " " + cfg["footer"]
+    titles = {p["title"]: p["out"] for p in pages}
+    legal_cfg = cfg.get("legal") or {}
+    legal = {}
+    for n in frame.LEGAL:
+        target = legal_cfg.get(n.lower()) or titles.get(n)
+        if not target and n == "Support" and cfg.get("contact"):
+            target = f"mailto:{cfg['contact']}"
+        if not target and cfg.get("owner_url"):
+            target = cfg["owner_url"].rstrip("/") + ("/support/" if n == "Support" else f"/legal/{n.lower()}/")
+        if not target:
+            raise Drift(f"[legal] {n.lower()}: no link (set it, or owner_url)")
+        legal[n] = target
+    if "columns" in foot:
+        columns = [(c["label"], [tuple(x) for x in c.get("links", [])]) for c in foot["columns"]]
     else:
-        tokens = root / cfg.get("tokens", "vendor/schwarzwald/kit/tokens/theme-tokens.json")
-        if not tokens.exists():
-            raise Drift(f"{tokens}: missing. Set [colors], or add the theme-tokens item (sync.py add theme-tokens)")
-        themes = json.loads(tokens.read_text())["themes"]
-        t = themes[cfg.get("theme", next(iter(themes)))]
-        hexof = lambda v: v["hex"] if isinstance(v, dict) else v  # noqa: E731
-        out = {m: {k: hexof(t[m][v]) for k, v in TOKEN_KEYS.items()} for m in ("light", "dark")}
-    for m in ("light", "dark"):
-        missing = [k for k in COLOR_KEYS if k not in out.get(m, {})]
-        if missing:
-            raise Drift(f"colors.{m}: missing {', '.join(missing)}")
-    return out
+        product = list(bar) + [(p["title"], p["out"]) for p in pages[1:]
+                               if p.get("footer") and p["title"] not in frame.LEGAL]
+        if repo:
+            product.append(("GitHub", repo))
+        columns = [("Product", product)] if product else []
+        more = ([(cfg["contact"], f"mailto:{cfg['contact']}")] if cfg.get("contact") else []) + \
+               ([(cfg["owner"], cfg["owner_url"])] if cfg.get("owner") and cfg.get("owner_url") else [])
+        if more:
+            columns.append(("Contact", more))
+    if len(columns) > 4:
+        raise Drift("[footer] columns: up to four before Legal")
+    lic_url = cfg.get("license_url") or (f"{repo}/blob/{branch}/LICENSE" if repo else legal["Terms"])
+    ver = version(cfg, root)
+    changelog = cfg.get("changelog") or (f"{repo}/releases" if repo else "")
+    site_dir = kit / "site"
+    if not (site_dir / "outline.js").is_file() or not list((site_dir / "tokens").glob("*.css")):
+        raise Drift(f"{site_dir}: no built site part with tokens (sync.py add site-frame, or --kit)")
+    if not (kit / "fonts" / "fonts.css").is_file():
+        raise Drift(f"{kit / 'fonts'}: no fonts.css (sync.py add fonts-css)")
+    lint = load_lint(kit)
+    shas, policy = lint.expected(site_dir)
+    meta_policy = "; ".join(d for d in policy.split("; ") if not d.startswith("frame-ancestors"))
+    return {
+        "name": cfg["name"], "theme": cfg.get("theme", "kandel"), "repo": repo,
+        "description": cfg.get("description"), "og_image": cfg.get("og_image"),
+        "base": cfg.get("base", f"/{cfg['name']}/"),
+        "bar": bar, "docs": docs, "doc_outs": [p["out"] for p in docs], "groups": groups,
+        "blurb": blurb, "columns": columns, "legal": legal,
+        "license": (cfg.get("license", "License"), lic_url),
+        "version": (f"{ver}, changelog" if ver else "Changelog", changelog or lic_url),
+        "csp": meta_policy, "extra_css": ["x.css"] if cfg.get("x_css") else [],
+        "theme_js": (site_dir / "theme.js").read_text(), "outline_js": (site_dir / "outline.js").read_text(),
+        "lint": lint, "kit": kit, "shas": shas,
+    }
 
 
-# ---------- markdown (a small, plain subset) ----------
-
-
-def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", text).lower()).strip("-")
-
-
-def inline(text, link, image, link_text):
-    out = []
-    for p in re.split(r"(`[^`]+`)", text):
-        if p.startswith("`") and p.endswith("`") and len(p) > 1:
-            out.append(f"<code>{html.escape(p[1:-1])}</code>")
-            continue
-        p = html.escape(p, quote=False)
-        p = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", p)
-        p = re.sub(r"(?<![\w*])\*(?!\s)(.+?)\*(?!\w)", r"<em>\1</em>", p)
-        p = re.sub(
-            r"!\[([^\]]*)\]\(([^)\s]+)\)",
-            lambda m: '<img src="{}" alt="{}" width="{}" height="{}" loading="lazy">'.format(
-                html.escape((im := image(m.group(2)))[0]), m.group(1), im[1], im[2]
-            ),
-            p,
-        )
-        p = re.sub(
-            r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)",
-            lambda m: f'<a href="{html.escape(link(m.group(2)))}">{link_text(m.group(1), m.group(2))}</a>',
-            p,
-        )
-        out.append(p)
-    return "".join(out)
-
-
-LIST = r"\s*([-*]|\d+\.) "
-
-
-SHOTS_MARK = "<!-- shots -->"
-SHOTS_SLOT = "SUBPAGE-SHOTS-SLOT"
-
-
-def render(md, link, image, link_text):
-    md = re.sub(r"^" + re.escape(SHOTS_MARK) + r"$", SHOTS_SLOT, md, flags=re.M)
-    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
-    lines = [ln for ln in md.split("\n") if not ln.startswith("[![")]
-    il = lambda t: inline(t, link, image, link_text)  # noqa: E731
-    out, i, title = [], 0, None
-    while i < len(lines):
-        line = lines[i]
-        if not line.strip():
-            i += 1
-        elif line.startswith("```"):
-            j = i + 1
-            while j < len(lines) and not lines[j].startswith("```"):
-                j += 1
-            # tabindex: a block that scrolls sideways must be reachable by keyboard (axe
-            # scrollable-region-focusable).
-            lang = LANG_ALIAS.get(line[3:].strip().lower(), line[3:].strip().lower())
-            body = highlight("\n".join(lines[i + 1 : j]), lang)
-            cls = f' class="language-{html.escape(lang)}"' if lang else ""
-            out.append(f'<pre tabindex="0"><code{cls}>{body}</code></pre>')
-            i = j + 1
-        elif m := re.match(r"(#{1,4}) (.*)", line):
-            n, text = len(m.group(1)), il(m.group(2))
-            if n == 1 and title is None:
-                title = re.sub(r"<[^>]+>", "", text)
-            out.append(f'<h{n} id="{slug(text)}">{text}</h{n}>')
-            i += 1
-        elif line.startswith(">"):
-            quote = []
-            while i < len(lines) and lines[i].startswith(">"):
-                quote.append(lines[i].lstrip(">").strip())
-                i += 1
-            out.append(f"<blockquote><p>{il(' '.join(quote))}</p></blockquote>")
-        elif re.match(LIST, line):
-            tag = "ol" if re.match(r"\s*\d+\. ", line) else "ul"
-            items = []
-            while i < len(lines) and (re.match(LIST, lines[i]) or (items and lines[i].startswith("  "))):
-                if re.match(LIST, lines[i]):
-                    items.append(re.sub("^" + LIST, "", lines[i]))
-                else:
-                    items[-1] += " " + lines[i].strip()
-                i += 1
-            out.append(f"<{tag}>" + "".join(f"<li>{il(t)}</li>" for t in items) + f"</{tag}>")
-        elif line.startswith("|"):
-            rows = []
-            while i < len(lines) and lines[i].startswith("|"):
-                if not re.match(r"^\|[\s:|-]+\|$", lines[i].strip()):
-                    cells = re.split(r"(?<!\\)\|", lines[i].strip().strip("|"))
-                    rows.append([c.strip().replace("\\|", "|") for c in cells])
-                i += 1
-            head, *body = rows
-            th = "".join(f"<th>{il(c)}</th>" for c in head)
-            tb = "".join("<tr>" + "".join(f"<td>{il(c)}</td>" for c in r) + "</tr>" for r in body)
-            out.append(f'<table tabindex="0"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>')
-        else:
-            para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"(#{1,4} |```|\||>|" + LIST + ")", lines[i]):
-                para.append(lines[i].strip())
-                i += 1
-            out.append(f"<p>{il(' '.join(para))}</p>")
-    return title, "\n".join(out)
-
-
-# ---------- code highlighting ----------
-
-# Server-side highlighting, so the page stays script-free. Each token becomes a span with one of
-# seven classes named after the theme's code.syntax tokens: hl-comment, hl-string, hl-keyword,
-# hl-entity (a command, key or function), hl-param (a flag or attribute), hl-constant (a number,
-# boolean or variable) and hl-tag. A language not listed renders as plain escaped text.
-LANG_ALIAS = {"sh": "shell", "bash": "shell", "zsh": "shell", "console": "shell", "yml": "yaml",
-              "jsonc": "json", "py": "python", "htm": "html", "txt": "text", "plaintext": "text"}
-_STR = r"(?P<string>\"(?:[^\"\\\n]|\\.)*\"|'[^'\n]*')"
-HL = {
-    "shell": re.compile(
-        r"(?P<comment>(?:^|(?<=\s))#[^\n]*)|" + _STR + r"|(?P<constant>\$\{?\w+\}?)"
-        r"|(?P<param>(?<![\w-])--?[A-Za-z][\w-]*)"
-        r"|(?P<entity>(?:^|(?<=[|;&(]\s)|(?<=\$\s)|(?<=&&\s)|(?<=\|\|\s))[A-Za-z_./][\w./-]*)",
-        re.M,
-    ),
-    "yaml": re.compile(
-        r"(?P<comment>(?:^|(?<=\s))#[^\n]*)|(?P<entity>(?<![^ \t\n])[\w.-]+(?=:(?:\s|$)))|" + _STR
-        + r"|(?P<constant>(?<![\w.-])(?:true|false|null|~|-?\d+(?:\.\d+)?)(?![\w.-]))",
-        re.M,
-    ),
-    "toml": re.compile(
-        r"(?P<comment>#[^\n]*)|(?P<tag>^\[\[?[^\]\n]+\]\]?)|(?P<entity>(?<![^ \t\n])[\w.-]+(?=\s*=))|" + _STR
-        + r"|(?P<constant>(?<![\w.-])(?:true|false|-?\d+(?:\.\d+)?)(?![\w.-]))",
-        re.M,
-    ),
-    "json": re.compile(
-        r"(?P<entity>\"(?:[^\"\\\n]|\\.)*\"(?=\s*:))|" + _STR
-        + r"|(?P<constant>(?<![\w.-])(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\w.-]))"
-    ),
-    "python": re.compile(
-        r"(?P<comment>#[^\n]*)|" + _STR + r"|(?P<keyword>\b(?:def|class|return|import|from|as|if|elif|else"
-        r"|for|while|in|not|and|or|with|try|except|finally|raise|yield|lambda|pass|None|True|False)\b)"
-        r"|(?P<constant>\b\d+(?:\.\d+)?\b)"
-    ),
-    "html": re.compile(
-        r"(?P<comment><!--[\s\S]*?-->)|(?P<tag></?[A-Za-z][\w-]*|/?>)|(?P<param>(?<=\s)[\w:-]+(?==))|" + _STR
-    ),
-}
-
-
-def highlight(code: str, lang: str) -> str:
-    rx = HL.get(lang)
-    if rx is None:
-        return html.escape(code)
-    out, pos = [], 0
-    for m in rx.finditer(code):
-        if m.start() == m.end():
-            continue
-        out.append(html.escape(code[pos : m.start()]))
-        out.append(f'<span class="hl-{m.lastgroup}">{html.escape(m.group())}</span>')
-        pos = m.end()
-    out.append(html.escape(code[pos:]))
-    return "".join(out)
-
-
-
-# ---------- pages ----------
+def load_lint(kit: Path):
+    path = kit / "lint" / "site-frame.py"
+    if not path.is_file():
+        raise Drift(f"{path}: missing (sync.py add lint)")
+    spec = importlib.util.spec_from_file_location("site_frame", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def source(root, page):
@@ -292,7 +236,7 @@ def resolve(root, src, target):
         return None, rel
 
 
-def linker(cfg, root, src, errors):
+def linker(cfg, root, src, errors, up):
     published = {p["source"]: p["out"] for p in cfg["pages"]}
     repo = cfg.get("repo")
 
@@ -307,7 +251,7 @@ def linker(cfg, root, src, errors):
         if key in published:
             if not rel.is_file():
                 errors.append(f"{src}: link {target!r} points at a missing file")
-            return published[key] + tail
+            return up + published[key] + tail
         if key is None or not rel.exists():
             errors.append(f"{src}: link {target!r} points at a missing file")
             return target
@@ -321,7 +265,7 @@ def linker(cfg, root, src, errors):
 
 
 def image_size(b: bytes):
-    """(width, height) from a png, gif, jpeg or webp header, or None."""
+    """(width, height) from a png, gif, jpeg, webp or svg header, or None."""
     if b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) >= 24:
         return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
     if b[:6] in (b"GIF87a", b"GIF89a") and len(b) >= 10:
@@ -338,14 +282,22 @@ def image_size(b: bytes):
     if b[:2] == b"\xff\xd8":
         i = 2
         while i + 9 < len(b) and b[i] == 0xFF:
-            marker, length = b[i + 1], int.from_bytes(b[i + 2 : i + 4], "big")
+            marker, length = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
             if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
-                return int.from_bytes(b[i + 7 : i + 9], "big"), int.from_bytes(b[i + 5 : i + 7], "big")
+                return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
             i += 2 + length
+    m = re.search(rb"<svg\b[^>]*>", b[:4096])
+    if m:
+        vb = re.search(rb'viewBox="[\d.\-]+[ ,]+[\d.\-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"', m.group(0))
+        w, h = re.search(rb'\bwidth="([\d.]+)', m.group(0)), re.search(rb'\bheight="([\d.]+)', m.group(0))
+        if w and h:
+            return round(float(w.group(1))), round(float(h.group(1)))
+        if vb:
+            return round(float(vb.group(1))), round(float(vb.group(2)))
     return None
 
 
-def imager(root, src, errors, assets):
+def imager(root, src, errors, assets, up):
     def image(target):
         if re.match(r"^https?:", target):
             errors.append(f"{src}: image {target!r} is remote (the page makes no third-party requests)")
@@ -359,9 +311,25 @@ def imager(root, src, errors, assets):
             errors.append(f"{src}: image {target!r} has no readable size (png, gif, jpeg, webp)")
             size = (0, 0)
         assets[rel.name] = rel
-        return ("assets/" + rel.name, *size)
+        return (up + "assets/" + rel.name, *size)
 
     return image
+
+
+def diagrammer(cfg, root, src, assets, up):
+    """The n-th mermaid block of <stem>.md as <diagrams>/<stem>-<n>.svg, if it exists."""
+
+    def diagram(n):
+        if not cfg.get("diagrams"):
+            return None
+        f = root / cfg["diagrams"] / f"{Path(src).stem}-{n}.svg"
+        size = image_size(f.read_bytes()) if f.is_file() else None
+        if not size:
+            return None
+        assets[f.name] = f
+        return (up + "assets/" + f.name, *size)
+
+    return diagram
 
 
 def titler(cfg):
@@ -377,124 +345,131 @@ def titler(cfg):
     return link_text
 
 
-def shots_conf(cfg):
+def shot_groups(cfg) -> dict[str, dict]:
+    """{"": the default group, name: each [shots.<name>]}, each with heading and items."""
     s = cfg.get("shots") or {}
-    return s, s.get("items") or [], int(s.get("width", 600))
+    out = {"": {"heading": s.get("heading", "Screens"), "items": s.get("items") or []}}
+    for k, v in s.items():
+        if isinstance(v, dict):
+            out[k] = {"heading": v.get("heading", ""), "items": v.get("items") or []}
+    return out
+
+
+def shot_files(cfg) -> list[str]:
+    """Every shot base name, with {theme} expanded."""
+    names = []
+    for g in shot_groups(cfg).values():
+        for name, _alt in g["items"]:
+            names += [name.replace("{theme}", t) for t in frame.THEMES] if "{theme}" in name else [name]
+    return names
 
 
 def shot_ext():
     return "webp" if shutil.which("cwebp") else "png"
 
 
-def shots_html(cfg):
-    s, items, width = shots_conf(cfg)
-    if not items:
-        return ""
+def shots_html(cfg, group: dict, up: str) -> str:
+    s = cfg.get("shots") or {}
+    width = int(s.get("width", 600))
     ext, height = shot_ext(), int(s.get("height", width * 2622 // 1206))
-    li = []
-    for name, alt in items:
-        base = name.replace("/", "-")
-        li.append(
-            "<li><figure><picture>"
-            f'<source srcset="shots/{base}-dark.{ext}" media="(prefers-color-scheme: dark)">'
-            f'<img src="shots/{base}-light.{ext}" alt="{html.escape(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async">'
-            f'</picture><figcaption aria-hidden="true">{html.escape(alt)}</figcaption></figure></li>'
-        )
-    heading = s.get("heading", "Screens")
+    figs = []
+    for name, alt in group["items"]:
+        a = html.escape(alt)
+        themed = [(name.replace("{theme}", t), f' data-theme="{t}"') for t in frame.THEMES] if "{theme}" in name else [(name, "")]
+        imgs = "".join(
+            f'<picture><source srcset="{up}shots/{n.replace("/", "-")}-dark.{ext}" media="(prefers-color-scheme: dark)">'
+            f'<img src="{up}shots/{n.replace("/", "-")}-light.{ext}" alt="{a}"{dt} width="{width}" height="{height}" '
+            'loading="lazy" decoding="async"></picture>'
+            for n, dt in themed)
+        figs.append(f'<figure>{imgs}<figcaption aria-hidden="true">{a}</figcaption></figure>')
+    if not figs:
+        return ""
+    heading = group["heading"]
     head = f'<h2 id="{slug(heading)}">{html.escape(heading)}</h2>\n' if heading else ""
-    return head + '<ul class="shots">' + "".join(li) + "</ul>"
+    label = html.escape(heading or "Screenshots")
+    return head + f'<div class="shots" tabindex="0" role="region" aria-label="{label}">' + "".join(figs) + "</div>"
 
 
-def page(cfg, colors, out, title, body):
-    scheme = lambda c: ";".join(f"--{k}:{c[k]}" for k in COLOR_KEYS)  # noqa: E731
-    # The header holds the product's pages; a page with footer = true (privacy, support: the
-    # App Store needs their URLs, readers rarely do) and the repository link sit in the footer.
-    link = lambda p: f'<a href="{p["out"]}"{" aria-current=page" if p["out"] == out else ""}>{html.escape(p["title"])}</a>'  # noqa: E731
-    nav = "".join(link(p) for p in cfg["pages"] if not p.get("footer"))
-    more = "".join(link(p) for p in cfg["pages"] if p.get("footer"))
-    if cfg.get("repo"):
-        more += f'<a href="{cfg["repo"]}">GitHub</a>'
-    meta = ""
-    if cfg.get("description"):
-        meta += f'<meta name="description" content="{html.escape(cfg["description"])}">\n'
-    if cfg.get("og_image"):
-        meta += f'<meta property="og:title" content="{html.escape(title)}">\n<meta property="og:image" content="{html.escape(cfg["og_image"])}">\n'
-    foot = [html.escape(cfg["name"])]
-    if cfg.get("owner"):
-        who = html.escape(cfg["owner"])
-        foot[0] += " by " + (f'<a href="{cfg["owner_url"]}">{who}</a>' if cfg.get("owner_url") else who)
-    foot[0] += "."
-    if cfg.get("contact"):
-        foot.append(f'<a href="mailto:{cfg["contact"]}">{cfg["contact"]}</a>.')
-    if cfg.get("footer"):
-        foot.append(html.escape(cfg["footer"]))
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>{html.escape(title)}</title>
-{meta}<link rel="stylesheet" href="site.css">
-<style>:root{{{scheme(colors["light"])}}}@media (prefers-color-scheme: dark){{:root{{{scheme(colors["dark"])}}}}}</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="{html.escape(cfg["name"])}">{nav}</nav></header>
-<main id="main">
-{body}
-</main>
-<footer>{f'<nav aria-label="More">{more}</nav>' if more else ""}<p>{" ".join(foot)}</p></footer>
-</body>
-</html>
-"""
+def landing(body: str, cfg: dict) -> str:
+    """The README's top as the landing helpers: the h1 and first paragraph as the pitch (with the
+    install line), a "**Name**: text" list right under it as the facts."""
+    m = re.match(r'\s*(<h1 [^>]*>.*?</h1>)\n(?:(<p>.*?</p>)\n)?', body, re.S)
+    if not m:
+        return body
+    lead = m.group(2).replace("<p>", '<p class="lead">', 1) if m.group(2) else ""
+    inst = ""
+    if cfg.get("install"):
+        inst = f'<div class="inst"><pre><i>$ </i><b>{html.escape(cfg["install"])}</b></pre></div>'
+    rest = body[m.end():]
+    f = re.match(r"<ul>((?:<li><strong>.*?</strong>:? .*?</li>)+)</ul>\n?", rest)
+    facts = ""
+    if f:
+        items = re.sub(r"<li><strong>(.*?)</strong>:? ", r"<li><strong>\1</strong>", f.group(1))
+        facts, rest = f'<div class="facts"><ul>{items}</ul></div>\n', rest[f.end():]
+    return f'<section class="pitch">{m.group(1)}{lead}{inst}</section>\n{facts}{rest}'
 
 
-CSS = """*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,sans-serif}
-header,main,footer{max-width:46rem;margin:0 auto;padding:0 1.25rem}
-header{border-bottom:1px solid var(--line);padding-top:1rem;padding-bottom:1rem}
-nav{display:flex;gap:1.25rem;flex-wrap:wrap}
-nav a{color:var(--ink2);text-decoration:none}
-nav a[aria-current]{color:var(--ink);font-weight:600}
-a{color:var(--link)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
-.skip{position:absolute;left:-9999px}
-.skip:focus{left:1rem;top:1rem;background:var(--raised);padding:.5rem}
-h1{font-size:2rem;line-height:1.2;margin:2rem 0 1rem}
-h2{font-size:1.25rem;margin:2rem 0 .5rem}
-h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
-img{max-width:100%;height:auto}
-code{font-size:.9em}
-pre{background:var(--raised);border:1px solid var(--line);padding:1rem;overflow-x:auto}
-.hl-comment{color:var(--ink2);font-style:italic}
-.hl-string,.hl-tag{color:var(--accent)}
-.hl-keyword,.hl-entity{color:var(--link);font-weight:600}
-.hl-param,.hl-constant{color:var(--link)}
-blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid var(--line);color:var(--ink2)}
-table{border-collapse:collapse}
-td,th{border-bottom:1px solid var(--line);padding:.25rem .75rem .25rem 0;text-align:left}
-.shots{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:1.5rem}
-.shots figure{margin:0}
-.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:1.25rem}
-.shots figcaption{color:var(--ink2);font-size:.9rem;margin-top:.5rem}
-footer{border-top:1px solid var(--line);margin-top:3rem;color:var(--ink2);font-size:.9rem}\nfooter nav{display:flex;gap:1rem;padding-top:1rem}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-"""
+def place_shots(body: str, cfg: dict, up: str, index: bool, errors: list[str], src: str) -> str:
+    groups = shot_groups(cfg)
+    placed = re.findall(re.escape(SHOTS_SLOT) + r":([\w-]*)", body)
+    for name in placed:
+        if name not in groups:
+            errors.append(f"{src}: <!-- shots:{name} --> names no [shots.{name}]")
+            continue
+        body = re.sub(r"(?:<p>)?" + re.escape(f"{SHOTS_SLOT}:{name}") + r"(?:</p>)?",
+                      lambda _m, g=groups[name]: shots_html(cfg, g, up), body, count=1)
+    if index and "" not in placed and groups[""]["items"]:
+        body += "\n" + shots_html(cfg, groups[""], up)
+    return body
 
 
-def build(cfg, root, shots, out, write):
+def search_page(site: dict, entries: list[dict]) -> str:
+    sections = []
+    by: dict[str, list[dict]] = {}
+    for e in entries:
+        by.setdefault(e.get("g") or "More", []).append(e)
+    for g, es in by.items():
+        gid = "g-" + slug(g)
+        li = "".join(f'<li><a href="{html.escape(e["href"])}">{html.escape(e["t"])}</a>'
+                     f'<span>{html.escape(e["line"])}</span></li>' for e in es)
+        sections.append(f'<section aria-labelledby="{gid}"><h2 id="{gid}">{html.escape(g)}</h2><ul>{li}</ul></section>')
+    body = (f'<h1>Search</h1><p class="lead">Every page of {html.escape(site["name"])}. Type in the bar to search '
+            f'them.</p>\n<div class="groups">\n' + "\n".join(sections) + "\n</div>")
+    return frame.page(site, {"out": "search/index.html"}, "list", f"Search · {site['name']}", body, "../")
+
+
+def frame_problems(out: Path, lint, site_dir: Path) -> list[str]:
+    """lint/site-frame.py's checks over every page written, as `page: problem`."""
+    shas, policy = lint.expected(site_dir)
+    bad = [f"site/{p}" for p in lint.css_problems(site_dir)]
+    for f in sorted(out.rglob("*.html")):
+        probs, _x = lint.page_problems(f.read_text(encoding="utf-8"), shas, policy)
+        bad += [f"{f.relative_to(out)}: {q}" for q in probs]
+    return bad
+
+
+def copy_kit(kit: Path, out: Path) -> None:
+    shutil.copytree(kit / "site", out / "site")
+    (out / "fonts").mkdir()
+    shutil.copyfile(kit / "fonts" / "fonts.css", out / "fonts" / "fonts.css")
+    for d in sorted((kit / "fonts").iterdir()):
+        if d.is_dir():
+            shutil.copytree(d, out / "fonts" / d.name)
+
+
+def build(cfg, root, shots, out, kit, convert=True):
     errors = []
-    _, items, width = shots_conf(cfg)
-    for name, _alt in items:
+    for name in shot_files(cfg):
         for mode in ("light", "dark"):
             if not (shots / f"{name}-{mode}.png").is_file():
                 errors.append(f"shot {name}-{mode}.png is missing under {shots}")
-    colors = palette(cfg, root)
+    if "colors" in cfg or "tokens" in cfg:
+        print("subpage: [colors] and tokens are ignored: the frame's tokens own the colours (theme =)", file=sys.stderr)
+    site = site_of(cfg, root, kit)
     contact = cfg.get("contact")
     domain = contact.split("@")[1] if contact else None
     rendered, assets = {}, {}
-    for p in cfg["pages"]:
+    for i, p in enumerate(cfg["pages"]):
         try:
             md = source(root, p)
         except Drift as e:
@@ -504,42 +479,76 @@ def build(cfg, root, shots, out, write):
             for addr in sorted(set(re.findall(r"[\w.+-]+@" + re.escape(domain), md))):
                 if addr != contact:
                     errors.append(f"{p['source']}: contact {addr} is not {contact}")
-        title, body = render(md, linker(cfg, root, p["source"], errors), imager(root, p["source"], errors, assets), titler(cfg))
+        up = up_of(p["out"])
+        r = Renderer(linker(cfg, root, p["source"], errors, up), imager(root, p["source"], errors, assets, up),
+                     titler(cfg), diagrammer(cfg, root, p["source"], assets, up))
+        title, body = r.render(md)
         if not title:
             errors.append(f"{p['source']}: no top heading")
-        rendered[p["out"]] = (title or p["title"], body)
-    for dst, (_, body) in rendered.items():
+        body = place_shots(body, cfg, up, i == 0, errors, p["source"])
+        rendered[p["out"]] = (title or p["title"], body, kind_of(i, p), p, up)
+    for name in shot_groups(cfg):
+        if name and not any(f"<!-- shots:{name} -->" in (root / p["source"]).read_text()
+                            for p in cfg["pages"] if (root / p["source"]).is_file()):
+            errors.append(f"[shots.{name}]: no page has <!-- shots:{name} -->")
+    for dst, (_, body, _k, _p, up) in rendered.items():
         for target in re.findall(r'href="([^"]*#[^"]+)"', body):
             if re.match(r"^(https?:|mailto:)", target):
                 continue
-            path, _, anchor = target.partition("#")
+            path, _, anchor = html.unescape(target).partition("#")
+            path = path[len(up):] if up and path.startswith(up) else path
             if f'id="{anchor}"' not in rendered.get(path or dst, ("", ""))[1]:
                 errors.append(f"{dst}: anchor {target!r} has no heading")
     if errors:
         raise Drift("\n".join(errors))
-    if not write:
-        return
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    (out / "site.css").write_text(CSS)
-    for dst, (title, body) in rendered.items():
-        extra = shots_html(cfg) if dst == "index.html" else ""
-        slot = f"<p>{SHOTS_SLOT}</p>"
-        body = body.replace(slot, extra) if slot in body else body + ("\n" + extra if extra else "")
+    copy_kit(kit, out)
+    entries = []
+    for dst, (title, body, kind, p, up) in rendered.items():
+        if kind == "landing":
+            body = landing(body, cfg)
         full = cfg["name"] if dst == "index.html" else f"{title} · {cfg['name']}"
-        (out / dst).write_text(page(cfg, colors, dst, full, body))
+        (out / dst).parent.mkdir(parents=True, exist_ok=True)
+        (out / dst).write_text(frame.page(site, p, kind, full, body, up))
+        first = re.search(r"<p>(.*?)</p>", body, re.S)
+        line = re.sub(r"\s+", " ", plain(first.group(1))).strip() if first else ""
+        entries.append({
+            "t": title, "u": site["base"] + ("" if dst == "index.html" else dst),
+            **({"g": p["group"]} if kind == "doc" else {}),
+            "h": [list(h) for h in frame.outline(body)],
+            "x": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).strip(),
+            "href": "../" + ("" if dst == "index.html" else dst), "line": line[:157] + "..." if len(line) > 160 else line,
+        })
+    (out / "search").mkdir(exist_ok=True)
+    index = [{k: v for k, v in e.items() if k not in ("href", "line")} for e in entries]
+    (out / "search" / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    (out / "search" / "index.html").write_text(search_page(site, entries))
     if assets:
         (out / "assets").mkdir()
         for name, src in assets.items():
             shutil.copyfile(src, out / "assets" / name)
-    if items:
-        (out / "shots").mkdir()
+    write_shots(cfg, shots, out, convert)
+    bad = frame_problems(out, site["lint"], out / "site")
+    if bad:
+        raise Drift("\n".join(f"frame: {b}" for b in bad))
+
+
+def write_shots(cfg, shots: Path, out: Path, convert: bool) -> None:
+    names = shot_files(cfg)
+    if not names:
+        return
+    (out / "shots").mkdir()
+    width = int((cfg.get("shots") or {}).get("width", 600))
     cwebp, sips, ext = shutil.which("cwebp"), shutil.which("sips"), shot_ext()
-    for name, _alt in items:
+    for name in names:
         for mode in ("light", "dark"):
             src = shots / f"{name}-{mode}.png"
             dst = out / "shots" / f"{name.replace('/', '-')}-{mode}.{ext}"
+            if not convert:
+                shutil.copyfile(src, dst)
+                continue
             if cwebp:
                 cmd = [cwebp, "-quiet", "-q", "78", "-resize", str(width), "0", str(src), "-o", str(dst)]
             elif sips:
@@ -556,14 +565,20 @@ def main(argv=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--shots")
     ap.add_argument("--out")
+    ap.add_argument("--kit", help="the kit holding site/, fonts/ and lint/ (default: the one holding this tool)")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
+    kit = Path(a.kit).resolve() if a.kit else KIT
     try:
         cfg = load(Path(a.config) if Path(a.config).is_absolute() else root / a.config)
         shots = Path(a.shots) if a.shots else root / (cfg.get("shots") or {}).get("dir", ".")
-        out = Path(a.out) if a.out else root / cfg.get("out", f"target/site/{cfg['name']}")
-        build(cfg, root, shots, out, write=not a.check)
+        if a.check:
+            with tempfile.TemporaryDirectory() as t:
+                build(cfg, root, shots, Path(t) / cfg["name"], kit, convert=False)
+        else:
+            out = Path(a.out) if a.out else root / cfg.get("out", f"target/site/{cfg['name']}")
+            build(cfg, root, shots, out, kit)
     except Drift as e:
         print(f"subpage: drift\n{e}", file=sys.stderr)
         return 1

@@ -1,0 +1,3 @@
+body{color:var(--fg);background:var(--bg)}
+.pop{width:min(320px,100%);max-width:calc(100vw - 2*var(--space-6))}
+.find .hits{width:360px}

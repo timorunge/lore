@@ -53,6 +53,16 @@ props = [
 # Fewer stylesheets than this is a broken census, not a pass.
 min_files = 1
 
+[frame]
+# site-frame: the built site (a folder of .html, relative to the repository) checked against the
+# shared site frame of contract/frame.md. Empty: the product has no frame site yet, the lint passes.
+html = ""
+# The kit's site part, as sync.py placed it.
+site = "vendor/schwarzwald/kit/site"
+# How many <section class="x-..."> escapes the site may hold. A ratchet: more fails, fewer fails
+# until it is lowered to the new count.
+x_max = 0
+
 [refs]
 # Extra patterns the product refuses, and English words its id patterns must skip.
 patterns = []
@@ -183,3 +193,10 @@ markdownlint = ""
 # first failure fails the hook. Trusted product code, reviewed as [run] steps are.
 markdown_exclude = []
 pre_commit_checks = []
+
+[kit]
+# kit-stale: the kit checkout whose dist/ the copy is compared against. Empty: $SCHWARZWALD_KIT,
+# else a sibling ../schwarzwald. No checkout (CI): the lint prints SKIP.
+source = ""
+# kit-shadow: product paths that share a name with a kit hook or tool and are not a copy of it.
+shadow_allowed = []
