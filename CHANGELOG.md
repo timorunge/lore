@@ -93,7 +93,7 @@ lore ingest --recreate
   the root and seven advisories in the fuzz workspace, which had gone
   unaudited because it declares its own `[workspace]`
 
-## [0.1.0] - 2026-05-04
+## [0.1.0] - 2026-05-05
 
 Initial release.
 
