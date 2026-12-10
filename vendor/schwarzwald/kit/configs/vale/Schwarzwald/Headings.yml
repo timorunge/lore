@@ -1,7 +1,7 @@
 # Headings use sentence case: after the first word, a capitalised word is an error unless it is
 # a name. The rule reads a heading as a sentence would and only flags a word like `Thing` that
 # follows a lowercase word, a comma, `&` or `)`. So these pass on their own:
-#   - the first word, lowercase or not (`slake log`, `sync_usage`, `tasks`, `OmniFocus`)
+#   - the first word, lowercase or not (`cargo build`, `sync_usage`, `tasks`, `OmniFocus`)
 #   - a word after a colon or a numbering (`S3: Lexical mood`, `2.1 Byte layout`, `4. Upload`)
 #   - all-caps and inner-capital words (`JSON`, `R2`, `GitHub`, `TestFlight`, `macOS`)
 #   - code spans (`` `FooBar` ``)

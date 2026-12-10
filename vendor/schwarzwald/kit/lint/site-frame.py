@@ -51,18 +51,18 @@ HL = {f"hl-{r}" for r in ("keyword", "string", "constant", "entity", "tag", "par
 FOOT = {"foot", "brandcol", "license", "version", "edit", "cols", "col", "legal"}
 PICKER = {"theme", "dots", "sw", "vh"}
 PROSE = {"note", "tip", "caution", "danger", "label", "code", "shot", "zoom", "diagram", "wrap"}
-BASE = ({"skip", "top", "bar", "brand", "menu", "docsmenu", "pop", "find", "gh", "on", "frame", "lead", "kicker", "logo"}
+BASE = ({"skip", "top", "bar", "brand", "menu", "docsmenu", "navmenu", "more", "pop", "find", "gh", "on", "frame", "lead", "kicker", "logo"}
         | FOOT | PICKER | PROSE | HL)
 CLASSES = {
     "doc": BASE | {"docnav", "menus", "outline", "rail", "pager", "prev", "next"},
-    "landing": BASE | {"pitch", "inst", "shots", "cards", "facts"},
+    "landing": BASE | {"pitch", "inst", "shots", "tall", "cards", "facts"},
     "list": BASE | {"groups"},
     "plain": BASE,
     "sub": BASE,
 }
 # Classes that name one frame element: at most one per page.
 SINGLE = {"skip", "top", "bar", "brand", "logo", "gh", "frame", "legal", "foot", "brandcol", "license", "version",
-          "edit", "cols", "theme", "find", "docnav", "menus", "docsmenu", "rail",
+          "edit", "cols", "theme", "find", "docnav", "menus", "docsmenu", "more", "rail",
           "pager", "pitch", "inst", "groups"}
 SCRIPTS = ("theme", "outline")
 INLINE = {"a", "code", "em", "strong", "abbr", "kbd", "br", "span"}
@@ -192,17 +192,17 @@ def css_problems(site: Path) -> list[str]:
 
 
 def landing_width_problems(name: str, text: str) -> list[str]:
-    """A landing is wider than the 760 px doc column: frame.css holds one `[data-kind=landing]
-    .frame` max-width rule, after every `.frame` cap, so no media block below it wins back 760 px."""
+    """Every page starts at the bar's left edge. A text page keeps its text to 760 px by one
+    rule on main (`body:not([data-kind=landing]) .frame>main`); a landing is the whole frame, so
+    no `.frame` rule may cap the frame itself at 760 px (it would narrow the landing, and move
+    the text of one kind off the edge of the others)."""
     flat = text.replace(" ", "")
     if not re.search(r"\.frame[^{}]*\{[^{}]*max-width", flat):
         return []  # a stub with no column at all
-    at = flat.find("[data-kind=landing].frame{")
-    caps = [m.start() for m in re.finditer(r"\.frame[^{}]*\{[^{}]*max-width:calc\(760px", flat)]
-    if at < 0 or "max-width:calc(1" not in flat[at:flat.find("}", at)]:
-        return [f"{name}: no [data-kind=landing] .frame rule giving the landing a column wider than 760px"]
-    if caps and max(caps) > at:
-        return [f"{name}: a .frame cap at 760px comes after the landing rule and wins at that viewport"]
+    if re.search(r"\.frame[^{}]*\{[^{}]*max-width:calc\(760px", flat):
+        return [f"{name}: a .frame rule caps the whole frame at 760px; cap main instead"]
+    if "body:not([data-kind=landing]).frame>main{max-width:760px" not in flat:
+        return [f"{name}: no rule keeping a text page's main to 760px"]
     return []
 
 
@@ -317,6 +317,7 @@ def page_problems(html: str, sha: dict[str, str], policy: str, extra: list[str] 
     if skip and skip.attrs.get("href") != "#main":
         out.append("the skip link does not go to #main")
     top = one(body.find("header", "top"))
+    menus: list = []
     bar = one(children(top)) if top else None
     if not bar or not bar.is_("nav", "bar") or not bar.attrs.get("aria-label"):
         out.append("header.top does not hold one nav.bar with an aria-label")
@@ -324,27 +325,38 @@ def page_problems(html: str, sha: dict[str, str], policy: str, extra: list[str] 
         out.append("nav.bar does not start with a.brand")
     else:
         out += brand_problems(children(bar)[0])
-        # The bar: the brand, the menu (the product name; the docs list and the bar links fold
-        # into it), plain links, search and the icon-only source link. No button.
+        # The bar: the brand, then an optional menu (the product name; the docs list and the bar
+        # links fold into it), plain links, optional search and the icon-only source link. No
+        # button. Without the menu the docs list folds into the page's div.menus instead.
         rest = children(bar)[1:]
-        if not rest or not rest[0].is_("details", "menu", "docsmenu"):
-            out.append("nav.bar does not hold details.menu.docsmenu right after a.brand")
-        else:
-            out += menu_problems(rest[0], "nav", "bar menu")
+        menus = [k for k in rest if k.is_("details", "menu", "docsmenu")]
+        if menus and rest[0] is not menus[0]:
+            out.append("details.menu.docsmenu comes right after a.brand")
+        for d in menus[:1]:
+            out += menu_problems(d, "nav", "bar menu")
         finds = [k for k in rest if k.is_("search", "find")]
-        if kind == "doc" and len(finds) != 1:
-            out.append("a doc page's bar holds no search.find")
         for f in finds:
             out += search_problems(f)
-        for k in rest[1:]:
+        for k in [k for k in rest if k not in menus[:1]]:
             if k.tag == "search" and "find" in k.classes:
                 continue
+            if k.is_("div", "navmenu"):
+                kk = children(k)
+                if len(kk) != 2 or kk[0].tag != "a" or not kk[1].is_("nav", "pop"):
+                    out.append("a div.navmenu is a bar link then nav.pop")
+                continue
+            if k.is_("details", "menu", "more"):
+                out += menu_problems(k, "nav", "overflow menu")
+                continue
             if k.tag != "a":
-                out.append(f"<{k}> in nav.bar: the bar holds links, the menu and search only")
+                out.append(f"<{k}> in nav.bar: the bar holds links, the menus and search only")
             elif "gh" in k.classes and (k.text.strip() or not k.attrs.get("aria-label", "").endswith(" on GitHub")):
                 out.append('a.gh is its icon alone with aria-label "NAME on GitHub"')
     frame = one(body.find("div", "frame"))
-    rows = ["nav.docnav", "main", "nav.outline.rail", "footer"] if kind == "doc" else ["main", "footer"]
+    # A bar that lists the docs (a div.navmenu) is the only docs list: no nav.docnav, no Docs menu.
+    in_bar = bool(bar and [k for k in children(bar) if k.is_("div", "navmenu")])
+    rows = ["main", "nav.outline.rail", "footer"] if in_bar else ["nav.docnav", "main", "nav.outline.rail", "footer"]
+    rows = rows if kind == "doc" else ["main", "footer"]
     if frame and [str(k) for k in children(frame)] != rows:
         out.append(f"div.frame holds {[str(k) for k in children(frame)]}, need {rows}")
     main = one(body.find("main"))
@@ -355,11 +367,20 @@ def page_problems(html: str, sha: dict[str, str], policy: str, extra: list[str] 
     out += footer_problems(one(body.find("footer")))
     m = children(main)
     if kind == "doc":
-        if not m or not m[0].is_("div", "menus") or not one(children(m[0])) or \
-                not children(m[0])[0].is_("details", "menu") or "data-outline" not in children(m[0])[0].attrs:
-            out.append("main does not start with div.menus holding one details.menu[data-outline]")
+        # div.menus: the On this page menu, after a Docs menu when the bar has no menu of its own.
+        kids = children(m[0]) if m and m[0].is_("div", "menus") else []
+        docs = [k for k in kids if k.is_("details", "menu") and "data-docs" in k.attrs]
+        outl = [k for k in kids if k.is_("details", "menu") and "data-outline" in k.attrs]
+        if len(outl) != 1 or len(docs) > 1 or len(kids) != len(docs) + 1 or kids[-1] is not outl[0]:
+            out.append("main does not start with div.menus holding [details.menu[data-docs]] then one details.menu[data-outline]")
         else:
-            out += menu_problems(children(m[0])[0], "div", "On this page menu")
+            out += menu_problems(outl[0], "div", "On this page menu")
+            for d in docs:
+                out += menu_problems(d, "nav", "Docs menu")
+        if docs and in_bar:
+            out.append("the bar lists the docs: drop details.menu[data-docs], the list shows once")
+        if not docs and not menus and not in_bar:
+            out.append("a doc page with no bar menu needs details.menu[data-docs] in div.menus: the docs list on a narrow screen")
         if not m or not m[-1].is_("nav", "pager"):
             out.append("main does not end with nav.pager")
         rail = frame.find("nav", "rail") if frame else []

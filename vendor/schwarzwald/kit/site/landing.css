@@ -2,14 +2,19 @@
    sections, in the product's x.css under x- classes, and may use these helpers for them. It
    must not own the bar, the footer, the type scale or the tokens: those are the frame's on
    every page. Every value is a token of site/tokens/<theme>.css. */
-.pitch{padding:var(--space-8) 0 0}
+.pitch{padding:0}
 .pitch h1{max-width:20ch;font-size:var(--text-display);line-height:var(--leading-display);
 letter-spacing:-.02em}
 .pitch .lead{max-width:60ch;margin-bottom:var(--space-6)}
 /* Install: the command as plain text on a hairline box. It selects whole on one click. */
-.inst{max-width:640px;padding:var(--space-3) var(--space-4);border:var(--border);
+.inst{position:relative;max-width:640px;padding:var(--space-3) var(--space-4);border:var(--border);
 border-radius:var(--radius)}
 .inst pre{margin:0;padding:0;border:0;line-height:var(--space-6);overflow-x:auto}
+/* The copy button sits on the box, not the one-line pre, which would clip its lower edge. */
+main .inst pre{position:static}
+.inst:has(.copy) pre{padding-right:calc(var(--space-12) + var(--space-4))}
+.inst pre .copy{top:50%;right:var(--space-2);transform:translateY(-50%)}
+.inst:hover .copy{opacity:1}
 .inst pre b{font-weight:400;user-select:all}
 .inst pre i{font-style:normal;color:var(--accent-ink);user-select:none}
 /* Screenshots: one row that snaps, so it turns by touch, by the arrow keys once focused and
@@ -20,6 +25,14 @@ scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
 .shots figure{flex:none;width:min(100%,960px);margin:0;scroll-snap-align:start}
 .shots img{display:block;width:100%;height:auto;border:var(--border);border-radius:var(--radius)}
 .shots figcaption{margin-top:var(--space-2);font-size:var(--text-xs);color:var(--muted)}
+/* Phone screens at phone size: several in view, the row still turns sideways for the rest. */
+.shots.tall{gap:var(--space-6)}
+.shots.tall figure{width:min(62vw,248px)}
+.shots.tall img{border-radius:calc(4*var(--radius))}
+/* A shot inside button[data-pick] switches the theme (outline.js): the chosen one is ringed. */
+.shots button[data-pick]{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;
+border-radius:calc(4*var(--radius))}
+.shots button[aria-pressed=true] img{outline:2px solid var(--accent);outline-offset:3px}
 /* Cards: what the product does, three across, two on a tablet, one on a phone. */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6);
 margin:var(--space-12) 0 0;padding:0;list-style:none}
@@ -31,9 +44,13 @@ margin:var(--space-12) 0 0;padding:0;list-style:none}
 .facts ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
 gap:var(--space-4) var(--space-8);margin:0;padding:0;list-style:none;
 font-size:var(--text-base);color:var(--muted)}
-.facts strong{display:block;color:var(--fg)}
+.facts strong{display:block;margin-bottom:var(--space-1);color:var(--fg)}
 @media (max-width:1023px){
 .cards,.facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:599px){
 .inst pre{font-size:var(--text-xs)}
 .cards,.facts ul{grid-template-columns:minmax(0,1fr)}}
+/* The landing's own prose, a single image (figure.shot), code and the install line read in the
+   same 760 px column as a text page, at the same left edge; only the helpers above (shots,
+   cards, facts, the hero) take the frame's full width. */
+body[data-kind=landing] main>:is(p,ul,ol,h2,h3,blockquote,aside,figure.shot,pre,.inst){max-width:760px}

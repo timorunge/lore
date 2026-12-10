@@ -44,6 +44,7 @@
 }
 :root[data-theme="kandel"] {
   --bg: light-dark(#f7f8fa, #1e2023);
+  --header: light-dark(#ebeef2, #171a1c);
   --fg: light-dark(#21272e, #e3ecf6);
   --muted: light-dark(#4a5159, #bbc4cd);
   --line: light-dark(#d3d5d9, #34363a);
@@ -64,6 +65,7 @@
 }
 :root[data-theme="elz"] {
   --bg: light-dark(#f7f8f7, #1f211e);
+  --header: light-dark(#ecefeb, #181a17);
   --fg: light-dark(#202924, #e2eee7);
   --muted: light-dark(#49534d, #bbc6bf);
   --line: light-dark(#dddfde, #343834);
@@ -84,6 +86,7 @@
 }
 :root[data-theme="hochburg"] {
   --bg: light-dark(#f9f8f6, #22201d);
+  --header: light-dark(#f0ede9, #1b1916);
   --fg: light-dark(#2b261e, #f1eadf);
   --muted: light-dark(#555047, #c9c2b8);
   --line: light-dark(#dfdedb, #393632);
@@ -104,6 +107,7 @@
 }
 :root, :root[data-theme="schauinsland"] {
   --bg: light-dark(#f8f8f8, #202020);
+  --header: light-dark(#eeeeee, #1a1a1a);
   --fg: light-dark(#262626, #ebebeb);
   --muted: light-dark(#505050, #c3c3c3);
   --line: light-dark(#dedede, #363636);

@@ -20,10 +20,12 @@ background:var(--bg);border:var(--border);border-radius:var(--radius);z-index:50
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:var(--leading-tight);
 letter-spacing:-.01em;overflow-wrap:break-word}
 h1{font-size:clamp(2rem,3.2vw,2.5rem);margin:0 0 var(--space-4);text-wrap:balance}
-h2{font-size:var(--text-xl);margin:var(--space-16) 0 var(--space-3)}
+h2{font-size:var(--text-xl);margin:var(--space-12) 0 var(--space-3)}
 h3{font-size:var(--text-lg);margin:var(--space-8) 0 var(--space-2)}
 p,ul,ol,pre,table,blockquote{margin:0 0 var(--space-4)}
 .lead{font-size:var(--text-lg);color:var(--muted);margin:0 0 var(--space-8)}
+/* A phone reads the lead at body size: at 20px it runs to five lines and outweighs the page. */
+@media (max-width:640px){.lead{font-size:var(--text-md)}}
 .kicker,.outline h2,.docnav h2,.groups h2{display:flex;align-items:center;gap:var(--space-3);
 margin:0 0 var(--space-3);font:400 var(--text-2xs)/var(--leading-tight) var(--mono);
 text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
@@ -31,9 +33,9 @@ text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 
 /* The bar: a hairline under it on every page, on top while the page scrolls. Links are quiet,
    the current section is the text colour over an accent underline. */
-.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:var(--border);
+.top{position:sticky;top:0;z-index:30;background:var(--header);border-bottom:var(--border);
 container:bar/inline-size}
-.bar{position:relative;max-width:1312px;margin:0 auto;height:56px;padding:0 var(--space-6);
+.bar{position:relative;max-width:1200px;margin:0 auto;height:56px;padding:0 var(--space-6);
 display:flex;align-items:center;gap:var(--space-5)}
 .top a{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;
 color:var(--muted);font-size:var(--text-base);font-weight:600;text-decoration:none}
@@ -45,14 +47,36 @@ text-underline-offset:6px}
 .top svg{flex:none;fill:currentColor}
 /* The source link is its icon alone, labelled by aria-label; its tap target is 44 px. */
 .top .gh{justify-content:center;min-width:44px}
+/* A bar link with a list under it (the docs) opens it on hover or keyboard focus, no script;
+   a click still follows the link. A touch screen has no hover: the link just goes. */
+.navmenu{position:relative;display:flex;align-items:center}
+.navmenu>.pop{display:none;left:auto;right:calc(-1*var(--space-3));top:calc(100% - var(--space-1));width:min(264px,calc(100vw - 2*var(--space-6)))}
+.navmenu:hover>.pop,.navmenu:focus-within>.pop{display:block}
+@media (hover:none){.navmenu:hover>.pop{display:none}}
+/* The overflow menu: the bar links folded behind three dots on a phone, the brand kept. */
+.top .more{display:none;position:static}
+.more>summary{justify-content:center;min-width:44px;padding:0}
+.more>summary::after{display:none}
+.more .dots{display:inline-flex;gap:3px}
+.more .dots i{width:4px;height:4px;border-radius:50%;background:currentColor}
+.more .pop{left:auto;right:var(--space-6);top:calc(100% - var(--space-1))}
+@media (max-width:640px),(hover:none){
+.top .bar:has(>.more)>a:not(.brand,.gh),.top .bar:has(>.more)>.navmenu{display:none}
+.top .more{display:block}}
+.more .pop{width:min(264px,calc(100vw - 2*var(--space-6)));max-height:calc(100vh - 88px);overflow:auto}
+.more .pop>ol:first-child+h3{margin-top:var(--space-4);padding-top:var(--space-3);border-top:var(--border)}
 
 /* The frame. */
-.frame{max-width:1312px;margin:0 auto;padding:0 var(--space-6);display:grid;
-grid-template-columns:168px minmax(0,1fr) 208px;gap:0 var(--space-8);align-items:start}
+.frame{max-width:1200px;margin:0 auto;padding:0 var(--space-6);display:grid;
+grid-template-columns:168px minmax(0,760px) 208px minmax(0,1fr);justify-content:start;gap:0 var(--space-8);align-items:start}
 .frame>main{grid-column:2;min-width:0;padding:var(--space-8) 0 0}
 .frame>.docnav{grid-column:1;grid-row:1}
 .frame>.rail{grid-column:3;grid-row:1}
-.frame>footer{grid-column:2}
+.frame>footer{grid-column:1/-1}
+/* Docs listed in the bar only: no side list, the text starts at the left of the frame. */
+.frame:has(>.rail):not(:has(>.docnav)){grid-template-columns:minmax(0,760px) 208px minmax(0,1fr)}
+.frame:has(>.rail):not(:has(>.docnav))>main{grid-column:1}
+.frame:has(>.rail):not(:has(>.docnav))>.rail{grid-column:2}
 .docnav,.rail{position:sticky;top:72px;margin-top:var(--space-8);
 max-height:calc(100vh - 88px);overflow:auto}
 .docnav ol,.outline ol,.pop ol{list-style:none;margin:0;padding:0}
@@ -71,29 +95,34 @@ color:var(--muted);font-size:var(--text-sm);text-decoration:none;overflow-wrap:a
 .docnav a[aria-current],.rail a.on,.rail a[aria-current=location]{color:var(--fg);
 font-weight:600;border-left-color:var(--accent)}
 .menus,.top .docsmenu{display:none}
-/* A page with no rail beside it (the landing, a list, a legal page) is one centred column. */
-.frame:not(:has(>.docnav,>.rail)){display:block;max-width:calc(760px + 2*var(--space-6))}
+/* A page with no rail beside it (the landing, a list, a legal page) is one column. Every page
+   starts at the bar's left edge, the brand's: a text page keeps its text to 760 px there, a
+   landing takes the whole frame. */
+.frame:not(:has(>.docnav,>.rail)){display:block}
+body:not([data-kind=landing]) .frame>main{max-width:760px}
 @media (max-width:1279px){
-.frame{grid-template-columns:minmax(0,1fr) 208px}
-.frame>main,.frame>footer{grid-column:1}
+.frame{grid-template-columns:minmax(0,760px) 208px minmax(0,1fr)}
+.frame>main{grid-column:1}
 .frame>.rail{grid-column:2}
 .frame>.docnav{display:none}
-.frame:not(:has(>.rail)){display:block;max-width:calc(760px + 2*var(--space-6))}
+.frame:not(:has(>.rail)){display:block}
 .top .docsmenu{display:block}
-[data-kind=doc] .top .brand,[data-kind=doc] .bar>a:not(.gh){display:none}}
+[data-kind=doc] .top .bar:has(>.docsmenu)>.brand,[data-kind=doc] .bar:has(>.docsmenu)>a:not(.gh){display:none}
+/* With no bar menu the docs list folds into the page's own menus row, beside the rail. */
+.top:not(:has(.docsmenu))~.frame .menus:has([data-docs]){display:flex;margin:0 0 var(--space-4) calc(-1*var(--space-2))}
+.top:not(:has(.docsmenu))~.frame .menus>[data-outline]{display:none}}
 /* On a phone every page folds its bar links into the menu: the bar is the menu (the product
-   name, so it shows once), search and the source link. */
+   name, so it shows once), search and the source link. A bar with no menu keeps its brand
+   and links: the brand is the way home. */
 @media (max-width:640px){
 .top .docsmenu{display:block}
-.top .brand,.bar>a:not(.gh){display:none}}
+.bar:has(>.docsmenu)>.brand,.bar:has(>.docsmenu)>a:not(.gh){display:none}}
 @media (max-width:999px){
-.frame{display:block;max-width:calc(760px + 2*var(--space-6))}
+.frame{display:block}
 .frame>.rail{display:none}
 .menus{display:flex;margin:0 0 var(--space-4) calc(-1*var(--space-2))}
+.top:not(:has(.docsmenu))~.frame .menus>[data-outline]{display:block}
 .frame>main{padding-top:var(--space-4)}}
-/* A landing is wider than a text page and still one column: after every width cap above, at any
-   viewport. The extra type selector outweighs the caps' :not(:has()) selectors. */
-body[data-kind=landing] .frame{max-width:calc(1200px + 2*var(--space-6))}
 
 /* The folded lists: native details, so they open without script. Each summary is 44 px tall
    to tap, and its list opens as a panel over the page: nothing moves. A closed details has
@@ -295,7 +324,7 @@ font-size:var(--text-sm);text-decoration:none}
 .dots i:nth-child(1){background:var(--sw-kandel)}.dots i:nth-child(2){background:var(--sw-elz)}
 .dots i:nth-child(3){background:var(--sw-hochburg)}
 .dots i:nth-child(4){background:var(--sw-schauinsland)}
-.theme .pop{top:auto;bottom:calc(100% + var(--space-1));left:auto;right:0;width:auto;display:flex;
+.theme .pop{top:auto;bottom:calc(100% + var(--space-1));left:0;right:auto;width:auto;display:flex;
 gap:var(--space-1);padding:var(--space-1)}
 .theme button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;
 border-radius:var(--radius);background:none;cursor:pointer}
@@ -308,8 +337,7 @@ background:linear-gradient(135deg,var(--b) 50%,var(--c) 50%)}
 .theme [aria-pressed=true]{outline:2px solid var(--accent)}
 /* On a phone the picker sits near the left edge: its panel opens rightward from the brand
    column, so it cannot run off the left. */
-@media (max-width:640px){.brandcol{position:relative}.theme{position:static}
-.theme .pop{left:0;right:auto}}
+@media (max-width:640px){.brandcol{position:relative}.theme{position:static}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 footer a:hover{color:var(--fg)}
 @media (max-width:640px){

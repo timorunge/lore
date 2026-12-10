@@ -9,6 +9,12 @@ can edit the copy can rewrite the manifest too. `sync.py --check <product>` in a
 compares each part to dist/, with exec bits and this file, and is the authenticity check."""
 
 import codecs
+# Loaded up front: a codec looked up lazily is an import, and an import fails under fd pressure
+# with a LookupError that reads like a missing codec.
+import encodings.utf_8_sig  # noqa: F401
+import encodings.utf_16  # noqa: F401
+import encodings.utf_32  # noqa: F401
+import encodings.latin_1  # noqa: F401
 import hashlib
 import json
 import os

@@ -9,12 +9,13 @@ pages is optional:
     og_image = "https://example.com/app/assets/preview.png"
     theme = "kandel"                     # the default theme: kandel | elz | hochburg | schauinsland
     base = "/app/"                       # the URL path the site is served under (search hits)
+    search = true                        # a search box and search/ page; off when left out
     repo = "https://github.com/owner/app"   # the bar's GitHub icon, edit links, unpublished files
     branch = "main"
     out = "target/site/app"
     contact = "app@example.com"          # the one public address; any other on its domain is drift
     owner = "Jane Doe"                   # a footer link to owner_url
-    owner_url = "https://example.com/"
+    owner_url = "https://example.com/"   # links to it become root-relative; Legal falls back to it
     license = "MIT"                      # footer; license_url defaults to the repo's LICENSE, else no link
     version = "v1.2.0"                   # or version_from = "Cargo.toml" (its first version = "...")
     changelog = "https://..."            # the version link; defaults to the repo's releases, else none
@@ -81,7 +82,7 @@ from pathlib import Path
 import tomllib
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import subpage_frame as frame  # noqa: E402
 from subpage_md import SHOTS_SLOT, Renderer, plain, slug  # noqa: E402
 
@@ -165,11 +166,16 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
             if repo:
                 p["edit"] = f"{repo}/edit/{branch}/{p['source']}"
             docs.append(p)
+    # One entry per group, in the order a group first appears: pages listed Start, Reference,
+    # Start show one Start list, never two.
     groups: list[tuple[str, list[dict]]] = []
     for p in docs:
-        if not groups or groups[-1][0] != p["group"]:
+        same = [g for g in groups if g[0] == p["group"]]
+        if not same:
             groups.append((p["group"], []))
-        groups[-1][1].append(p)
+            same = groups[-1:]
+        same[0][1].append(p)
+    docs = [p for _, ps in groups for p in ps]
     subs = [(p["title"], p["out"]) for i, p in enumerate(pages) if kind_of(i, p) == "sub"]
     bar = [(n, clean(t)) for n, t in cfg["bar"]] if "bar" in cfg else ([("Docs", docs[0]["out"])] if docs else []) + subs
     foot = cfg["footer"] if isinstance(cfg.get("footer"), dict) else {}
@@ -221,6 +227,7 @@ def site_of(cfg: dict, root: Path, kit: Path) -> dict:
         "description": cfg.get("description"), "og_image": cfg.get("og_image"),
         "base": cfg.get("base", f"/{cfg['name']}/"),
         "bar": bar, "docs": docs, "doc_outs": [p["out"] for p in docs], "groups": groups,
+        "search": bool(cfg.get("search", False)),
         "blurb": blurb, "columns": columns, "legal": legal,
         "license": (cfg.get("license", "License"), lic_url) if lic_url else None,
         "version": (f"{ver}, changelog" if ver else "Changelog", changelog) if changelog else None,
@@ -267,6 +274,11 @@ def linker(cfg, root, src, errors, up):
     repo = cfg.get("repo")
 
     def link(target):
+        # A link to the site this section lives on (owner_url) stays on it: root-relative, so a
+        # local preview and the live site both keep the reader on the same host.
+        own = cfg.get("owner_url", "").rstrip("/")
+        if own and (target == own or target.startswith(own + "/")):
+            return target[len(own):] or "/"
         if re.match(r"^(https?:|mailto:)", target):
             return target
         path, _, anchor = target.partition("#")
@@ -402,18 +414,22 @@ def shots_html(cfg, group: dict, up: str) -> str:
     for name, alt in group["items"]:
         a = html.escape(alt)
         themed = [(name.replace("{theme}", t), f' data-theme="{t}"') for t in frame.THEMES] if "{theme}" in name else [(name, "")]
+        alts = {n: html.escape(f"{alt}, {dt[13:-1]} theme") if dt else a for n, dt in themed}
         imgs = "".join(
             f'<picture><source srcset="{up}shots/{n.replace("/", "-")}-dark.{ext}" media="(prefers-color-scheme: dark)">'
-            f'<img src="{up}shots/{n.replace("/", "-")}-light.{ext}" alt="{a}"{dt} width="{width}" height="{height}" '
+            f'<img src="{up}shots/{n.replace("/", "-")}-light.{ext}" alt="{alts[n]}"{dt} width="{width}" height="{height}" '
             'loading="lazy" decoding="async"></picture>'
             for n, dt in themed)
         figs.append(f'<figure>{imgs}<figcaption aria-hidden="true">{a}</figcaption></figure>')
     if not figs:
         return ""
+    # A portrait shot (a phone screen) shows at phone size, several side by side; a landscape one
+    # (a desktop window) takes the column.
+    tall = " tall" if height > width else ""
     heading = group["heading"]
     head = f'<h2 id="{slug(heading)}">{html.escape(heading)}</h2>\n' if heading else ""
     label = html.escape(heading or "Screenshots")
-    return head + f'<div class="shots" tabindex="0" role="region" aria-label="{label}">' + "".join(figs) + "</div>"
+    return head + f'<div class="shots{tall}" tabindex="0" role="region" aria-label="{label}">' + "".join(figs) + "</div>"
 
 
 def landing(body: str, cfg: dict) -> str:
@@ -536,7 +552,7 @@ def build(cfg, root, shots, out, kit, convert=True):
     for dst, (title, body, kind, p, up) in rendered.items():
         if kind == "landing":
             body = landing(body, cfg)
-        full = cfg["name"] if dst == "index.html" else f"{title} · {cfg['name']}"
+        full = cfg.get("title", cfg["name"]) if dst == "index.html" else f"{title} · {cfg['name']}"
         (out / file_of(dst)).parent.mkdir(parents=True, exist_ok=True)
         (out / file_of(dst)).write_text(frame.page(site, p, kind, full, body, up))
         # A landing's summary is its pitch, not whatever paragraph follows it (an install line).
@@ -551,10 +567,11 @@ def build(cfg, root, shots, out, kit, convert=True):
             "x": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).strip(),
             "href": "../" + ("" if dst == "index.html" else dst), "line": line[:157] + "..." if len(line) > 160 else line,
         })
-    (out / "search").mkdir(exist_ok=True)
-    index = [{k: v for k, v in e.items() if k not in ("href", "line")} for e in entries]
-    (out / "search" / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
-    (out / "search" / "index.html").write_text(search_page(site, entries))
+    if site["search"]:
+        (out / "search").mkdir(exist_ok=True)
+        index = [{k: v for k, v in e.items() if k not in ("href", "line")} for e in entries]
+        (out / "search" / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+        (out / "search" / "index.html").write_text(search_page(site, entries))
     if assets:
         (out / "assets").mkdir()
         for name, src in assets.items():

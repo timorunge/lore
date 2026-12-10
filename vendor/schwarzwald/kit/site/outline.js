@@ -82,28 +82,27 @@
   });
 })();
 
-// Theme picker (details.theme in the footer): hidden until this runs. A swatch sets
-// <html data-theme> and keeps the choice; light or dark always follows the system.
+// Theme picker: every button[data-pick] on the page (the footer's swatches in details.theme,
+// and any a page adds, such as a row of theme screenshots) sets <html data-theme> and keeps
+// the choice; light or dark always follows the system. details.theme is hidden until this runs.
 (function () {
   var root = document.documentElement;
-  document.querySelectorAll("details.theme").forEach(function (d) {
-    var picks = d.querySelectorAll("button[data-pick]");
-    function show() {
-      picks.forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === root.getAttribute("data-theme")));
-      });
-    }
+  var picks = document.querySelectorAll("button[data-pick]");
+  function show() {
     picks.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var t = b.getAttribute("data-pick");
-        root.setAttribute("data-theme", t);
-        try { localStorage.setItem("site-theme", t); } catch (e) { /* kept for this page only */ }
-        show();
-      });
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === root.getAttribute("data-theme")));
     });
-    show();
-    d.hidden = false;
+  }
+  picks.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-pick");
+      root.setAttribute("data-theme", t);
+      try { localStorage.setItem("site-theme", t); } catch (e) { /* kept for this page only */ }
+      show();
+    });
   });
+  show();
+  document.querySelectorAll("details.theme").forEach(function (d) { d.hidden = false; });
 })();
 
 // Search: the bar's form reads index.json beside its action (search/index.json) on first
