@@ -63,7 +63,7 @@ Optional feature flags:
 cargo install --locked --path cli --features llm         # with LLM enrichment
 cargo install --locked --path cli --features llm,s3      # with LLM + S3 support
 cargo install --locked --path cli --all-features         # all optional features
-cargo install --locked --path cli --no-default-features  # minimal build (no OCR, no MCP)
+cargo install --locked --path cli --no-default-features  # minimal build (no ingest, OCR or MCP)
 
 # Windows (native, no OCR):
 cargo install --locked --path cli --no-default-features --features ingest,mcp
