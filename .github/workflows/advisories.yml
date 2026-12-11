@@ -25,10 +25,10 @@ jobs:
         # fuzz/ has its own [workspace] and Cargo.lock, so audit it separately.
         manifest: [Cargo.toml, fuzz/Cargo.toml]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           manifest-path: ${{ matrix.manifest }}
           command: check
