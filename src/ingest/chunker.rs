@@ -44,41 +44,28 @@ pub fn chunk_markdown_content(
     // sources like Project Gutenberg often start with a BOM, which is not
     // whitespace and is not stripped by str::trim().
     let content = content.strip_prefix('\u{FEFF}').unwrap_or(content);
-    let text = content.trim_matches(|c: char| c == '\n' || c == '\r');
+    let text = trim_newlines(content);
     if text.is_empty() {
         return Vec::new();
     }
 
-    if text.len() > PRESPLIT_THRESHOLD {
-        let sections = presplit_at_headings(text);
-        if sections.len() > 1 {
-            let mut chunks = Vec::with_capacity(sections.len() * 4);
-            for section in &sections {
-                let section_chunks = chunk_section(
-                    section.body,
-                    attrs,
-                    None, // kreuzberg finds headings from body content; passing heading_path here would duplicate them
-                    drop_set,
-                    max_chunk_chars,
-                    min_chunk_chars,
-                );
-                for mut c in section_chunks {
-                    c.chunk_index = chunks.len() as i64;
-                    chunks.push(c);
-                }
-            }
-            return chunks;
+    let sections = if text.len() > PRESPLIT_THRESHOLD {
+        presplit_at_headings(text)
+    } else {
+        Vec::new()
+    };
+    if sections.len() <= 1 {
+        return chunk_section(text, attrs, drop_set, max_chunk_chars, min_chunk_chars);
+    }
+    let mut chunks = Vec::with_capacity(sections.len() * 4);
+    for body in sections {
+        // kreuzberg finds headings from body content; passing a parent heading would duplicate them.
+        for mut c in chunk_section(body, attrs, drop_set, max_chunk_chars, min_chunk_chars) {
+            c.chunk_index = chunks.len() as i64;
+            chunks.push(c);
         }
     }
-
-    chunk_section(
-        text,
-        attrs,
-        None,
-        drop_set,
-        max_chunk_chars,
-        min_chunk_chars,
-    )
+    chunks
 }
 
 /// Fast check for whether text contains markdown headings (`# ` at line start).
@@ -93,9 +80,9 @@ fn has_markdown_headings(text: &str) -> bool {
     scan.contains("\n# ") || scan.contains("\n## ")
 }
 
-/// A contiguous text section used as the unit for independent chunking.
-struct PreSection<'a> {
-    body: &'a str,
+/// Strip leading and trailing CR/LF only.
+fn trim_newlines(s: &str) -> &str {
+    s.trim_matches(|c: char| c == '\n' || c == '\r')
 }
 
 /// Split a large document at top-level (`# `) headings so each section
@@ -107,7 +94,7 @@ struct PreSection<'a> {
 /// context.  H1 sections are large enough to make the O(n^2) cost of
 /// kreuzberg's heading map prohibitive while still being small enough to
 /// chunk efficiently; H2+ sections rarely exceed the threshold on their own.
-fn presplit_at_headings(text: &str) -> Vec<PreSection<'_>> {
+fn presplit_at_headings(text: &str) -> Vec<&str> {
     let mut sections = Vec::new();
     let mut section_start = 0;
     let bytes = text.as_bytes();
@@ -155,22 +142,18 @@ fn presplit_at_headings(text: &str) -> Vec<PreSection<'_>> {
 
         if bytes.get(i + 1) == Some(&b'#') && bytes.get(i + 2) == Some(&b' ') {
             if i > section_start {
-                sections.push(PreSection {
-                    body: &text[section_start..i],
-                });
+                sections.push(&text[section_start..i]);
             }
             section_start = i + 1; // include the "# heading" line
             if !text.is_char_boundary(section_start) {
                 warn!("pre-split at non-char-boundary offset {section_start}, returning unsplit");
-                return vec![PreSection { body: text }];
+                return vec![text];
             }
         }
     }
 
     if section_start < text.len() {
-        sections.push(PreSection {
-            body: &text[section_start..],
-        });
+        sections.push(&text[section_start..]);
     }
 
     sections
@@ -180,7 +163,6 @@ fn presplit_at_headings(text: &str) -> Vec<PreSection<'_>> {
 fn chunk_section(
     text: &str,
     attrs: &ChunkAttrs,
-    parent_heading: Option<&str>,
     drop_set: &[String],
     max_chunk_chars: usize,
     min_chunk_chars: usize,
@@ -207,12 +189,7 @@ fn chunk_section(
                 source = attrs.source_id.as_str(),
                 "kreuzberg chunking failed: {e}"
             );
-            return vec![make_chunk_raw(
-                attrs,
-                text,
-                parent_heading.filter(|s| !s.is_empty()).map(Arc::from),
-                0,
-            )];
+            return vec![make_chunk_raw(attrs, text, None, 0)];
         }
     };
 
@@ -237,9 +214,6 @@ fn chunk_section(
         }
 
         section_buf.clear();
-        if let Some(ph) = parent_heading.filter(|s| !s.is_empty()) {
-            section_buf.push_str(ph);
-        }
         for h in headings {
             if !section_buf.is_empty() {
                 section_buf.push_str(" > ");
@@ -257,9 +231,7 @@ fn chunk_section(
             )
         };
 
-        let chunk_content = kz_chunk
-            .content
-            .trim_matches(|c: char| c == '\n' || c == '\r');
+        let chunk_content = trim_newlines(&kz_chunk.content);
 
         if chunk_content.len() < min_chunk_chars {
             if carry_start.is_none() {
@@ -269,15 +241,9 @@ fn chunk_section(
         }
 
         let body_start = carry_start.take().unwrap_or(kz_chunk.metadata.byte_start);
-        let body = text[body_start..kz_chunk.metadata.byte_end]
-            .trim_matches(|c: char| c == '\n' || c == '\r');
+        let body = trim_newlines(&text[body_start..kz_chunk.metadata.byte_end]);
 
-        chunks.push(make_chunk_raw(
-            attrs,
-            body,
-            section_arc,
-            chunks.len() as i64,
-        ));
+        chunks.push(make_chunk_raw(attrs, body, section_arc, chunks.len() as i64));
     }
 
     chunks
