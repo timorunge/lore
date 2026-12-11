@@ -243,7 +243,12 @@ fn chunk_section(
         let body_start = carry_start.take().unwrap_or(kz_chunk.metadata.byte_start);
         let body = trim_newlines(&text[body_start..kz_chunk.metadata.byte_end]);
 
-        chunks.push(make_chunk_raw(attrs, body, section_arc, chunks.len() as i64));
+        chunks.push(make_chunk_raw(
+            attrs,
+            body,
+            section_arc,
+            chunks.len() as i64,
+        ));
     }
 
     chunks
