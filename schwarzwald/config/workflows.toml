@@ -1,0 +1,15 @@
+# Overlay for the shared workflows: which ones lore runs and what it passes in.
+name = "secrets"
+
+[on.push]
+branches = ["main"]
+
+[on.pull_request]
+branches = ["main"]
+
+[jobs.gitleaks]
+workflow = "gitleaks"
+
+[jobs.gitleaks.with]
+history = true
+config = ".gitleaks.toml"
