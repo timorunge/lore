@@ -53,7 +53,7 @@ tar = "0.4"
 zip = { version = "8", default-features = false, features = ["deflate"] }
 
 [target.'cfg(not(target_env = "msvc"))'.dependencies]
-tikv-jemallocator = "0.7"
+tikv-jemallocator = "0.8"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
